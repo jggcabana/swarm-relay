@@ -11,13 +11,12 @@ In progress. The v0.1 event and HTTP contracts and the .NET solution scaffold ar
 Install Git, PowerShell 7, and the .NET SDK pinned in `global.json`. From the repository root, create a fresh bootstrap database and run the controller.
 
 ```powershell
-dotnet restore --source https://api.nuget.org/v3/index.json
-dotnet build --no-restore
+dotnet build
 dotnet run --project src/Relay.Controller -- --initialize-db
 dotnet run --project src/Relay.Controller
 ```
 
-Initialization creates `relay.db` and refuses to overwrite an existing file. To choose a different path, set the `ConnectionStrings__Relay` environment variable to a SQLite connection string before initialization and startup. The controller listens on `http://127.0.0.1:5080` by default. In another terminal, inspect its probes.
+Initialization publishes `relay.db` after the bootstrap schema is set and refuses to overwrite an existing file. To choose a different path, set the `ConnectionStrings__Relay` environment variable to a SQLite connection string before initialization and startup. The controller listens on `http://127.0.0.1:5080` by default. In another terminal, inspect its probes.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:5080/health
@@ -36,6 +35,6 @@ The SQLite-backed controller is planned as the single task authority. A local mo
 
 ## Verification and security
 
-Run `dotnet test --no-restore` and `pwsh ./scripts/sync-skills.ps1 -Check`. CI builds and tests on Linux and checks the skill mirrors on Linux and Windows. Separate workflows protect commit identity and scan Git history. The project uses synthetic inputs.
+Run `dotnet test` and `pwsh ./scripts/sync-skills.ps1 -Check`. CI builds and tests on Linux and checks the skill mirrors on Linux and Windows. Separate workflows protect commit identity and scan Git history. The project uses synthetic inputs.
 
 [MIT license](LICENSE)

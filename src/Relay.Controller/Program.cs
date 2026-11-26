@@ -1,5 +1,3 @@
-using Microsoft.Data.Sqlite;
-
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://127.0.0.1:5080");
 builder.Services.AddSingleton(TimeProvider.System);
@@ -11,19 +9,7 @@ if (args.Contains("--initialize-db", StringComparer.Ordinal))
 {
     var connectionString = builder.Configuration.GetConnectionString("Relay")
         ?? "Data Source=relay.db";
-    var options = new SqliteConnectionStringBuilder(connectionString);
-    if (string.IsNullOrWhiteSpace(options.DataSource) || options.DataSource == ":memory:")
-    {
-        throw new InvalidOperationException("Initialization requires a file-backed database.");
-    }
-
-    // CreateNew protects an existing database from accidental reinitialization.
-    using (File.Open(options.DataSource, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
-    using var connection = new SqliteConnection(connectionString);
-    connection.Open();
-    using var command = connection.CreateCommand();
-    command.CommandText = "PRAGMA user_version = 1;";
-    command.ExecuteNonQuery();
+    DatabaseReadiness.Initialize(connectionString);
     return;
 }
 

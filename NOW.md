@@ -1,16 +1,17 @@
 # NOW
-updated: 2026-11-27T00:10+08:00   by: codex
+updated: 2026-11-27T00:17+08:00   by: codex
 assignment: REL-001 (docs/assignments/REL-001.md)
-branch: feat/rel-001-dotnet-scaffold   base: c158e939231fe1b0c59c00510b0a00c6c456ae26   last green: c158e939231fe1b0c59c00510b0a00c6c456ae26
+branch: feat/rel-001-dotnet-scaffold   base: c158e939231fe1b0c59c00510b0a00c6c456ae26   last green: 914f893f48ad1c4cfc9de29a0b05e44b4177054d
 state: in-progress
 
 ## Done this assignment
 
 - Checkpointed the scaffold on main and integrated the independently accepted v0.1 event and HTTP contract with two ADRs and 61 fixture cases.
+- Implemented the .NET solution and health probes. Fixed the findings from the first review.
 
 ## Next (in order)
 
-1. REL-001 (low effort). Scaffold and verify the Relay .NET solution with the implementer-light role.
+1. Re-review and integrate the REL-001 corrections (low effort).
 2. Integrate the reviewed scaffold, then queue the Relay and Skills catalogs.
 
 ## Open questions / decisions (recommended default in brackets)
@@ -29,6 +30,10 @@ state: in-progress
 - Chose the direct SQLite provider over an ORM for a small schema and explicit transaction control around leases. Reversible by refactor before the persistence contract changes.
 - The Codex explorer, implementer and reviewer-deep roles ran without model rejection. The orchestrator keeps its own launch settings.
 
+- Approved the review's scope extension for a project-local NuGet.Config with the public source. Rejected depending on machine sources or per-command flags because the project must build with its documented plain commands. Reversible by a reviewed package source change.
+- Publish the initialized database by moving its prepared sibling file after SQLite closes. Rejected creating the final file first because an interrupted initialization can block retry. Reversible with a later transactional migration bootstrap. Probe tests use project build output for temporary databases.
+- Codex implementer-light and reviewer roles ran without model rejection.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -36,3 +41,4 @@ state: in-progress
 - Contract runtime and race tests: NOT-RUN (controller and consumer implementation pending).
 - GitHub Actions: NOT-RUN (local repository awaits milestone approval).
 - Local main history scan and skill mirror: PASS after contract integration.
+- REL-001 correction: dotnet build PASS with 0 warnings and 0 errors. dotnet test PASS 5/5, including retry and existing database protection.

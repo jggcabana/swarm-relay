@@ -42,13 +42,43 @@ public sealed class ProbeTests
     [Fact]
     public async Task Unreachable_database_is_not_ready_but_process_stays_live()
     {
-        var missingPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "relay.db");
+        var missingPath = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N"), "relay.db");
         using var factory = CreateFactory(new SqliteConnectionStringBuilder { DataSource = missingPath }.ToString(), out _);
         using var client = factory.CreateClient();
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/ready", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/health", TestContext.Current.CancellationToken)).StatusCode);
         Assert.False(File.Exists(missingPath));
+    }
+
+    [Fact]
+    public void Initialization_rejects_read_only_mode_and_allows_a_corrected_retry()
+    {
+        using var database = new TestDatabase();
+        var invalid = new SqliteConnectionStringBuilder(database.ConnectionString)
+        {
+            Mode = SqliteOpenMode.ReadOnly
+        };
+
+        Assert.Throws<InvalidOperationException>(() => DatabaseReadiness.Initialize(invalid.ConnectionString));
+        Assert.False(File.Exists(invalid.DataSource));
+
+        DatabaseReadiness.Initialize(database.ConnectionString);
+        Assert.True(File.Exists(invalid.DataSource));
+    }
+
+    [Fact]
+    public void Initialization_preserves_an_existing_database()
+    {
+        using var database = new TestDatabase(schemaVersion: 2);
+
+        Assert.Throws<IOException>(() => DatabaseReadiness.Initialize(database.ConnectionString));
+
+        using var connection = new SqliteConnection(database.ConnectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version;";
+        Assert.Equal(2L, command.ExecuteScalar());
     }
 
     private static WebApplicationFactory<Program> CreateFactory(string connectionString, out FakeTimeProvider clock)
@@ -68,8 +98,10 @@ public sealed class ProbeTests
 
     private sealed class TestDatabase : IDisposable
     {
-        private readonly string path = Path.Combine(Path.GetTempPath(), $"relay-{Guid.NewGuid():N}.db");
+        private readonly string path = Path.Combine(AppContext.BaseDirectory, $"relay-{Guid.NewGuid():N}.db");
         public string ConnectionString => new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString();
+
+        public TestDatabase() { }
 
         public TestDatabase(int schemaVersion)
         {
