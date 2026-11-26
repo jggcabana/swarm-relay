@@ -1,18 +1,19 @@
 # NOW
-updated: 2026-11-27T00:17+08:00   by: codex
+updated: 2026-11-27T00:19+08:00   by: codex
 assignment: REL-001 (docs/assignments/REL-001.md)
-branch: feat/rel-001-dotnet-scaffold   base: c158e939231fe1b0c59c00510b0a00c6c456ae26   last green: 914f893f48ad1c4cfc9de29a0b05e44b4177054d
+branch: main   base: c158e939231fe1b0c59c00510b0a00c6c456ae26   last green: 06b72d461d8f4400f65e97f1f23d3d22867e899f
 state: in-progress
 
 ## Done this assignment
 
 - Checkpointed the scaffold on main and integrated the independently accepted v0.1 event and HTTP contract with two ADRs and 61 fixture cases.
-- Implemented the .NET solution and health probes. Fixed the findings from the first review.
+- Implemented the .NET solution and health probes. Resolved all three review findings and integrated the accepted solution on main.
 
 ## Next (in order)
 
-1. Re-review and integrate the REL-001 corrections (low effort).
-2. Integrate the reviewed scaffold, then queue the Relay and Skills catalogs.
+1. Commit the Relay and Skills assignment catalogs.
+2. Complete SKL-000 and SKL-001 before the milestone approval batch.
+3. Continue with REL-002 (high effort) in priority order.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -42,3 +43,4 @@ state: in-progress
 - GitHub Actions: NOT-RUN (local repository awaits milestone approval).
 - Local main history scan and skill mirror: PASS after contract integration.
 - REL-001 correction: dotnet build PASS with 0 warnings and 0 errors. dotnet test PASS 5/5, including retry and existing database protection.
+- Integrated REL-001: dotnet build PASS, dotnet test PASS 5/5, skill mirror PASS.
