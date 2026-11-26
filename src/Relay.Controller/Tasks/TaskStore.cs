@@ -120,8 +120,12 @@ internal sealed class TaskStore(RelayDatabase database, IConfiguration configura
     {
         using var connection = database.OpenReady();
         using var command = new SqliteCommand("""
-            SELECT manifest_json, state, attempt_count, created_at
-            FROM relay_tasks WHERE task_id = $taskId;
+            SELECT t.manifest_json, t.state, t.attempt_count, t.created_at,
+                l.attempt_id, l.lease_id, l.worker_id, l.fencing_token, l.acquired_at,
+                l.expires_at, l.state, l.finished_at, l.outcome, l.reason
+            FROM relay_tasks AS t LEFT JOIN relay_leases AS l ON l.task_id = t.task_id
+            WHERE t.task_id = $taskId
+            ORDER BY l.fencing_token;
             """, connection);
         command.Parameters.AddWithValue("$taskId", taskId);
         using var reader = command.ExecuteReader();
@@ -133,7 +137,24 @@ internal sealed class TaskStore(RelayDatabase database, IConfiguration configura
         var manifest = JsonSerializer.Deserialize<TaskManifest>(reader.GetString(0), WireJson)
             ?? throw new InvalidOperationException("The stored task manifest is missing.");
         var createdAt = DateTime.ParseExact(reader.GetString(3), "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-        return TaskView.FromManifest(manifest, reader.GetString(1), reader.GetInt32(2), createdAt, attempts: []);
+        var state = reader.GetString(1);
+        var attemptCount = reader.GetInt32(2);
+        var attempts = new List<TaskAttemptView>();
+        do
+        {
+            if (!reader.IsDBNull(4))
+            {
+                attempts.Add(new TaskAttemptView(
+                    reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetInt64(7),
+                    new DateTime(reader.GetInt64(8), DateTimeKind.Utc),
+                    new DateTime(reader.GetInt64(9), DateTimeKind.Utc), reader.GetString(10),
+                    reader.IsDBNull(11) ? null : new DateTime(reader.GetInt64(11), DateTimeKind.Utc),
+                    reader.IsDBNull(12) ? null : reader.GetString(12),
+                    reader.IsDBNull(13) ? null : reader.GetString(13)));
+            }
+        } while (reader.Read());
+
+        return TaskView.FromManifest(manifest, state, attemptCount, createdAt, attempts.ToArray());
     }
 
     private static bool TaskExists(SqliteTransaction transaction, string taskId)

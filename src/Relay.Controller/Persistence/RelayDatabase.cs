@@ -5,7 +5,7 @@ namespace Relay.Controller.Persistence;
 public sealed class RelayDatabase(IConfiguration configuration)
 {
     public const string DefaultConnectionString = "Data Source=relay.db";
-    private const long CurrentVersion = 3;
+    private const long CurrentVersion = 4;
     private string ConnectionString => configuration.GetConnectionString("Relay") ?? DefaultConnectionString;
 
     public static SqliteConnection OpenExisting(string connectionString)
@@ -70,6 +70,12 @@ public sealed class RelayDatabase(IConfiguration configuration)
         if (version == 2)
         {
             ApplyVersion3(connection, transaction);
+            version = 3;
+        }
+
+        if (version == 3)
+        {
+            ApplyVersion4(connection, transaction);
         }
 
         EnsureCurrentSchema(connection, transaction);
@@ -81,6 +87,7 @@ public sealed class RelayDatabase(IConfiguration configuration)
         using var transaction = connection.BeginTransaction(deferred: false);
         ApplyVersion2(connection, transaction);
         ApplyVersion3(connection, transaction);
+        ApplyVersion4(connection, transaction);
         EnsureCurrentSchema(connection, transaction);
         transaction.Commit();
     }
@@ -166,6 +173,36 @@ public sealed class RelayDatabase(IConfiguration configuration)
         command.ExecuteNonQuery();
     }
 
+    private static void ApplyVersion4(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using var command = new SqliteCommand("""
+            CREATE TABLE relay_leases (
+                lease_id TEXT PRIMARY KEY NOT NULL,
+                attempt_id TEXT NOT NULL UNIQUE,
+                task_id TEXT NOT NULL REFERENCES relay_tasks(task_id),
+                worker_id TEXT NOT NULL REFERENCES relay_workers(worker_id),
+                fencing_token INTEGER NOT NULL CHECK (fencing_token > 0),
+                acquired_at INTEGER NOT NULL,
+                expires_at INTEGER NOT NULL CHECK (expires_at > acquired_at),
+                state TEXT NOT NULL,
+                finished_at INTEGER,
+                outcome TEXT,
+                reason TEXT,
+                UNIQUE (task_id, fencing_token)
+            );
+
+            CREATE UNIQUE INDEX relay_live_task_lease
+                ON relay_leases (task_id) WHERE finished_at IS NULL;
+            CREATE UNIQUE INDEX relay_live_worker_lease
+                ON relay_leases (worker_id) WHERE finished_at IS NULL;
+            CREATE INDEX relay_live_lease_expiry
+                ON relay_leases (expires_at) WHERE finished_at IS NULL;
+
+            PRAGMA user_version = 4;
+            """, connection, transaction);
+        command.ExecuteNonQuery();
+    }
+
     private static void EnsureCurrentSchema(SqliteConnection connection, SqliteTransaction? transaction = null)
     {
         if (ReadVersion(connection, transaction) != CurrentVersion)
@@ -182,6 +219,8 @@ public sealed class RelayDatabase(IConfiguration configuration)
             SELECT machine_id FROM relay_machines LIMIT 0;
             SELECT worker_id, machine_id, agent_id, role, runtime, capabilities_json,
                 state, token_hash, token_expires_at, last_seen_at FROM relay_workers LIMIT 0;
+            SELECT lease_id, attempt_id, task_id, worker_id, fencing_token, acquired_at, expires_at, state,
+                finished_at, outcome, reason FROM relay_leases LIMIT 0;
             """, connection, transaction);
         checkTables.ExecuteNonQuery();
 
