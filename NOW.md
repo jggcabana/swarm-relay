@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T03:59+08:00   by: codex
+updated: 2026-11-27T04:02+08:00   by: codex
 assignment: REL-004 (docs/assignments/REL-004.md)
-branch: feat/rel-004-atomic-leases   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: dd282f85821280cfc01c0190195875ca3d5fcd12
+branch: main   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: 076e3a9ae81cb9761efaf4b0daf56cd49dea7f71
 state: in-progress
 
 ## Done this assignment
@@ -12,8 +12,8 @@ state: in-progress
 
 ## Next (in order)
 
-1. Re-review REL-004 (high effort), then integrate atomic leases, renewal and expiry.
-2. Continue to REL-005 (high effort), progress and fenced completion.
+1. Start REL-005 (high effort), progress and fenced completion.
+2. Continue to REL-006 (medium effort), worker control and telemetry.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -68,4 +68,5 @@ state: in-progress
 - Resume after the short usage reset: checkpoint ancestry and guardrails PASS. The branch already contained the accepted re-review, so reused it and integrated with the independent scanner commit. Merge, build, 19 tests, and skill mirror PASS at d0ce52a8e7afdab2dbe5c2d8a5a3037c2b8f9c85.
 - REL-003 registration implementation and metadata correction: dotnet build PASS with zero warnings, dotnet test PASS 29/29. Independent re-review accepted.
 - REL-003 integrated: build PASS, 29 tests PASS, independent review and merge PASS. Registration, token rotation, expiry, and metadata replay are verified.
-- REL-004 implementation and renewal replay fix: build PASS with zero warnings, 38 tests PASS, and 63 JSON contract cases parsed. Independent re-review pending.
+- REL-004 implementation and renewal replay fix: build PASS with zero warnings, 38 tests PASS, and 63 JSON contract cases parsed. Independent re-review accepted.
+- REL-004 integrated: build PASS, 38 tests PASS. Loopback renewal, persisted expiry in replay, contention, and independent merge checks PASS.
