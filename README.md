@@ -65,7 +65,7 @@ Invoke-RestMethod http://127.0.0.1:5080/tasks -Method Post -Headers $submitHeade
 Invoke-RestMethod http://127.0.0.1:5080/tasks/fixture-task -Headers $headers
 ```
 
-Submission returns HTTP 201 and a `queued` task. Inspection includes its empty attempt history. An unchanged retry with the same operator and idempotency key returns the original response. When you change the request, use a new key and a new task ID. The controller checks normalized, workspace-relative paths against the configured roots using case-sensitive segment matching. A write path may identify an exact path or end with `/**` to include descendants. Task IDs, titles, correlation IDs, and capabilities should contain sanitized display data because they can appear in events.
+Submission returns HTTP 201 and a `queued` task. Inspection includes its empty attempt history. An unchanged retry with the same operator and idempotency key returns the original response. When you change the request, use a new key and a new task ID. The controller checks normalized, workspace-relative paths against the configured roots using case-sensitive segment matching. A write path may identify an exact path or end with `/**` to include descendants. The task API rejects explicit filesystem paths in display fields and configured bearer values in persisted input. Use URL escaping when inspecting an opaque task ID. See the [task contract](docs/contracts/task-lease-v0.1.md#submit-and-inspect-a-task) for the accepted input boundary.
 
 ## Architecture and decisions
 
