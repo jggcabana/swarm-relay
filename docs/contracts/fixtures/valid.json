@@ -307,7 +307,7 @@
       "eventId": "evt-000012",
       "sequence": 12,
       "eventType": "TaskExpired",
-      "timestamp": "2026-11-28T09:00:12Z",
+      "timestamp": "2026-11-28T09:01:12Z",
       "machineId": "desktop-01",
       "agentId": "backend-01",
       "taskId": "WEB-002",

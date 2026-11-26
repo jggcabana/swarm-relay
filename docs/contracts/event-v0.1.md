@@ -62,7 +62,7 @@ A usage interval has `intervalStart < intervalEnd`. Intervals are half-open and 
 
 ## Producer consistency and consumer replay
 
-- Write authoritative state and its events in the same durable SQLite transaction. Assign a sequence and event ID once. Identical accepted retries return the original result with no new authoritative events.
+- Write authoritative state and its events in the same durable SQLite transaction. Committed events use consecutive sequence numbers starting at 1 per stream. Assign the sequence and event ID in the same transaction so a rollback or rejected write without an audit event leaves the next number available. An identical accepted retry returns the original result without emitting an event or consuming a sequence.
 - A snapshot contains `streamId` and `lastSequence` from the same consistent read as its state. Scope cursors and deduplication by stream. Replay ascending events after the watermark. On a gap, catch up before projecting later events. On a changed stream or unrecoverable gap, discard stream-local state and reload the snapshot.
 - Ignore duplicate events for the same stream, ID and sequence. Conflicting IDs or sequences indicate an inconsistent stream and require a snapshot refresh. A valid envelope containing an unknown event type advances the cursor when contiguous and emits a diagnostic without updating projected state. An unsupported schema version requires a compatible reader before that event can be applied or its cursor advanced.
 - Validate each envelope and known payload before projection. Malformed events emit a diagnostic without advancing the projection watermark. Once an attempt is superseded, its subsequent telemetry is historical and must not change current task state.
