@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T03:43+08:00   by: codex
+updated: 2026-11-27T03:45+08:00   by: codex
 assignment: REL-003 (docs/assignments/REL-003.md)
-branch: feat/rel-003-workers   base: e2ca5b729da0bbeebb5806e08da6feccf85aeae7   last green: 43e52c50f87538ca32d05efb6b60a28e45b967d7
+branch: main   base: e2ca5b729da0bbeebb5806e08da6feccf85aeae7   last green: fa58021780df0a818ffe5d23e66f0fb70355f67c
 state: in-progress
 
 ## Done this assignment
@@ -12,8 +12,8 @@ state: in-progress
 
 ## Next (in order)
 
-1. Re-review the REL-003 worker metadata fix (medium effort) before integrating.
-2. Continue to REL-004 (high effort), atomic leases and expiry.
+1. Start REL-004 (high effort), atomic leases, renewal and expiry.
+2. Continue to REL-005 (high effort), progress and fenced completion.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -62,4 +62,5 @@ state: in-progress
 - REL-002 implementation handoff: dotnet build and 17 tests PASS; migration smoke PASS. Independent review pending.
 - Corrective handoff: 19 tests PASS including live Kestrel and overlapping write contention. Main advanced only for the hosted scanner. Independent re-review accepted at 5388969.
 - Resume after the short usage reset: checkpoint ancestry and guardrails PASS. The branch already contained the accepted re-review, so reused it and integrated with the independent scanner commit. Merge, build, 19 tests, and skill mirror PASS at d0ce52a8e7afdab2dbe5c2d8a5a3037c2b8f9c85.
-- REL-003 registration implementation and metadata correction: dotnet build PASS with zero warnings, dotnet test PASS 29/29. Independent re-review pending.
+- REL-003 registration implementation and metadata correction: dotnet build PASS with zero warnings, dotnet test PASS 29/29. Independent re-review accepted.
+- REL-003 integrated: build PASS, 29 tests PASS, independent review and merge PASS. Registration, token rotation, expiry, and metadata replay are verified.
