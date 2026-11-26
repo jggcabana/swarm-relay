@@ -32,6 +32,7 @@ public sealed class ProbeTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     public async Task Unsupported_or_incomplete_schema_is_not_ready_but_process_stays_live(int version)
     {
         using var database = new TestDatabase(schemaVersion: version);

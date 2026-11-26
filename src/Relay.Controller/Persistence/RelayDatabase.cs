@@ -5,7 +5,7 @@ namespace Relay.Controller.Persistence;
 public sealed class RelayDatabase(IConfiguration configuration)
 {
     public const string DefaultConnectionString = "Data Source=relay.db";
-    private const long CurrentVersion = 2;
+    private const long CurrentVersion = 3;
     private string ConnectionString => configuration.GetConnectionString("Relay") ?? DefaultConnectionString;
 
     public static SqliteConnection OpenExisting(string connectionString)
@@ -64,6 +64,12 @@ public sealed class RelayDatabase(IConfiguration configuration)
         if (version == 1)
         {
             ApplyVersion2(connection, transaction);
+            version = 2;
+        }
+
+        if (version == 2)
+        {
+            ApplyVersion3(connection, transaction);
         }
 
         EnsureCurrentSchema(connection, transaction);
@@ -74,6 +80,7 @@ public sealed class RelayDatabase(IConfiguration configuration)
     {
         using var transaction = connection.BeginTransaction(deferred: false);
         ApplyVersion2(connection, transaction);
+        ApplyVersion3(connection, transaction);
         EnsureCurrentSchema(connection, transaction);
         transaction.Commit();
     }
@@ -133,6 +140,32 @@ public sealed class RelayDatabase(IConfiguration configuration)
         command.ExecuteNonQuery();
     }
 
+    private static void ApplyVersion3(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using var command = new SqliteCommand("""
+            CREATE TABLE relay_machines (
+                machine_id TEXT PRIMARY KEY NOT NULL
+            );
+
+            CREATE TABLE relay_workers (
+                worker_id TEXT PRIMARY KEY NOT NULL,
+                machine_id TEXT NOT NULL REFERENCES relay_machines(machine_id),
+                agent_id TEXT NOT NULL,
+                role TEXT NOT NULL,
+                runtime TEXT NOT NULL,
+                capabilities_json TEXT NOT NULL CHECK (json_valid(capabilities_json)),
+                state TEXT NOT NULL,
+                token_hash BLOB NOT NULL UNIQUE CHECK (length(token_hash) = 32),
+                token_expires_at INTEGER NOT NULL,
+                last_seen_at INTEGER NOT NULL,
+                UNIQUE (machine_id, agent_id)
+            );
+
+            PRAGMA user_version = 3;
+            """, connection, transaction);
+        command.ExecuteNonQuery();
+    }
+
     private static void EnsureCurrentSchema(SqliteConnection connection, SqliteTransaction? transaction = null)
     {
         if (ReadVersion(connection, transaction) != CurrentVersion)
@@ -146,6 +179,9 @@ public sealed class RelayDatabase(IConfiguration configuration)
             SELECT principal_id, operation, request_key, request_json, response_status, response_json
                 FROM relay_idempotency LIMIT 0;
             SELECT sequence, event_id, event_json FROM relay_events LIMIT 0;
+            SELECT machine_id FROM relay_machines LIMIT 0;
+            SELECT worker_id, machine_id, agent_id, role, runtime, capabilities_json,
+                state, token_hash, token_expires_at, last_seen_at FROM relay_workers LIMIT 0;
             """, connection, transaction);
         checkTables.ExecuteNonQuery();
 

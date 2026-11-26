@@ -15,13 +15,13 @@ dotnet build
 dotnet run --project src/Relay.Controller -- --initialize-db
 ```
 
-Initialization publishes `relay.db` with schema version 2 and refuses to overwrite an existing file. If you already initialized a version-1 database, stop the controller and run the explicit upgrade command against that file.
+Initialization publishes `relay.db` with schema version 3 and refuses to overwrite an existing file. If you already initialized a version-1 or version-2 database, stop the controller and run the explicit upgrade command against that file.
 
 ```powershell
 dotnet run --project src/Relay.Controller -- --migrate-db
 ```
 
-The upgrade preserves existing data and creates one stable event stream. Re-running it against a healthy version-2 database leaves the stream unchanged. To select another file, set `ConnectionStrings__Relay` to a SQLite connection string before initialization, migration, and startup.
+The upgrade preserves existing tasks and the current event stream. Upgrading from version 1 creates the stream. Re-running the upgrade leaves the stream unchanged. To select another file, set `ConnectionStrings__Relay` to a SQLite connection string before initialization, migration, and startup.
 
 To enable task operations, set a demo-only bearer credential for operator `local` and grant write scope under `src` for workspace `fixture`.
 
