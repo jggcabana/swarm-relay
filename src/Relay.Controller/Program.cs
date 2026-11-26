@@ -1,10 +1,14 @@
 using Relay.Controller.Persistence;
+using Relay.Controller.Security;
+using Relay.Controller.Tasks;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://127.0.0.1:5080");
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RelayDatabase>();
 builder.Services.AddSingleton<DatabaseReadiness>();
+builder.Services.AddSingleton<OperatorCredentials>();
+builder.Services.AddSingleton<TaskStore>();
 
 var app = builder.Build();
 
@@ -38,6 +42,7 @@ app.MapGet("/ready", (DatabaseReadiness database) =>
         ? Results.Ok(new { status = "ready" })
         : Results.Json(new { code = "not-ready", message = "Database is unavailable or migrations are pending." }, statusCode: 503));
 
+app.MapTaskEndpoints();
 app.Run();
 
 public partial class Program { }
