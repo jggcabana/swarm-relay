@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27T00:10+08:00   by: codex
-assignment: REL-000 (docs/assignments/REL-000.md)
-branch: main   base: af8d74af8c7d99f154a8f9b6d20389fc53796863   last green: 7daa52f3ba50945fa08aae2f829b06082230cb28
+assignment: REL-001 (docs/assignments/REL-001.md)
+branch: feat/rel-001-dotnet-scaffold   base: c158e939231fe1b0c59c00510b0a00c6c456ae26   last green: c158e939231fe1b0c59c00510b0a00c6c456ae26
 state: in-progress
 
 ## Done this assignment
@@ -11,6 +11,7 @@ state: in-progress
 ## Next (in order)
 
 1. REL-001 (low effort). Scaffold and verify the Relay .NET solution with the implementer-light role.
+2. Integrate the reviewed scaffold, then queue the Relay and Skills catalogs.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -24,6 +25,9 @@ state: in-progress
 - Reload saved Windows PATH per tool command because the inherited PATH omits two tool directories. Reversible by ending the shell.
 - Accepted the independent review's recommendations to serialize mutable lease checks, give same-fence accepted outcomes precedence, and allocate contiguous committed event sequences. Rejected ambiguous competing outcomes because both consumers need a deterministic contract. Reversible by reviewed revision.
 - REL-000 is high effort and uses the Codex implementer role. The orchestrator keeps its current model and effort.
+
+- Chose the direct SQLite provider over an ORM for a small schema and explicit transaction control around leases. Reversible by refactor before the persistence contract changes.
+- The Codex explorer, implementer and reviewer-deep roles ran without model rejection. The orchestrator keeps its own launch settings.
 
 ## Verification
 
