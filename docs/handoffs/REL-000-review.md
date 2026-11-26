@@ -22,3 +22,14 @@
 - **PASS** — `git diff --check` over both the scoped implementation and full assignment passed. Six changed files are within the implementation's write scope. The handoff commit preserves the reviewed contract and ADR content.
 - **PASS** — Parsed fixture JSON read directly from the implementation revision. An independent JavaScript pass checked the envelope, event-specific fields and fixture classifications. All 61 classifications matched, with 28 accepted cases, one skipped unknown type, 14 invalid envelopes, 17 invalid payloads and one unsupported version. Accepted cases cover all 24 documented event types. The temporal fixture finding above is separate from structural validation.
 - **NOT-RUN** — HTTP race, expiry, fencing and replay runtime checks require the later controller and consumer implementations. The standalone fixtures do not establish those behaviors.
+
+## Re-review
+
+**Verdict** Accept REL-000. All four findings are resolved in correction head `b325a73cae94ea5cf14a0b535cdf71f8a2e43442` against `main` at `af8d74af8c7d99f154a8f9b6d20389fc53796863`.
+
+- Lease mutations acquire SQLite write authority before checking mutable state or sampling server time. The contract requires concurrent mutation, expiry and deadline equality, and stale-fence tests in the runtime implementation.
+- After exact replay and owner resolution, the same-fence accepted outcome takes precedence over liveness and base checks. This yields `already-completed` even when reassignment follows a retryable outcome.
+- Committed sequence numbers advance consecutively. Rollback, replays and rejected writes without audit events consume no sequence.
+- The `TaskExpired` fixture timestamp now equals its deadline. Parsing the corrected fixture at the correction head and comparing both UTC values passed. The correction changes only that timestamp in the fixtures.
+- `git diff --check` passed for the correction delta. `git merge-tree --write-tree main b325a73cae94ea5cf14a0b535cdf71f8a2e43442` exited 0 and produced tree `7a080b71f832010233b10d5565b0e56f04da46d8`.
+- Runtime concurrency, fencing and replay tests remain **NOT-RUN** pending implementation. This verdict accepts the document and fixture baseline.
