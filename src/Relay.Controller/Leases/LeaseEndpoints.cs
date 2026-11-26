@@ -13,6 +13,8 @@ internal static class LeaseEndpoints
     {
         app.MapPost("/workers/{id}/leases/acquire", Acquire);
         app.MapPost("/workers/{id}/heartbeat", HeartbeatAsync);
+        app.MapPost("/leases/{id}/progress", ProgressAsync);
+        app.MapPost("/leases/{id}/complete", CompleteAsync);
     }
 
     private static IResult Acquire(string id, HttpRequest request, LeaseStore leases)
@@ -70,6 +72,81 @@ internal static class LeaseEndpoints
         }
 
         return Execute(request, () => leases.Heartbeat(bearer, id, proof));
+    }
+
+    private static Task<IResult> ProgressAsync(
+        string id, HttpRequest request, LeaseStore leases, IConfiguration configuration) =>
+        ReportAsync<LeaseProgressRequest>(id, request, configuration, requireKey: false,
+            LeaseReportValidation.IsValid, LeaseReportValidation.TextFields,
+            (bearer, _, input) => leases.Progress(bearer, id, input));
+
+    private static Task<IResult> CompleteAsync(
+        string id, HttpRequest request, LeaseStore leases, IConfiguration configuration) =>
+        ReportAsync<LeaseCompletionRequest>(id, request, configuration, requireKey: true,
+            LeaseReportValidation.IsValid, LeaseReportValidation.TextFields,
+            (bearer, key, input) => leases.Complete(bearer, id, key!, input));
+
+    private static async Task<IResult> ReportAsync<T>(
+        string id, HttpRequest request, IConfiguration configuration, bool requireKey,
+        Func<T, bool> isValid, Func<T, string?[]> textFields, Func<string, string?, T, StoredResponse> report)
+        where T : class
+    {
+        var bearer = BearerCredentials.Read(request);
+        if (bearer is null || !BearerCredentials.IsWorkerToken(bearer))
+        {
+            return Unauthorized(request);
+        }
+
+        string? key = null;
+        if (requireKey)
+        {
+            var keys = request.Headers["Idempotency-Key"];
+            if (keys.Count != 1 || string.IsNullOrWhiteSpace(keys[0]) || keys[0]!.Any(char.IsControl))
+            {
+                return Error(400, "invalid-request", "Supply one nonblank idempotency key.");
+            }
+
+            key = keys[0];
+        }
+
+        if (!request.HasJsonContentType())
+        {
+            return Error(400, "invalid-request", "Supply a JSON lease report.");
+        }
+
+        T? input;
+        try
+        {
+            input = await JsonSerializer.DeserializeAsync<T>(request.Body, TaskStore.WireJson,
+                request.HttpContext.RequestAborted);
+        }
+        catch (JsonException)
+        {
+            return Error(400, "invalid-request", "Supply a valid JSON lease report.");
+        }
+
+        if (input is null || !isValid(input)
+            || BearerCredentials.ContainsCredential(configuration, bearer, [id, key, .. textFields(input)]))
+        {
+            return Error(400, "invalid-request", "Supply valid lease report fields without sensitive values.");
+        }
+
+        try
+        {
+            var response = report(bearer, key, input);
+            if (response.Status == 401)
+            {
+                return Unauthorized(request);
+            }
+
+            return response.Status == 204
+                ? Results.NoContent()
+                : Results.Content(response.Body, "application/json", System.Text.Encoding.UTF8, response.Status);
+        }
+        catch (Exception error) when (error is SqliteException or ArgumentException or InvalidOperationException)
+        {
+            return Error(503, "not-ready", "Lease state is unavailable.");
+        }
     }
 
     private static IResult Execute<T>(HttpRequest request, Func<LeaseMutation<T>> mutation) where T : class

@@ -15,7 +15,7 @@ using Relay.Contracts.Tasks;
 using Relay.Contracts.Workers;
 using Relay.Controller.Persistence;
 
-public sealed class LeaseLifecycleTests
+public sealed partial class LeaseLifecycleTests
 {
     private const string Operator = "fixture-lease-operator";
     private static readonly DateTimeOffset Start = new(2026, 11, 27, 4, 0, 0, TimeSpan.Zero);

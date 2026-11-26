@@ -11,7 +11,7 @@ using Relay.Controller.Workers;
 
 namespace Relay.Controller.Leases;
 
-internal sealed class LeaseStore(RelayDatabase database, TimeProvider clock, LeaseTiming timing)
+internal sealed partial class LeaseStore(RelayDatabase database, TimeProvider clock, LeaseTiming timing)
 {
     public LeaseMutation<LeaseAcquisition> Acquire(string bearer, string workerId) =>
         Mutate(bearer, workerId, (transaction, worker, now) =>
