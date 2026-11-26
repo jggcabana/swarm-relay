@@ -22,3 +22,13 @@
 - **FAIL** — The loopback Kestrel renewal probe reproduced the missing replay update above. The disposable review database was removed from ignored project output after the probe.
 - **PASS** — The local guardrails check found no repo overrides. Redacted Gitleaks scanned 42 reachable commits with inline allows ignored and found no leaks.
 - **NOT-RUN** — Hosted CI awaits integration. Worker completion, a replay consumer and the multi-worker recovery demo are later assignments.
+
+## Re-review
+
+**Verdict** Accept. The renewal replay finding is resolved at `4360cd27344d40a3d0373149a0010f2cb8488f18`.
+
+- **PASS** — The renewed expiry, its heartbeat event, and task/attempt context commit in the same write transaction. The correction retains proof checks for owner, current fence, expiry and deadline. The optional wire shape and contextual ID rules have positive and negative fixtures.
+- **PASS** — A fresh loopback Kestrel check returned the same extended expiry from heartbeat, task inspection and the correlated journal event. A wrong fence returned `stale-attempt` and its journal event omitted renewal and attempt context.
+- **PASS** — Plain `dotnet build` completed with zero warnings and errors. Plain `dotnet test` passed 38/38. The correction regression checks the authoritative expiry and attempt identity, plus the one accepted renewal across rejected proofs and reassignment.
+- **PASS** — The correction stayed within the revised brief and the orchestrator's baton. Whitespace and merge checks passed against current `main` at `02c768e70d91901d2d03a5af023b144a4742d002`. Merge tree `0fb828ae15727656416727c5f347fa199fea7d58`.
+- **NOT-RUN** — Hosted CI, completion and live recovery remain after independent review.
