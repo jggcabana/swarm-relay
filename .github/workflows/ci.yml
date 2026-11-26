@@ -11,9 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
       - name: Verify generated skill copies
         shell: pwsh
         run: ./scripts/sync-skills.ps1 -Check
+      - name: Restore
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --no-restore
+      - name: Test
+        run: dotnet test --no-restore --no-build
 
   windows-smoke:
     runs-on: windows-latest
