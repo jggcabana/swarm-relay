@@ -13,14 +13,14 @@ internal static partial class TaskValidation
     public static bool TryValidate(TaskManifest manifest, out DateTimeOffset deadline)
     {
         deadline = default;
-        return !string.IsNullOrWhiteSpace(manifest.TaskId)
-            && !string.IsNullOrWhiteSpace(manifest.Title)
+        return IsTransportableId(manifest.TaskId)
+            && IsDisplayValue(manifest.Title) && !PosixTitlePathPattern().IsMatch(manifest.Title)
             && !string.IsNullOrWhiteSpace(manifest.WorkspaceId)
-            && (manifest.CorrelationId is null || !string.IsNullOrWhiteSpace(manifest.CorrelationId))
+            && (manifest.CorrelationId is null || IsDisplayValue(manifest.CorrelationId))
             && manifest.BaseCommit is not null && CommitIdPattern().IsMatch(manifest.BaseCommit)
             && manifest.WritePaths is not null && manifest.WritePaths.All(IsWritePath)
-            && HasNonblankValues(manifest.RequiredCapabilities)
-            && HasNonblankValues(manifest.DependsOn)
+            && manifest.RequiredCapabilities is not null && manifest.RequiredCapabilities.All(IsDisplayValue)
+            && manifest.DependsOn is not null && manifest.DependsOn.All(IsTransportableId)
             && manifest.DependsOn.Distinct(StringComparer.Ordinal).Count() == manifest.DependsOn.Length
             && !manifest.DependsOn.Contains(manifest.TaskId, StringComparer.Ordinal)
             && manifest.MaxAttempts > 0
@@ -49,8 +49,14 @@ internal static partial class TaskValidation
         });
     }
 
-    private static bool HasNonblankValues(string[]? values) =>
-        values is not null && values.All(value => !string.IsNullOrWhiteSpace(value));
+    private static bool IsTransportableId(string? value) =>
+        value is not ("." or "..") && IsDisplayValue(value);
+
+    private static bool IsDisplayValue(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && !value.Any(char.IsControl)
+        && !value.TrimStart().StartsWith('/')
+        && !ExplicitPathPattern().IsMatch(value);
 
     private static bool IsWritePath(string? value) =>
         value is not null && IsRelativePath(TrimRecursiveSuffix(value));
@@ -66,6 +72,15 @@ internal static partial class TaskValidation
             && !segment.EndsWith('.') && !segment.Any(char.IsControl)
             && segment.IndexOfAny(['\\', ':', '*', '?', '"', '<', '>', '|']) < 0
             && !ReservedNames.Contains(segment.Split('.')[0], StringComparer.OrdinalIgnoreCase));
+
+    // Opaque IDs may contain slashes. Require a path prefix or multiple rooted POSIX
+    // components when a path is embedded in an opaque value.
+    [GeneratedRegex(@"(?:\A|[\s""'(<\[{=])(?:[A-Z]:[\\/]|file:|[\\/]{2}|\.{1,2}[\\/]|\\[^\s]|/(?:[^/\s]+/)+[^/\s]+)",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex ExplicitPathPattern();
+
+    [GeneratedRegex(@"(?:\A|[\s""'(<\[{=])/[^\s/]", RegexOptions.CultureInvariant)]
+    private static partial Regex PosixTitlePathPattern();
 
     [GeneratedRegex(@"\A(?:[a-f0-9]{40}|[a-f0-9]{64})\z", RegexOptions.CultureInvariant)]
     private static partial Regex CommitIdPattern();

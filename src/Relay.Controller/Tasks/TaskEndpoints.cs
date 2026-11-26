@@ -50,6 +50,15 @@ internal static class TaskEndpoints
             return Error(400, "invalid-request", "Correct the task manifest fields.");
         }
 
+        if (operators.ContainsCredential(request, [
+            operatorId, keys[0], manifest.TaskId, manifest.Title, manifest.BaseCommit,
+            manifest.WorkspaceId, manifest.Deadline, manifest.CorrelationId,
+            .. manifest.WritePaths, .. manifest.RequiredCapabilities, .. manifest.DependsOn
+        ]))
+        {
+            return Error(400, "invalid-request", "Correct the task manifest fields or idempotency key.");
+        }
+
         try
         {
             return ToResult(tasks.Submit(operatorId, keys[0]!, manifest, deadline));

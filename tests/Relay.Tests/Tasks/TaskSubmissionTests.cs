@@ -4,8 +4,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
@@ -42,7 +40,7 @@ public sealed class TaskSubmissionTests
     [Fact]
     public async Task Submission_and_exact_replay_survive_state_changes_expiry_and_restart()
     {
-        const string taskId = "REL /task%2F";
+        const string taskId = "REL-RESTART";
         using var database = new TaskDatabase();
         var clock = new FakeTimeProvider(Epoch);
         var manifest = Manifest() with { TaskId = taskId, CorrelationId = "synthetic-run" };
@@ -79,17 +77,9 @@ public sealed class TaskSubmissionTests
         using var duplicateTask = await Submit(restartedClient, manifest, OperatorA, "another");
         await AssertError(duplicateTask, HttpStatusCode.Conflict, "task-exists");
 
-        var encodedPath = "/tasks/" + Uri.EscapeDataString(taskId);
-        var found = await restarted.Server.SendAsync(context =>
-        {
-            context.Request.Method = HttpMethods.Get;
-            context.Request.Path = PathString.FromUriComponent(encodedPath);
-            // TestServer omits RawTarget by default. Supply the same target Kestrel exposes.
-            context.Features.Get<IHttpRequestFeature>()!.RawTarget = encodedPath;
-            context.Request.Headers.Authorization = "Bearer " + OperatorA;
-        }, TestCancellation);
-        Assert.Equal((int)HttpStatusCode.OK, found.Response.StatusCode);
-        using var inspected = await JsonDocument.ParseAsync(found.Response.Body, cancellationToken: TestCancellation);
+        using var found = await Inspect(restartedClient, taskId);
+        Assert.Equal(HttpStatusCode.OK, found.StatusCode);
+        using var inspected = JsonDocument.Parse(await found.Content.ReadAsStringAsync(TestCancellation));
         Assert.Equal(taskId, inspected.RootElement.GetProperty("taskId").GetString());
         Assert.Equal("running", inspected.RootElement.GetProperty("state").GetString());
         Assert.Equal(1, inspected.RootElement.GetProperty("attemptCount").GetInt32());
@@ -220,22 +210,123 @@ public sealed class TaskSubmissionTests
     }
 
     [Fact]
-    public async Task Simultaneous_identical_submissions_share_one_event_and_response()
+    public async Task Kestrel_rejects_untransportable_IDs_and_retrieves_escaped_opaque_IDs()
+    {
+        using var database = new TaskDatabase();
+        using var factory = CreateFactory(database.ConnectionString, new FakeTimeProvider(Epoch));
+        factory.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
+        using var client = factory.CreateClient();
+        Assert.True(client.BaseAddress!.IsLoopback);
+        Assert.NotEqual(5080, client.BaseAddress.Port);
+
+        foreach (var id in new[] { ".", "..", "contains\0nul", "contains\nnewline" })
+        {
+            using var rejected = await Submit(client, Manifest() with { TaskId = id }, OperatorA, "route");
+            await AssertError(rejected, HttpStatusCode.BadRequest, "invalid-request");
+        }
+
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_tasks;"));
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_idempotency;"));
+        Assert.Equal(0L, database.Query("SELECT last_sequence FROM relay_stream;"));
+
+        var acceptedIds = new[] { "REL-PLAIN", "REL /task%2F", "REL/a?b#c", "%2E%2E" };
+        for (var index = 0; index < acceptedIds.Length; index++)
+        {
+            var id = acceptedIds[index];
+            using var created = await Submit(client, Manifest() with { TaskId = id }, OperatorA, $"route-{index}");
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            using var found = await Inspect(client, id);
+            Assert.Equal(HttpStatusCode.OK, found.StatusCode);
+            using var json = JsonDocument.Parse(await found.Content.ReadAsStringAsync(TestCancellation));
+            Assert.Equal(id, json.RootElement.GetProperty("taskId").GetString());
+        }
+    }
+
+    [Fact]
+    public async Task Credentials_and_explicit_path_shapes_are_rejected_without_writes_or_echo()
     {
         using var database = new TaskDatabase();
         using var factory = CreateFactory(database.ConnectionString, new FakeTimeProvider(Epoch));
         using var client = factory.CreateClient();
         var manifest = Manifest();
+        TaskManifest[] unsafeManifests =
+        [
+            manifest with { Title = $"Pasted the other operator value {OperatorB} during review" },
+            manifest with { TaskId = OperatorA },
+            manifest with { RequiredCapabilities = [$"fixture-{OperatorB}-value"] },
+            manifest with { CorrelationId = OperatorB },
+            manifest with { WritePaths = [$"src/{OperatorB}.cs"] },
+            manifest with { Title = "Inspect (/synthetic/work/item.txt)" },
+            manifest with { Title = "Inspect /synthetic" },
+            manifest with { Title = @"Inspect C:\synthetic\work\item.txt" },
+            manifest with { CorrelationId = @"\\synthetic\share" },
+            manifest with { TaskId = "file:///synthetic/item" },
+            manifest with { RequiredCapabilities = ["../synthetic"] }
+        ];
 
-        var replies = await Task.WhenAll(
-            Task.Run(() => Submit(client, manifest, OperatorA, "concurrent"), TestCancellation),
-            Task.Run(() => Submit(client, manifest, OperatorA, "concurrent"), TestCancellation));
-        using var first = replies[0];
-        using var second = replies[1];
-        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
-        Assert.Equal(await first.Content.ReadAsStringAsync(TestCancellation), await second.Content.ReadAsStringAsync(TestCancellation));
+        foreach (var candidate in unsafeManifests)
+        {
+            using var rejected = await Submit(client, candidate, OperatorA, "privacy");
+            await AssertError(rejected, HttpStatusCode.BadRequest, "invalid-request");
+            var body = await rejected.Content.ReadAsStringAsync(TestCancellation);
+            Assert.DoesNotContain(OperatorA, body, StringComparison.Ordinal);
+            Assert.DoesNotContain(OperatorB, body, StringComparison.Ordinal);
+        }
+
+        using var rejectedKey = await Submit(client, manifest, OperatorA, OperatorB);
+        await AssertError(rejectedKey, HttpStatusCode.BadRequest, "invalid-request");
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_tasks;"));
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_idempotency;"));
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_events;"));
+        Assert.Equal(0L, database.Query("SELECT last_sequence FROM relay_stream;"));
+
+        var safe = manifest with { Title = OperatorB.ToUpperInvariant(), CorrelationId = "safe-run" };
+        using var created = await Submit(client, safe, OperatorA, "privacy");
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        using var journal = JsonDocument.Parse(Assert.IsType<string>(database.Query("SELECT event_json FROM relay_events;")));
+        Assert.Equal(safe.TaskId, journal.RootElement.GetProperty("taskId").GetString());
+        Assert.Equal("safe-run", journal.RootElement.GetProperty("correlationId").GetString());
+        Assert.Equal(1L, journal.RootElement.GetProperty("sequence").GetInt64());
+    }
+
+    [Fact]
+    public async Task Competing_submission_retries_after_write_authority_is_released()
+    {
+        using var database = new TaskDatabase();
+        using var clock = new WriteGateClock();
+        var options = new SqliteConnectionStringBuilder(database.ConnectionString) { DefaultTimeout = 1 };
+        using var factory = CreateFactory(options.ConnectionString, clock);
+        using var client = factory.CreateClient();
+        var manifest = Manifest();
+        var initial = Task.Run(() => Submit(client, manifest, OperatorA, "concurrent"), TestCancellation);
+
+        try
+        {
+            // The first request enters this clock only after SQLite grants write authority.
+            await clock.WriteAuthorityAcquired.WaitAsync(TimeSpan.FromSeconds(10), TestCancellation);
+            using var ready = await client.GetAsync("/ready", TestCancellation);
+            Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
+            using var competing = await Submit(client, manifest, OperatorA, "concurrent");
+            await AssertError(competing, HttpStatusCode.ServiceUnavailable, "not-ready");
+            Assert.False(initial.IsCompleted);
+            Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_tasks;"));
+        }
+        finally
+        {
+            clock.Release();
+        }
+
+        using var committed = await initial;
+        using var replay = await Submit(client, manifest, OperatorA, "concurrent");
+        Assert.Equal(HttpStatusCode.Created, committed.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, replay.StatusCode);
+        Assert.Equal(await committed.Content.ReadAsStringAsync(TestCancellation),
+            await replay.Content.ReadAsStringAsync(TestCancellation));
+        Assert.Equal(1L, database.Query("SELECT count(*) FROM relay_tasks;"));
+        Assert.Equal(1L, database.Query("SELECT count(*) FROM relay_idempotency;"));
         Assert.Equal(1L, database.Query("SELECT count(*) FROM relay_events;"));
+        Assert.Equal(1L, database.Query("SELECT sequence FROM relay_events;"));
+        Assert.Equal(1L, database.Query("SELECT last_sequence FROM relay_stream;"));
     }
 
     private static TaskManifest Manifest() => new("REL-TASK", "Synthetic assignment", new string('a', 40),
@@ -272,7 +363,7 @@ public sealed class TaskSubmissionTests
         Assert.Equal(expectedCode, body.RootElement.GetProperty("code").GetString());
     }
 
-    private static WebApplicationFactory<Program> CreateFactory(string connectionString, FakeTimeProvider clock) =>
+    private static WebApplicationFactory<Program> CreateFactory(string connectionString, TimeProvider clock) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:Relay", connectionString);
@@ -291,6 +382,27 @@ public sealed class TaskSubmissionTests
                 services.AddSingleton<TimeProvider>(clock);
             });
         });
+
+    private sealed class WriteGateClock : TimeProvider, IDisposable
+    {
+        private readonly FakeTimeProvider clock = new(Epoch);
+        private readonly TaskCompletionSource acquired = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly ManualResetEventSlim released = new();
+        public Task WriteAuthorityAcquired => acquired.Task;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            if (acquired.TrySetResult() && !released.Wait(TimeSpan.FromSeconds(15)))
+            {
+                throw new TimeoutException("Test did not release the first writer.");
+            }
+
+            return clock.GetUtcNow();
+        }
+
+        public void Release() => released.Set();
+        public void Dispose() => released.Dispose();
+    }
 
     private sealed class TaskDatabase : IDisposable
     {
