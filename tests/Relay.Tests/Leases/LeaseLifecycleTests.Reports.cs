@@ -288,6 +288,100 @@ public sealed partial class LeaseLifecycleTests
         Assert.Equal(sequence + 1, Sequence(database));
     }
 
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(120, true)]
+    public async Task Contended_completion_samples_expiry_under_write_authority(int deadlineSeconds, bool canReassign)
+    {
+        using var database = new LeaseDatabase();
+        using var clock = new ClaimGateClock();
+        using var server = CreateServer(database, clock);
+        using var firstClient = server.CreateClient();
+        using var secondClient = server.CreateClient();
+        var first = await Register(firstClient, "worker-one");
+        var second = await Register(secondClient, "worker-two");
+        await Submit(firstClient, Manifest("boundary", deadlineSeconds: deadlineSeconds));
+        var original = await Claim(firstClient, first);
+        var sequence = Sequence(database);
+
+        clock.Arm();
+        var finishing = Task.Run(() => Complete(firstClient, first, original, Success(original), "at-boundary"), Cancellation);
+        try
+        {
+            await clock.WriteAuthorityAcquired.WaitAsync(TimeSpan.FromSeconds(10), Cancellation);
+            clock.Advance(original.ExpiresAt - Start.UtcDateTime);
+            using var competing = await Acquire(secondClient, second);
+            await AssertError(competing, HttpStatusCode.ServiceUnavailable, "not-ready");
+            Assert.False(finishing.IsCompleted);
+            Assert.Equal(sequence, Sequence(database));
+        }
+        finally
+        {
+            clock.Release();
+        }
+
+        using (var rejected = await finishing)
+        {
+            await AssertError(rejected, HttpStatusCode.Conflict, "stale-attempt");
+        }
+
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_idempotency WHERE operation = 'complete';"));
+        if (canReassign)
+        {
+            var replacement = await Claim(secondClient, second);
+            Assert.Equal(original.FencingToken + 1, replacement.FencingToken);
+            using var late = await Complete(firstClient, first, original, Success(original), "after-reassign");
+            await AssertError(late, HttpStatusCode.Conflict, "stale-attempt");
+            Assert.Equal(replacement.AttemptId, (await Inspect(firstClient, "boundary")).Attempts![1].AttemptId);
+        }
+        else
+        {
+            using var ineligible = await Acquire(secondClient, second);
+            Assert.Equal(HttpStatusCode.NoContent, ineligible.StatusCode);
+            Assert.Equal("expired", (await Inspect(firstClient, "boundary")).State);
+            Assert.Single(EventsFor(database, "boundary"), item => Type(item) == "TaskExpired");
+        }
+        Assert.DoesNotContain(EventsFor(database, "boundary"), item => Type(item) == "TaskCompleted");
+    }
+
+    [Fact]
+    public async Task Contended_completion_can_retry_after_renewal_extends_the_fence()
+    {
+        using var database = new LeaseDatabase();
+        using var clock = new ClaimGateClock();
+        using var server = CreateServer(database, clock);
+        using var heartbeatClient = server.CreateClient();
+        using var resultClient = server.CreateClient();
+        var worker = await Register(heartbeatClient, "worker-one");
+        await Submit(heartbeatClient, Manifest("renew-before-complete"));
+        var lease = await Claim(heartbeatClient, worker);
+        clock.Advance(TimeSpan.FromSeconds(6));
+
+        clock.Arm();
+        var renewal = Task.Run(() => Beat(heartbeatClient, worker, new LeaseProof(lease.LeaseId, lease.FencingToken)),
+            Cancellation);
+        try
+        {
+            await clock.WriteAuthorityAcquired.WaitAsync(TimeSpan.FromSeconds(10), Cancellation);
+            using var busy = await Complete(resultClient, worker, lease, Success(lease), "after-renew");
+            await AssertError(busy, HttpStatusCode.ServiceUnavailable, "not-ready");
+            Assert.False(renewal.IsCompleted);
+            Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_idempotency WHERE operation = 'complete';"));
+        }
+        finally
+        {
+            clock.Release();
+        }
+
+        var heartbeat = await renewal;
+        Assert.Equal(Start.AddSeconds(16).UtcDateTime, heartbeat.Renewal?.ExpiresAt);
+        clock.Advance(TimeSpan.FromSeconds(4));
+        using var accepted = await Complete(resultClient, worker, lease, Success(lease), "after-renew");
+        Assert.Equal("completed", (await ReadCompletion(accepted)).State);
+        Assert.Equal(["TaskCreated", "TaskAssigned", "HeartbeatReceived", "TaskCompleted"],
+            EventsFor(database, "renew-before-complete").Select(Type));
+    }
+
     private static LeaseCompletionRequest Success(LeaseAcquisition lease) =>
         new(lease.FencingToken, lease.Task.BaseCommit, new('b', 40), "succeeded", "Synthetic result",
             [new("dotnet test", "PASS", null)], null, null);

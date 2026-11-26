@@ -105,8 +105,9 @@ internal sealed partial class LeaseStore
     {
         var success = request.Outcome == "succeeded";
         var attemptState = success ? "completed" : "failed";
-        var willRetry = request.Retryable is true && attempt.AttemptCount < attempt.Manifest.MaxAttempts;
-        var taskState = !success && willRetry ? "queued" : attemptState;
+        var retryable = !success && request.Retryable is true;
+        var willRetry = retryable && attempt.AttemptCount < attempt.Manifest.MaxAttempts;
+        var taskState = willRetry ? "queued" : attemptState;
         using (var finish = new SqliteCommand("""
             UPDATE relay_leases
             SET state = $attemptState, finished_at = $now, outcome = $outcome, reason = $reason
@@ -135,7 +136,6 @@ internal sealed partial class LeaseStore
         }
         else
         {
-            var retryable = request.Retryable!.Value;
             AppendAttemptEvent(transaction, worker, attempt, now, "TaskFailed", new { request.Reason, retryable });
             if (willRetry)
             {
@@ -198,7 +198,7 @@ internal sealed partial class LeaseStore
         TaskManifest Manifest, string TaskState, int AttemptCount)
     {
         public bool IsLive(long fence, DateTimeOffset now) =>
-            !Finished && Fence == fence && Fence == AttemptCount && TaskState is "leased" or "running"
+            !Finished && Fence == fence && Fence == AttemptCount && TaskState is ("leased" or "running")
             && now.UtcTicks < ExpiresAt && now < ReadDeadline(Manifest.Deadline);
     }
 }

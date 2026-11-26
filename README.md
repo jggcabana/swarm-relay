@@ -4,7 +4,7 @@ SwarmRelay is a local engineering task coordinator designed to recover from work
 
 ## Status
 
-In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission, task inspection, worker registration, and lease acquisition and renewal are available. Fenced result handling, replay endpoints and the two-worker recovery demo are planned.
+In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission, task inspection, worker registration, lease acquisition and renewal, and fenced progress and completion are available. Replay endpoints and the two-worker recovery demo are planned.
 
 ## Prerequisites and quick start
 
@@ -98,7 +98,15 @@ Call `POST /workers/<worker-id>/leases/acquire` with the current worker bearer a
 
 Send `POST /workers/<worker-id>/heartbeat` with JSON `{}` to refresh liveness. To renew a live lease, send `{"activeLease":{"leaseId":"<lease-id>","fencingToken":1}}` with the actual returned ID and token. An expired, foreign or superseded lease proof reports `stale-attempt` without renewing the lease. The default lease TTL is 30 seconds and workers become ineligible to acquire after 120 seconds without a heartbeat. Configure these intervals with positive integer values in `Relay__LeaseTtlSeconds` and `Relay__WorkerOfflineAfterSeconds`.
 
-An authenticated claim or heartbeat processes due work under the same SQLite write transaction. Expired leases requeue when attempts remain, fail when the budget is exhausted, and become expired when the task deadline is reached. Task inspection is read-only and shows the latest persisted state, including the current and retired attempts. Progress, completion, optional telemetry projection and operator control are planned.
+An authenticated claim or heartbeat processes due work under the same SQLite write transaction. Expired leases requeue when attempts remain, fail when the budget is exhausted, and become expired when the task deadline is reached. Task inspection is read-only and shows the latest persisted state, including the current and retired attempts. Optional telemetry projection and operator control are planned.
+
+## Report progress or complete an attempt
+
+Send `POST /leases/<lease-id>/progress` with the current worker bearer and JSON containing the assigned `fencingToken`, a short `summary` and optional `progressPercent`. The first accepted report changes the attempt and task to running. The controller returns HTTP 204.
+
+Send `POST /leases/<lease-id>/complete` with the same fence, the pinned `baseCommit`, an `outcome`, a short `summary`, a `verification` array, and an `Idempotency-Key` header. A `succeeded` outcome requires `headCommit`. A `failed` outcome requires a `reason` and a boolean `retryable`. Verification entries have a `command`, a `status` of `PASS`, `FAIL` or `NOT-RUN`, and a reason for failed or unrun checks. Use short text without credentials or explicit filesystem paths.
+
+A matching worker and completion key replay the original response even after token rotation, reassignment or restart. Use the original body and a current worker bearer. A newly keyed report for an accepted fence returns `already-completed`. A retired, expired or superseded fence returns `stale-attempt`. A current fence with the wrong base returns `stale-base`. Acquisition and heartbeat remain the points at which the controller processes due work.
 
 ## Architecture and decisions
 

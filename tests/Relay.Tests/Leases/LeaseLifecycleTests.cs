@@ -568,6 +568,7 @@ public sealed partial class LeaseLifecycleTests
             return clock.GetUtcNow();
         }
 
+        public void Advance(TimeSpan elapsed) => clock.Advance(elapsed);
         public void Release() => released.Set();
         public void Dispose() => released.Dispose();
     }
