@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T00:19+08:00   by: codex
-assignment: REL-001 (docs/assignments/REL-001.md)
-branch: main   base: c158e939231fe1b0c59c00510b0a00c6c456ae26   last green: 06b72d461d8f4400f65e97f1f23d3d22867e899f
+updated: 2026-11-27T00:20+08:00   by: codex
+assignment: REL-QUEUE
+branch: main   base: 43c56d8841fcd31e3a02d70036e490031576a1ff   last green: 43c56d8841fcd31e3a02d70036e490031576a1ff
 state: in-progress
 
 ## Done this assignment
@@ -11,9 +11,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Commit the Relay and Skills assignment catalogs.
-2. Complete SKL-000 and SKL-001 before the milestone approval batch.
-3. Continue with REL-002 (high effort) in priority order.
+1. Complete the Skills milestone assignments, send the batched GitHub approval request, then start REL-002 (high effort).
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -35,6 +33,8 @@ state: in-progress
 - Publish the initialized database by moving its prepared sibling file after SQLite closes. Rejected creating the final file first because an interrupted initialization can block retry. Reversible with a later transactional migration bootstrap. Probe tests use project build output for temporary databases.
 - Codex implementer-light and reviewer roles ran without model rejection.
 
+- Write the transactional event journal with initial persistence rather than deferring it to replay so intervening mutations can append events atomically. Reversible with a reviewed schema migration.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -44,3 +44,4 @@ state: in-progress
 - Local main history scan and skill mirror: PASS after contract integration.
 - REL-001 correction: dotnet build PASS with 0 warnings and 0 errors. dotnet test PASS 5/5, including retry and existing database protection.
 - Integrated REL-001: dotnet build PASS, dotnet test PASS 5/5, skill mirror PASS.
+- Assignment catalog IDs, effort tags and dependency order: PASS for 13 briefs.
