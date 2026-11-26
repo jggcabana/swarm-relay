@@ -62,17 +62,21 @@ public sealed class WorkerRegistrationTests
         Assert.NotNull(Check(server, second.Token, "worker-two").Identity);
         Assert.Equal(1L, database.Query("SELECT count(*) FROM relay_machines;"));
         Assert.Equal(2L, database.Query("SELECT count(*) FROM relay_workers;"));
-        Assert.Equal(3L, database.Query("SELECT last_sequence FROM relay_stream;"));
+        Assert.Equal(4L, database.Query("SELECT last_sequence FROM relay_stream;"));
         Assert.Equal(Start.AddSeconds(20).UtcTicks, database.Query("SELECT last_seen_at FROM relay_workers WHERE worker_id = 'worker-one';"));
+
+        var rotatedOnly = await Register(client, FirstBootstrap, ["git"]);
+        Assert.Equal("unauthorized", Check(server, renewed.Token, "worker-one").ErrorCode);
+        Assert.Equal(4L, database.Query("SELECT last_sequence FROM relay_stream;"));
 
         var restartedClock = new FakeTimeProvider(Start.AddSeconds(30));
         using var restarted = CreateServer(database, restartedClock);
-        var active = Assert.IsType<WorkerIdentity>(Check(restarted, renewed.Token, "worker-one").Identity);
+        var active = Assert.IsType<WorkerIdentity>(Check(restarted, rotatedOnly.Token, "worker-one").Identity);
         Assert.Equal(["git"], active.Capabilities);
         Assert.Equal("paused", active.State);
         Assert.Equal("unauthorized", Check(restarted, second.Token, "worker-two").ErrorCode);
         restartedClock.Advance(TimeSpan.FromSeconds(20));
-        Assert.Equal("unauthorized", Check(restarted, renewed.Token, "worker-one").ErrorCode);
+        Assert.Equal("unauthorized", Check(restarted, rotatedOnly.Token, "worker-one").ErrorCode);
 
         using var firstEvent = ParseEvent(database, 1);
         Assert.Equal("MachineRegistered", firstEvent.RootElement.GetProperty("eventType").GetString());
@@ -82,8 +86,13 @@ public sealed class WorkerRegistrationTests
         Assert.Equal("AgentRegistered", lastEvent.RootElement.GetProperty("eventType").GetString());
         Assert.Equal("agent-two", lastEvent.RootElement.GetProperty("agentId").GetString());
         Assert.Equal("builder", lastEvent.RootElement.GetProperty("payload").GetProperty("role").GetString());
+        using var metadataUpdate = ParseEvent(database, 4);
+        var updated = metadataUpdate.RootElement;
+        Assert.Equal("AgentRegistered", updated.GetProperty("eventType").GetString());
+        Assert.Equal("agent-one", updated.GetProperty("agentId").GetString());
+        Assert.Equal("git", updated.GetProperty("payload").GetProperty("capabilities")[0].GetString());
         var journal = Assert.IsType<string>(database.Query("SELECT group_concat(event_json) FROM relay_events;"));
-        foreach (var credential in new[] { FirstBootstrap, SecondBootstrap, OperatorBearer, first.Token, second.Token, renewed.Token })
+        foreach (var credential in new[] { FirstBootstrap, SecondBootstrap, OperatorBearer, first.Token, second.Token, renewed.Token, rotatedOnly.Token })
         {
             Assert.False(journal.Contains(credential, StringComparison.Ordinal), "Credential material appeared in the journal.");
         }

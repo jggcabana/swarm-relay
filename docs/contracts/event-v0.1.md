@@ -60,6 +60,8 @@ Fields without an explicit type are nonblank strings. `expiresAt`, `deadline`, `
 
 A usage interval has `intervalStart < intervalEnd`. Intervals are half-open and do not overlap for a given agent in one stream. Token counts are nonnegative, JavaScript-safe integers for the interval, expressed as deltas. For `source: "unknown"`, token counts and window percentage must be null or absent. Consumers keep unknown and stale readings distinct from zero. For simulated usage set `source: "simulated"`. For simulated resource samples set `simulated: true`; a heartbeat combines only samples of the same provenance. Label these values as simulated in displays. Fixture-only approval interactions use `simulated: true` and have no external side effects. Match approval requests and resolutions by the stable `approvalId`; derive approvals from these events.
 
+`AgentRegistered` upserts role, runtime and capability metadata for the same machine and agent. Preserve existing worker state and active lease when applying an update. Relay emits it on first registration and when that metadata changes.
+
 ## Producer consistency and consumer replay
 
 - Write authoritative state and its events in the same durable SQLite transaction. Committed events use consecutive sequence numbers starting at 1 per stream. Assign the sequence and event ID in the same transaction so a rollback or rejected write without an audit event leaves the next number available. An identical accepted retry returns the original result without emitting an event or consuming a sequence.

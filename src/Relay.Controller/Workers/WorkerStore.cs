@@ -38,9 +38,22 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
         BindRegistration(create);
 
         var state = create.ExecuteScalar() as string;
-        var firstWorker = state is not null;
-        if (!firstWorker)
+        var metadataChanged = state is not null;
+        if (state is null)
         {
+            using (var previous = new SqliteCommand("""
+                SELECT role, runtime, capabilities_json FROM relay_workers WHERE worker_id = $worker;
+                """, connection, transaction))
+            {
+                previous.Parameters.AddWithValue("$worker", enrollment.WorkerId);
+                using var reader = previous.ExecuteReader();
+                metadataChanged = reader.Read() &&
+                    (reader.GetString(0) != request.Role || reader.GetString(1) != request.Runtime ||
+                     !new HashSet<string>(
+                         JsonSerializer.Deserialize<string[]>(reader.GetString(2))!, StringComparer.Ordinal)
+                         .SetEquals(request.Capabilities));
+            }
+
             using var rotate = new SqliteCommand("""
                 UPDATE relay_workers
                 SET role = $role, runtime = $runtime, capabilities_json = $capabilities,
@@ -63,7 +76,7 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
                 new { name = enrollment.MachineId, capabilities = request.Capabilities }, machineId: enrollment.MachineId);
         }
 
-        if (firstWorker)
+        if (metadataChanged)
         {
             EventJournal.Append(transaction, "AgentRegistered", now,
                 new { role = request.Role, runtime = request.Runtime, capabilities = request.Capabilities },
