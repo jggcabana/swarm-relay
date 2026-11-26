@@ -677,5 +677,29 @@
         "leaseId": "lease-002-01"
       }
     }
+  },
+  {
+    "name": "heartbeat-renewal-missing-attempt",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": null,
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "simulated": false,
+        "renewal": {
+          "leaseId": "lease-002-01",
+          "expiresAt": "2026-11-28T09:00:22Z"
+        }
+      }
+    }
   }
 ]

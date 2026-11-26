@@ -216,11 +216,17 @@ public sealed class LeaseLifecycleTests
             });
 
         var events = database.Events().Where(item => item.GetProperty("taskId").GetString() == "handoff").ToArray();
-        Assert.Equal(["TaskCreated", "TaskAssigned", "TaskLeaseExpired", "TaskRequeued", "TaskAssigned"],
+        Assert.Equal(["TaskCreated", "TaskAssigned", "HeartbeatReceived", "TaskLeaseExpired", "TaskRequeued", "TaskAssigned"],
             events.Select(item => item.GetProperty("eventType").GetString()));
+        var recordedRenewal = events[2].GetProperty("payload").GetProperty("renewal");
+        Assert.Equal(lease.LeaseId, recordedRenewal.GetProperty("leaseId").GetString());
+        Assert.Equal(renewed.Renewal?.ExpiresAt, recordedRenewal.GetProperty("expiresAt").GetDateTime());
         Assert.Equal(lease.AttemptId, events[2].GetProperty("attemptId").GetString());
-        Assert.True(events[2].GetProperty("payload").GetProperty("willRetry").GetBoolean());
-        Assert.Equal(Start.AddSeconds(16).UtcDateTime, events[2].GetProperty("timestamp").GetDateTime());
+        Assert.Single(database.Events(), item => item.GetProperty("eventType").GetString() == "HeartbeatReceived"
+            && item.GetProperty("payload").TryGetProperty("renewal", out _));
+        Assert.Equal(lease.AttemptId, events[3].GetProperty("attemptId").GetString());
+        Assert.True(events[3].GetProperty("payload").GetProperty("willRetry").GetBoolean());
+        Assert.Equal(Start.AddSeconds(16).UtcDateTime, events[3].GetProperty("timestamp").GetDateTime());
     }
 
     [Fact]
@@ -263,9 +269,9 @@ public sealed class LeaseLifecycleTests
 
         var events = database.Events();
         var completed = events.Where(item => item.GetProperty("taskId").GetString() == "deadline").ToArray();
-        Assert.Equal(["TaskCreated", "TaskAssigned", "TaskLeaseExpired", "TaskExpired"],
+        Assert.Equal(["TaskCreated", "TaskAssigned", "HeartbeatReceived", "TaskLeaseExpired", "TaskExpired"],
             completed.Select(item => item.GetProperty("eventType").GetString()));
-        Assert.False(completed[2].GetProperty("payload").GetProperty("willRetry").GetBoolean());
+        Assert.False(completed[3].GetProperty("payload").GetProperty("willRetry").GetBoolean());
         Assert.Single(events, item => item.GetProperty("eventType").GetString() == "TaskPoisoned");
         Assert.Single(events, item => item.GetProperty("eventType").GetString() == "TaskExpired"
             && item.GetProperty("taskId").GetString() == "unclaimed");

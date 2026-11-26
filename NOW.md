@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T03:45+08:00   by: codex
+updated: 2026-11-27T03:59+08:00   by: codex
 assignment: REL-004 (docs/assignments/REL-004.md)
-branch: feat/rel-004-atomic-leases   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: 02c768e70d91901d2d03a5af023b144a4742d002
+branch: feat/rel-004-atomic-leases   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: dd282f85821280cfc01c0190195875ca3d5fcd12
 state: in-progress
 
 ## Done this assignment
@@ -12,7 +12,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Implement and independently review REL-004 (high effort), atomic leases, renewal and expiry.
+1. Re-review REL-004 (high effort), then integrate atomic leases, renewal and expiry.
 2. Continue to REL-005 (high effort), progress and fenced completion.
 
 ## Open questions / decisions (recommended default in brackets)
@@ -49,6 +49,8 @@ state: in-progress
 
 - Process due leases and deadlines within authenticated claim and heartbeat write transactions initially. Rejected a separate background expiry worker for this slice because per-operation liveness checks and mutation-triggered sweeps support the local pull workflow. Reversible with a shared background sweep after core verification.
 
+- Accepted the reviewer recommendation to include optional authoritative renewal metadata on HeartbeatReceived with task and attempt identity. Rejected a separate event because one transaction and one liveness event can update the current attempt without changing v0.1 envelope semantics. Reversible through reviewed contract evolution.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -66,3 +68,4 @@ state: in-progress
 - Resume after the short usage reset: checkpoint ancestry and guardrails PASS. The branch already contained the accepted re-review, so reused it and integrated with the independent scanner commit. Merge, build, 19 tests, and skill mirror PASS at d0ce52a8e7afdab2dbe5c2d8a5a3037c2b8f9c85.
 - REL-003 registration implementation and metadata correction: dotnet build PASS with zero warnings, dotnet test PASS 29/29. Independent re-review accepted.
 - REL-003 integrated: build PASS, 29 tests PASS, independent review and merge PASS. Registration, token rotation, expiry, and metadata replay are verified.
+- REL-004 implementation and renewal replay fix: build PASS with zero warnings, 38 tests PASS, and 63 JSON contract cases parsed. Independent re-review pending.

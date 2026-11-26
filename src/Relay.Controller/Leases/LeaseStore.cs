@@ -70,10 +70,14 @@ internal sealed class LeaseStore(RelayDatabase database, TimeProvider clock, Lea
             }
 
             var renewal = proof is null ? null : TryRenew(transaction, worker.WorkerId, proof, now, timing.Lifetime);
-            EventJournal.Append(transaction, "HeartbeatReceived", now, new { simulated = false },
-                machineId: worker.MachineId, agentId: worker.AgentId);
+            object payload = renewal is null
+                ? new { simulated = false }
+                : new { simulated = false, renewal = renewal.Response };
+            EventJournal.Append(transaction, "HeartbeatReceived", now, payload,
+                machineId: worker.MachineId, agentId: worker.AgentId, taskId: renewal?.TaskId,
+                attemptId: renewal?.AttemptId, correlationId: renewal?.CorrelationId);
 
-            return new WorkerHeartbeat(now.UtcDateTime, worker.State, renewal,
+            return new WorkerHeartbeat(now.UtcDateTime, worker.State, renewal?.Response,
                 proof is not null && renewal is null ? ["stale-attempt"] : []);
         });
 
@@ -132,13 +136,17 @@ internal sealed class LeaseStore(RelayDatabase database, TimeProvider clock, Lea
             : null;
     }
 
-    private static LeaseRenewal? TryRenew(
+    private static RenewedLease? TryRenew(
         SqliteTransaction transaction, string workerId, LeaseProof proof, DateTimeOffset now, TimeSpan lifetime)
     {
         DateTimeOffset deadline;
         long currentExpiry;
+        string taskId;
+        string attemptId;
+        string? correlationId;
         using (var find = new SqliteCommand("""
-            SELECT l.expires_at, json_extract(t.manifest_json, '$.deadline')
+            SELECT l.expires_at, json_extract(t.manifest_json, '$.deadline'), l.task_id, l.attempt_id,
+                   json_extract(t.manifest_json, '$.correlationId')
             FROM relay_leases AS l JOIN relay_tasks AS t ON t.task_id = l.task_id
             WHERE l.lease_id = $lease AND l.worker_id = $worker AND l.fencing_token = $fence
                 AND l.fencing_token = t.attempt_count AND l.finished_at IS NULL AND l.expires_at > $now
@@ -157,6 +165,9 @@ internal sealed class LeaseStore(RelayDatabase database, TimeProvider clock, Lea
 
             currentExpiry = reader.GetInt64(0);
             deadline = ReadDeadline(reader.GetString(1));
+            taskId = reader.GetString(2);
+            attemptId = reader.GetString(3);
+            correlationId = reader.IsDBNull(4) ? null : reader.GetString(4);
         }
 
         if (now >= deadline)
@@ -171,7 +182,8 @@ internal sealed class LeaseStore(RelayDatabase database, TimeProvider clock, Lea
         renew.Parameters.AddWithValue("$expires", expires);
         renew.Parameters.AddWithValue("$lease", proof.LeaseId);
         renew.ExecuteNonQuery();
-        return new LeaseRenewal(proof.LeaseId, new DateTime(expires, DateTimeKind.Utc));
+        return new RenewedLease(taskId, attemptId, correlationId,
+            new LeaseRenewal(proof.LeaseId, new DateTime(expires, DateTimeKind.Utc)));
     }
 
     private static void ExpireDue(SqliteTransaction transaction, DateTimeOffset now)
@@ -262,6 +274,7 @@ internal sealed class LeaseStore(RelayDatabase database, TimeProvider clock, Lea
 
     private sealed record Candidate(TaskManifest Manifest, int AttemptCount, DateTime CreatedAt);
     private sealed record DueTask(TaskManifest Manifest, int AttemptCount, DueLease? Lease);
+    private sealed record RenewedLease(string TaskId, string AttemptId, string? CorrelationId, LeaseRenewal Response);
     private sealed record DueLease(string LeaseId, string AttemptId, string MachineId, string AgentId);
 }
 

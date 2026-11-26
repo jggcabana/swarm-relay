@@ -33,7 +33,7 @@ The ID names in the table are abbreviations for the corresponding envelope field
 | --- | --- | --- |
 | `MachineRegistered` | machine | `name`, `capabilities[]` |
 | `AgentRegistered` | machine, agent | `role`, `runtime`, `capabilities[]` |
-| `HeartbeatReceived` | machine | `cpuPercent?`, `ramPercent?`, `simulated` (boolean) |
+| `HeartbeatReceived` | machine. Renewal also requires agent, task and attempt. | `cpuPercent?`, `ramPercent?`, `simulated` (boolean), `renewal?: { leaseId, expiresAt }` |
 | `MachineDisconnected` | machine | `reason` |
 | `AgentStatusChanged` | machine, agent | `status`, `reason?` |
 | `TaskCreated` | task | `title`, `dependsOn[]`, `requiredCapabilities[]` |
@@ -61,6 +61,8 @@ Fields without an explicit type are nonblank strings. `expiresAt`, `deadline`, `
 A usage interval has `intervalStart < intervalEnd`. Intervals are half-open and do not overlap for a given agent in one stream. Token counts are nonnegative, JavaScript-safe integers for the interval, expressed as deltas. For `source: "unknown"`, token counts and window percentage must be null or absent. Consumers keep unknown and stale readings distinct from zero. For simulated usage set `source: "simulated"`. For simulated resource samples set `simulated: true`; a heartbeat combines only samples of the same provenance. Label these values as simulated in displays. Fixture-only approval interactions use `simulated: true` and have no external side effects. Match approval requests and resolutions by the stable `approvalId`; derive approvals from these events.
 
 `AgentRegistered` upserts role, runtime and capability metadata for the same machine and agent. Preserve existing worker state and active lease when applying an update. Relay emits it on first registration and when that metadata changes.
+
+A successful fenced renewal includes `renewal` with the authoritative expiry. Apply it to the matching live attempt and lease. A heartbeat with an absent or rejected proof omits renewal and leaves projected lease state unchanged.
 
 ## Producer consistency and consumer replay
 
