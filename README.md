@@ -4,7 +4,7 @@ SwarmRelay is a local engineering task coordinator designed to recover from work
 
 ## Status
 
-In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission and inspection are available. Worker registration, scheduling, lease handling, replay endpoints, and the two-worker recovery demo are planned.
+In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission, task inspection and worker registration are available. Scheduling, lease handling, replay endpoints, and the two-worker recovery demo are planned.
 
 ## Prerequisites and quick start
 
@@ -66,6 +66,31 @@ Invoke-RestMethod http://127.0.0.1:5080/tasks/fixture-task -Headers $headers
 ```
 
 Submission returns HTTP 201 and a `queued` task. Inspection includes its empty attempt history. An unchanged retry with the same operator and idempotency key returns the original response. When you change the request, use a new key and a new task ID. The controller checks normalized, workspace-relative paths against the configured roots using case-sensitive segment matching. A write path may identify an exact path or end with `/**` to include descendants. The task API rejects explicit filesystem paths in display fields and configured bearer values in persisted input. Use URL escaping when inspecting an opaque task ID. See the [task contract](docs/contracts/task-lease-v0.1.md#submit-and-inspect-a-task) for the accepted input boundary.
+
+## Register a synthetic worker
+
+Set the worker enrollment in the controller terminal before starting or restarting the controller. Use a distinct demo-only bootstrap credential for each worker.
+
+```powershell
+$env:Relay__WorkerEnrollments__fixture-worker__BootstrapBearer = Read-Host -MaskInput 'Enter a synthetic worker bootstrap credential'
+$env:Relay__WorkerEnrollments__fixture-worker__MachineId = 'fixture-machine'
+$env:Relay__WorkerEnrollments__fixture-worker__AgentId = 'fixture-agent'
+$env:Relay__WorkerEnrollments__fixture-worker__Capabilities__0 = 'dotnet'
+$env:Relay__WorkerTokenTtlSeconds = '900'
+```
+
+In a separate terminal, submit a registration using the matching bootstrap credential. Keep the response in a variable because it contains the issued bearer.
+
+```powershell
+$bootstrap = Read-Host -MaskInput 'Enter the configured synthetic worker bootstrap credential'
+$headers = @{ Authorization = "Bearer $bootstrap" }
+$registration = @{ capabilities = @('dotnet'); role = 'builder'; runtime = 'fixture-runner' }
+$worker = Invoke-RestMethod http://127.0.0.1:5080/workers/register -Method Post -Headers $headers `
+    -ContentType 'application/json' -Body ($registration | ConvertTo-Json)
+$worker | Select-Object workerId, machineId, agentId, state, tokenExpiresAt
+```
+
+Registration accepts a case-sensitive subset of the enrollment grants. Identity comes from the enrollment. Registration labels reject empty values, dot segments, control characters, path separators and colons. The controller stores only the issued token's hash and expiry. Re-registering rotates that worker's token and preserves its control state. Other workers on the same machine keep their own tokens. The default token lifetime is 900 seconds.
 
 ## Architecture and decisions
 
