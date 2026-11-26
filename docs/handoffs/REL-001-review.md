@@ -25,3 +25,14 @@
 - **FAIL** — Initialization with `Mode=ReadOnly` exited nonzero with a SQLite exception and left a zero-byte file. A corrected retry against that path exited nonzero with a file-exists error.
 - **PASS** — `pwsh ./scripts/sync-skills.ps1 -Check` exited 0.
 - **NOT-RUN** — Plain default restore/build/test was not reattempted because it can contact an inherited machine-specific source. The original unauthorized result is in the implementer's handoff. GitHub Actions was not run because the repository remains local.
+
+## Re-review
+
+**Final verdict** Accept. All three findings are resolved at `e354275cb44b5730fb61e6efd516a8e929e38446` on base and current `main` `c158e939231fe1b0c59c00510b0a00c6c456ae26`.
+
+- **PASS** — Inspected the correction delta from `38a41954640ecfae20db44d534f17d22442d0bbd`. Five implementation files fall within the declared scope, including the orchestrator-approved `NuGet.Config`. The other two paths are the orchestrator's assignment and baton. The delta contains no renames or deletions. Both guardrail workflows are unchanged. `git diff --check` exited 0.
+- **PASS** — `git merge-tree --write-tree main e354275cb44b5730fb61e6efd516a8e929e38446` exited 0 with tree `cbaec27caf9d838dea048eedd98e6e5adc907bd0`.
+- **PASS** — The effective NuGet configuration contains only enabled nuget.org. `dotnet restore --force`, plain `dotnet build`, and plain `dotnet test` exited 0. Build produced zero warnings and errors. Tests reported five passed, zero failed, zero skipped. Probe test database files are now scoped to the ignored test output, including the two new initialization tests.
+- **PASS** — An independent process-level smoke test rejected read-only initialization and left no files. A corrected retry created the database. A repeated initialization failed with the original file's hash unchanged, and no staging files remained.
+- **PASS** — `pwsh ./scripts/sync-skills.ps1 -Check` exited 0.
+- **NOT-RUN** — GitHub Actions remains pending remote publication.
