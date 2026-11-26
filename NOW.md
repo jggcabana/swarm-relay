@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27T03:33+08:00   by: codex
-assignment: REL-002 (docs/assignments/REL-002.md)
-branch: main   base: 798cc1afe3cb5b9ce3674edcf967b3a6123f2dfc   last green: d0ce52a8e7afdab2dbe5c2d8a5a3037c2b8f9c85
+assignment: REL-003 (docs/assignments/REL-003.md)
+branch: feat/rel-003-workers   base: e2ca5b729da0bbeebb5806e08da6feccf85aeae7   last green: e2ca5b729da0bbeebb5806e08da6feccf85aeae7
 state: in-progress
 
 ## Done this assignment
@@ -12,7 +12,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Start REL-003 (medium effort), worker registration and authentication.
+1. Implement and independently review REL-003 (medium effort), worker registration and authentication.
 2. Continue to REL-004 (high effort), atomic leases and expiry.
 
 ## Open questions / decisions (recommended default in brackets)
@@ -42,6 +42,8 @@ state: in-progress
 - Approved scope for version-2 migration and compatibility updates to the probe, its tests and README. Choose an explicit upgrade for existing version-1 databases and initialize new databases at the current version. Rejected reinitialization because it would invalidate existing durable state. Reversible before publication by using reviewed migration changes.
 
 - Reject untransportable dot-segment and control-character task IDs before writing. Reject credential and path-shaped event input while preserving transportable opaque IDs. Reversible by reviewed revision.
+
+- Approved REL-003 migration scopes to preserve existing databases with a transactional upgrade and reuse credential redaction. Rejected separate worker persistence because registration and journal events must commit atomically. Reversible by a reviewed migration before release.
 
 ## Verification
 
