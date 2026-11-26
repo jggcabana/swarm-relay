@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify generated skill copies
+        shell: pwsh
+        run: ./scripts/sync-skills.ps1 -Check
+
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify PowerShell skill synchronization
+        shell: pwsh
+        run: ./scripts/sync-skills.ps1 -Check

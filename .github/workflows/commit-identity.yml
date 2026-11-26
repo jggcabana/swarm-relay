@@ -1,0 +1,42 @@
+# Copy to .github/workflows/commit-identity.yml in every repo.
+# Backstop for the local hooks: fails if any new commit's author or committer
+# is not the GitHub noreply address. Note: this DETECTS after push (the email is
+# already public by then); prevention is the local hooks plus GitHub's
+# "Block command line pushes that expose my email" setting.
+name: commit-identity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: New commits use the GitHub noreply identity
+        env:
+          EXPECTED: 85754149+jggcabana@users.noreply.github.com
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            range="$BASE..$HEAD"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$HEAD"
+          else
+            range="$HEAD"   # first push / force push: check full history
+          fi
+          # Allowed: your noreply as author+committer; GitHub web UI as committer;
+          # GitHub bots (e.g. dependabot) as author.
+          bad=$(git log --format='%h %ae %ce' $range | awk -v e="$EXPECTED" '
+            { a_ok = ($2 == e) || ($2 ~ /\[bot\]@users\.noreply\.github\.com$/)
+              c_ok = ($3 == e) || ($3 == "noreply@github.com") || ($3 ~ /\[bot\]@users\.noreply\.github\.com$/)
+              if (!a_ok || !c_ok) print }')
+          if [ -n "$bad" ]; then
+            echo "::error::Commits with a non-noreply identity:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "All commits in $range use an allowed identity."

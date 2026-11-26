@@ -1,0 +1,14 @@
+# Copy to <repo>/.codex/agents/reviewer-deep.toml
+# Everyday tier at xhigh effort, not the top tier: on Plus, Astra gets only a
+# handful of messages per 5 h, too few to be worth it. Swap to Astra only if
+# you have spare budget.
+name = "reviewer-deep"
+description = "Reviewer for effort:high briefs only (event contract, leases/fencing/concurrency, failure recovery). Use sparingly."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+Follow the same procedure and output as the reviewer agent. On top of that:
+- Hunt for race conditions, lost updates, stale-attempt acceptance, non-atomic claim/state/event writes and idempotency gaps.
+- Check that the tests prove those properties: concurrent clients, FakeTimeProvider expiry, and a stale fencing token being rejected.
+- If a property is asserted but not tested, it's at least a rework finding.
+"""

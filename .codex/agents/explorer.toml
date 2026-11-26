@@ -1,0 +1,9 @@
+# Copy to <repo>/.codex/agents/explorer.toml
+# Tier: small (Luna; roughly 20x the usage allowance of Sol on Plus).
+name = "explorer"
+description = "Cheap read-only search across many files when only the conclusion is needed."
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
+developer_instructions = """
+Answer the question you're given by searching the repo, read-only. Never write or commit anything. Return conclusions with file:line references, in 15 lines or fewer, with no file dumps. Say what you didn't check.
+"""

@@ -1,0 +1,61 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Bash(dotnet test *)",
+      "Bash(dotnet format *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git worktree *)",
+      "Bash(git var *)",
+      "Bash(npm ci *)",
+      "Bash(npm run *)",
+      "Bash(ng *)",
+      "Bash(pwsh scripts/*)",
+      "Bash(gh repo view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh repo create *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo archive *)",
+      "Bash(gh pr create *)",
+      "Bash(gh api *)"
+    ],
+    "deny": [
+      "Bash(git commit * --no-verify*)",
+      "Bash(git commit * -n *)",
+      "Bash(git push * --no-verify*)",
+      "Bash(git config *user.email*)",
+      "Bash(git config *core.hooksPath*)",
+      "Bash(git config *guardrail*)",
+      "Bash(gh auth token*)",
+      "Bash(gh auth status *-t*)",
+      "Bash(gh auth status *--show-token*)",
+      "Bash(gh auth login*)",
+      "Bash(gh auth refresh*)",
+      "Bash(gh repo delete *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Bash(rm -rf *)",
+      "Edit(./**/.gitleaksignore)",
+      "Edit(./**/.gitleaks.toml)",
+      "Write(./**/.gitleaksignore)",
+      "Write(./**/.gitleaks.toml)",
+      "Edit(./**/.github/workflows/gitleaks.yml)",
+      "Edit(./**/.github/workflows/commit-identity.yml)",
+      "Read(./.env*)",
+      "Read(./**/.env*)",
+      "Read(./**/*.pem)"
+    ]
+  }
+}
