@@ -1,17 +1,16 @@
 # NOW
-updated: 2026-11-27T00:08+08:00   by: codex
+updated: 2026-11-27T00:10+08:00   by: codex
 assignment: REL-000 (docs/assignments/REL-000.md)
-branch: feat/rel-000-contract   base: af8d74af8c7d99f154a8f9b6d20389fc53796863   last green: 99806eb08f291df3c470a3cdd44fbfe4b69abca4
+branch: main   base: af8d74af8c7d99f154a8f9b6d20389fc53796863   last green: 7daa52f3ba50945fa08aae2f829b06082230cb28
 state: in-progress
 
 ## Done this assignment
 
-- Checkpointed the scaffold on main and implemented the v0.1 event and HTTP contract with two ADRs and 61 fixture cases.
+- Checkpointed the scaffold on main and integrated the independently accepted v0.1 event and HTTP contract with two ADRs and 61 fixture cases.
 
 ## Next (in order)
 
-1. Re-review the REL-000 corrections and integrate after acceptance (high effort).
-2. Scaffold and verify the Relay .NET solution.
+1. REL-001 (low effort). Scaffold and verify the Relay .NET solution with the implementer-light role.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -29,6 +28,7 @@ state: in-progress
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
-- Event fixtures: PASS for 61 standalone cases in implementation and initial review. Expiration timestamp checked again after correction.
+- Event fixtures: PASS for 61 standalone cases with independent review and re-review of the corrected expiration fixture.
 - Contract runtime and race tests: NOT-RUN (controller and consumer implementation pending).
 - GitHub Actions: NOT-RUN (local repository awaits milestone approval).
+- Local main history scan and skill mirror: PASS after contract integration.
