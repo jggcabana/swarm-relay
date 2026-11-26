@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T04:02+08:00   by: codex
+updated: 2026-11-27T04:10+08:00   by: codex
 assignment: REL-005 (docs/assignments/REL-005.md)
-branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: b9a270fd62acc682b413919d4d49686914c5e517
+branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: 4fc2e9c0f88c44fbf51986bfec738f57bed0fb64
 state: in-progress
 
 ## Done this assignment
@@ -12,7 +12,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Implement and independently review REL-005 (high effort), progress and fenced completion.
+1. Independently review REL-005 (high effort), progress and fenced completion.
 2. Continue to REL-006 (medium effort), worker control and telemetry.
 
 ## Open questions / decisions (recommended default in brackets)
@@ -53,6 +53,8 @@ state: in-progress
 
 - Approved shared idempotency actor scope for worker completion and existing operator submission, preserving stored keys through a versioned migration. Rejected duplicating durable retry storage. Reversible by a reviewed migration before release.
 
+- Reused the existing generic principal_id idempotency key and operation rather than migrating the schema. Existing submission keys stay valid, and the worker operation remains distinct. Reversible within the existing API contract.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -72,3 +74,5 @@ state: in-progress
 - REL-003 integrated: build PASS, 29 tests PASS, independent review and merge PASS. Registration, token rotation, expiry, and metadata replay are verified.
 - REL-004 implementation and renewal replay fix: build PASS with zero warnings, 38 tests PASS, and 63 JSON contract cases parsed. Independent re-review accepted.
 - REL-004 integrated: build PASS, 38 tests PASS. Loopback renewal, persisted expiry in replay, contention, and independent merge checks PASS.
+- REL-004 published checkpoint hosted CI, commit identity, and gitleaks: PASS.
+- REL-005 handoff: build PASS, 46 tests PASS, and redacted all-history scan PASS. A targeted expiry mutation failed at its intended assertion and the original source was restored. Independent review pending.
