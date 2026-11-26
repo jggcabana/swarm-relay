@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T00:42+08:00   by: codex
+updated: 2026-11-27T00:51+08:00   by: codex
 assignment: REL-002 (docs/assignments/REL-002.md)
-branch: feat/rel-002-task-persistence   base: c328b1534312990faff564b6cc7507076e798b39   last green: c328b1534312990faff564b6cc7507076e798b39
+branch: feat/rel-002-task-persistence   base: c328b1534312990faff564b6cc7507076e798b39   last green: 89773682b7a569ebc9532364fe32f97cb7b4da34
 state: in-progress
 
 ## Done this assignment
@@ -11,9 +11,9 @@ state: in-progress
 
 ## Next (in order)
 
-1. Implement and independently review REL-002 (high effort).
+1. Independently review REL-002 (high effort).
 2. Continue with REL-003 (medium effort).
-3. The GitHub creation and push batch awaits owner authorization for the verified milestone commits.
+3. Apply the reviewed full-history hosted gitleaks workflow at the next Relay checkpoint.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -52,4 +52,5 @@ state: in-progress
 - Integrated REL-001: dotnet build PASS, dotnet test PASS 5/5, skill mirror PASS.
 - Assignment catalog IDs, effort tags and dependency order: PASS for 13 briefs.
 - Final local milestone verification: PASS for this repository at ea793204478e17f725d8368db87e87da8d65ea14. Hosted GitHub Actions: NOT-RUN while publication awaits approval.
-- Private GitHub approval batch sent for Relay c328b1534312990faff564b6cc7507076e798b39 and Skills 8d92ebb0a3fda7f9366bc97d69a5b2cb5c38b385. Outward actions await owner response.
+- Private publication: PASS. Relay remote main matched c328b1534312990faff564b6cc7507076e798b39. Hosted CI and identity PASS. Hosted initial gitleaks FAIL (Git parent before root). Local full-history scan PASS. Gitleaks workflow repair is being reviewed separately.
+- REL-002 implementation handoff: dotnet build and 17 tests PASS; migration smoke PASS. Independent review pending.
