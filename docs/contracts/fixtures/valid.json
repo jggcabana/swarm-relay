@@ -1,0 +1,645 @@
+[
+  {
+    "name": "machine-registered",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": null,
+      "taskId": null,
+      "attemptId": null,
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "name": "Desktop",
+        "capabilities": [
+          "test"
+        ]
+      }
+    }
+  },
+  {
+    "name": "agent-registered",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": null,
+      "attemptId": null,
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "role": "implementer",
+        "runtime": "mock",
+        "capabilities": [
+          "test"
+        ]
+      }
+    }
+  },
+  {
+    "name": "simulated-heartbeat",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "cpuPercent": 12.5,
+        "ramPercent": 42,
+        "simulated": true
+      }
+    }
+  },
+  {
+    "name": "measured-heartbeat",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "cpuPercent": 0,
+        "ramPercent": null,
+        "simulated": false
+      }
+    }
+  },
+  {
+    "name": "machine-disconnected",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "MachineDisconnected",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "reason": "heartbeat-timeout"
+      }
+    }
+  },
+  {
+    "name": "agent-status-updated",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "AgentStatusChanged",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "status": "stalled",
+        "reason": "progress-quiet"
+      }
+    }
+  },
+  {
+    "name": "task-created",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "title": "Add a synthetic endpoint",
+        "dependsOn": [
+          "WEB-000"
+        ],
+        "requiredCapabilities": [
+          "test"
+        ]
+      }
+    }
+  },
+  {
+    "name": "task-assigned",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01",
+        "expiresAt": "2026-11-28T09:01:12Z"
+      }
+    }
+  },
+  {
+    "name": "task-started",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "task-progress",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "summary": "Ran local tests",
+        "progressPercent": 100
+      }
+    }
+  },
+  {
+    "name": "task-completed",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "summary": "Recorded verification",
+        "headCommit": "0123456789abcdef0123456789abcdef01234567",
+        "verification": [
+          {
+            "command": "dotnet build",
+            "status": "PASS"
+          },
+          {
+            "command": "dotnet test",
+            "status": "FAIL",
+            "reason": "A test failed"
+          },
+          {
+            "command": "docker compose up",
+            "status": "NOT-RUN",
+            "reason": "Compose tier deferred"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "task-failed",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskFailed",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "reason": "executor-timeout",
+        "retryable": true
+      }
+    }
+  },
+  {
+    "name": "task-poisoned",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskPoisoned",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "attempts": 3,
+        "lastReason": "lease-expired"
+      }
+    }
+  },
+  {
+    "name": "task-expired",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskExpired",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "deadline": "2026-11-28T09:01:12Z"
+      }
+    }
+  },
+  {
+    "name": "stale-attempt-rejected",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ResultRejected",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "code": "stale-attempt",
+        "summary": "Attempt expired"
+      }
+    }
+  },
+  {
+    "name": "stale-base-rejected",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ResultRejected",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "code": "stale-base",
+        "summary": "Reported base did not match"
+      }
+    }
+  },
+  {
+    "name": "duplicate-result-rejected",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ResultRejected",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "code": "duplicate",
+        "summary": "An outcome already exists"
+      }
+    }
+  },
+  {
+    "name": "worker-exhausted",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "state": "exhausted",
+        "reason": "simulated-budget-limit"
+      }
+    }
+  },
+  {
+    "name": "operator-drain",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ControlIssued",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "action": "drain",
+        "operatorId": "operator-demo"
+      }
+    }
+  },
+  {
+    "name": "task-lease-expired",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01",
+        "willRetry": true
+      }
+    }
+  },
+  {
+    "name": "task-requeued",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "reason": "lease-expired"
+      }
+    }
+  },
+  {
+    "name": "task-cancelled",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskCancelled",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "reason": "operator-cancelled"
+      }
+    }
+  },
+  {
+    "name": "agent-handoff",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "review-01",
+        "summary": "Prepared a handoff"
+      }
+    }
+  },
+  {
+    "name": "synthetic-approval-request",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ApprovalRequested",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "approvalId": "approval-01",
+        "category": "public-contract",
+        "summary": "Review the example change",
+        "impact": "replay-only",
+        "simulated": true
+      }
+    }
+  },
+  {
+    "name": "synthetic-approval-resolution",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ApprovalResolved",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "approvalId": "approval-01",
+        "decision": "approved",
+        "operatorId": "operator-demo",
+        "simulated": true
+      }
+    }
+  },
+  {
+    "name": "policy-violation",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "PolicyViolationDetected",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "ruleId": "write-scope",
+        "summary": "Synthetic scope check",
+        "severity": "high"
+      }
+    }
+  },
+  {
+    "name": "simulated-usage",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "simulated",
+        "inputTokens": 80,
+        "outputTokens": 10,
+        "windowPercent": 100
+      }
+    }
+  },
+  {
+    "name": "unknown-usage",
+    "expected": "accept",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "unknown",
+        "inputTokens": null
+      }
+    }
+  },
+  {
+    "name": "unknown-additive-event",
+    "expected": "skip-unknown-event",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "FutureEvent",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "detail": "A newer optional producer event"
+      }
+    }
+  }
+]

@@ -1,0 +1,681 @@
+[
+  {
+    "name": "missing-stream-id",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "null-stream-id",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": null,
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "missing-event-id",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "missing-version",
+    "expected": "invalid-envelope",
+    "event": {
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "noninteger-version",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": "1",
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "zero-sequence",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 0,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "negative-sequence",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": -1,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "fractional-sequence",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 1.5,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "unsafe-sequence",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 9007199254740992,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "non-utc-timestamp",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T17:00:12+08:00",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "impossible-calendar-date",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-02-30T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "array-payload",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": []
+    }
+  },
+  {
+    "name": "null-payload",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": null
+    }
+  },
+  {
+    "name": "unknown-type-with-invalid-envelope",
+    "expected": "invalid-envelope",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 0,
+      "eventType": "FutureEvent",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "missing-attempt-id",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "null-machine-id",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": null,
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  },
+  {
+    "name": "missing-lease-id",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {}
+    }
+  },
+  {
+    "name": "missing-simulation-flag",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "cpuPercent": 10
+      }
+    }
+  },
+  {
+    "name": "string-simulation-flag",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "cpuPercent": 10,
+        "simulated": "true"
+      }
+    }
+  },
+  {
+    "name": "cpu-above-maximum",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "cpuPercent": 100.01,
+        "simulated": true
+      }
+    }
+  },
+  {
+    "name": "negative-ram",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "ramPercent": -1,
+        "simulated": true
+      }
+    }
+  },
+  {
+    "name": "negative-token-count",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "simulated",
+        "inputTokens": -1,
+        "outputTokens": 10,
+        "windowPercent": 100
+      }
+    }
+  },
+  {
+    "name": "fractional-token-count",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "simulated",
+        "inputTokens": 80,
+        "outputTokens": 1.5,
+        "windowPercent": 100
+      }
+    }
+  },
+  {
+    "name": "unknown-usage-marked-as-zero",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "unknown",
+        "inputTokens": 0,
+        "outputTokens": null,
+        "windowPercent": null
+      }
+    }
+  },
+  {
+    "name": "inverted-usage-interval",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:01:12Z",
+        "intervalEnd": "2026-11-28T09:00:12Z",
+        "source": "simulated",
+        "inputTokens": 80,
+        "outputTokens": 10,
+        "windowPercent": 100
+      }
+    }
+  },
+  {
+    "name": "unknown-usage-source",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "estimated",
+        "inputTokens": 80,
+        "outputTokens": 10,
+        "windowPercent": 100
+      }
+    }
+  },
+  {
+    "name": "window-above-maximum",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "intervalStart": "2026-11-28T09:00:12Z",
+        "intervalEnd": "2026-11-28T09:01:12Z",
+        "source": "simulated",
+        "inputTokens": 80,
+        "outputTokens": 10,
+        "windowPercent": 101
+      }
+    }
+  },
+  {
+    "name": "invalid-verification-status",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "summary": "Reported evidence",
+        "verification": [
+          {
+            "command": "dotnet test",
+            "status": "SKIPPED"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "not-run-without-reason",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "summary": "Reported evidence",
+        "verification": [
+          {
+            "command": "dotnet test",
+            "status": "NOT-RUN"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "unsupported-control-action",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ControlIssued",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "action": "restart",
+        "operatorId": "operator-demo"
+      }
+    }
+  },
+  {
+    "name": "invalid-approval-simulation-flag",
+    "expected": "invalid-payload",
+    "event": {
+      "schemaVersion": 1,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "ApprovalResolved",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "approvalId": "approval-01",
+        "decision": "approved",
+        "operatorId": "operator-demo",
+        "simulated": 1
+      }
+    }
+  },
+  {
+    "name": "breaking-schema-version",
+    "expected": "unsupported-version",
+    "event": {
+      "schemaVersion": 2,
+      "streamId": "relay-demo-01",
+      "eventId": "evt-000012",
+      "sequence": 12,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T09:00:12Z",
+      "machineId": "desktop-01",
+      "agentId": "backend-01",
+      "taskId": "WEB-002",
+      "attemptId": "attempt-002-01",
+      "correlationId": "demo-webhook-01",
+      "payload": {
+        "leaseId": "lease-002-01"
+      }
+    }
+  }
+]
