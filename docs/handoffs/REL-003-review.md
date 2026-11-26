@@ -21,3 +21,12 @@
 - **PASS** — Local Gitleaks 8.30.1 with `git --redact --no-banner --ignore-gitleaks-allow --log-opts=--all .` exited 0 and found no leaks in 34 reachable commits.
 - **FAIL** — Source and test observations establish journal drift after an effective capability change. The current suite expects that silent change.
 - **NOT-RUN** — Hosted CI, public lease-route authorization, and the replay consumer require integration or later assignments.
+
+## Re-review
+
+**Verdict** Accept at `55681f7a63b2ff6b394ca8d42b5d757b62355ce0`. The worker registration transaction now records an `AgentRegistered` upsert when role, runtime, or the effective capability set changes. The event and HTTP contracts describe the updated behavior. Token-only rotation and capability order alone leave the journal unchanged.
+
+- **PASS** — Plain `dotnet build` exited 0 with zero warnings and errors. Plain `dotnet test` exited 0 with all 29 tests passing. The revised test verifies that the new grant appears in the fourth event, that token-only rotation keeps sequence 4, that the rotated token retains the new grant after restart, and that journal contents exclude the credentials.
+- **PASS** — `git merge-tree --write-tree main 55681f7a63b2ff6b394ca8d42b5d757b62355ce0` against the same main tip exited 0 and produced tree `58c63609e30d5983287ecba30762c9e65aff8c92`. `git diff --check` passed for both the correction range and the full assignment.
+- **PASS** — Examined all six changed paths at the corrected head. The source and test stay in the declared assignment paths, the two contract documents are covered by the recorded scope extension, and the remaining two changes update the orchestration records. No renames or deletes.
+- **NOT-RUN** — Hosted CI and a replay consumer require integration or a later assignment.
