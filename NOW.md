@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27T03:45+08:00   by: codex
-assignment: REL-003 (docs/assignments/REL-003.md)
-branch: main   base: e2ca5b729da0bbeebb5806e08da6feccf85aeae7   last green: fa58021780df0a818ffe5d23e66f0fb70355f67c
+assignment: REL-004 (docs/assignments/REL-004.md)
+branch: feat/rel-004-atomic-leases   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: 02c768e70d91901d2d03a5af023b144a4742d002
 state: in-progress
 
 ## Done this assignment
@@ -12,7 +12,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Start REL-004 (high effort), atomic leases, renewal and expiry.
+1. Implement and independently review REL-004 (high effort), atomic leases, renewal and expiry.
 2. Continue to REL-005 (high effort), progress and fenced completion.
 
 ## Open questions / decisions (recommended default in brackets)
@@ -46,6 +46,8 @@ state: in-progress
 - Approved REL-003 migration scopes to preserve existing databases with a transactional upgrade and reuse credential redaction. Rejected separate worker persistence because registration and journal events must commit atomically. Reversible by a reviewed migration before release.
 
 - Accepted reviewer recommendation to upsert AgentRegistered metadata on changed role, runtime or capability set. Rejected emitting a separate event type or journaling token-only rotations because replay needs current metadata and the existing observable transition suffices. Reversible through reviewed event contract evolution.
+
+- Process due leases and deadlines within authenticated claim and heartbeat write transactions initially. Rejected a separate background expiry worker for this slice because per-operation liveness checks and mutation-triggered sweeps support the local pull workflow. Reversible with a shared background sweep after core verification.
 
 ## Verification
 
