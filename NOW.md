@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27T04:02+08:00   by: codex
-assignment: REL-004 (docs/assignments/REL-004.md)
-branch: main   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: 076e3a9ae81cb9761efaf4b0daf56cd49dea7f71
+assignment: REL-005 (docs/assignments/REL-005.md)
+branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: b9a270fd62acc682b413919d4d49686914c5e517
 state: in-progress
 
 ## Done this assignment
@@ -12,7 +12,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Start REL-005 (high effort), progress and fenced completion.
+1. Implement and independently review REL-005 (high effort), progress and fenced completion.
 2. Continue to REL-006 (medium effort), worker control and telemetry.
 
 ## Open questions / decisions (recommended default in brackets)
@@ -50,6 +50,8 @@ state: in-progress
 - Process due leases and deadlines within authenticated claim and heartbeat write transactions initially. Rejected a separate background expiry worker for this slice because per-operation liveness checks and mutation-triggered sweeps support the local pull workflow. Reversible with a shared background sweep after core verification.
 
 - Accepted the reviewer recommendation to include optional authoritative renewal metadata on HeartbeatReceived with task and attempt identity. Rejected a separate event because one transaction and one liveness event can update the current attempt without changing v0.1 envelope semantics. Reversible through reviewed contract evolution.
+
+- Approved shared idempotency actor scope for worker completion and existing operator submission, preserving stored keys through a versioned migration. Rejected duplicating durable retry storage. Reversible by a reviewed migration before release.
 
 ## Verification
 
