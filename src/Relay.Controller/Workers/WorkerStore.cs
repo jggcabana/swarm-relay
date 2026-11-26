@@ -124,7 +124,7 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
         }
 
         using var command = new SqliteCommand("""
-            SELECT worker_id, machine_id, agent_id, capabilities_json, state FROM relay_workers
+            SELECT worker_id, machine_id, agent_id, capabilities_json, state, last_seen_at FROM relay_workers
             WHERE token_hash = $hash AND token_expires_at > $now;
             """, connection, transaction);
         command.Parameters.AddWithValue("$hash", BearerCredentials.Digest(bearer));
@@ -142,9 +142,13 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
         }
 
         return new(new WorkerIdentity(workerId, reader.GetString(1), reader.GetString(2),
-            JsonSerializer.Deserialize<string[]>(reader.GetString(3))!, reader.GetString(4)), null);
+            JsonSerializer.Deserialize<string[]>(reader.GetString(3))!, reader.GetString(4))
+            { LastSeenTicks = reader.GetInt64(5) }, null);
     }
 }
 
-public sealed record WorkerIdentity(string WorkerId, string MachineId, string AgentId, string[] Capabilities, string State);
+public sealed record WorkerIdentity(string WorkerId, string MachineId, string AgentId, string[] Capabilities, string State)
+{
+    internal long LastSeenTicks { get; init; }
+}
 public readonly record struct WorkerAuthentication(WorkerIdentity? Identity, string? ErrorCode);

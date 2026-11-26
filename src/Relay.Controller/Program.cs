@@ -1,3 +1,4 @@
+using Relay.Controller.Leases;
 using Relay.Controller.Persistence;
 using Relay.Controller.Security;
 using Relay.Controller.Tasks;
@@ -12,6 +13,8 @@ builder.Services.AddSingleton<OperatorCredentials>();
 builder.Services.AddSingleton<TaskStore>();
 builder.Services.AddSingleton<WorkerEnrollments>();
 builder.Services.AddSingleton<WorkerStore>();
+builder.Services.AddSingleton<LeaseTiming>();
+builder.Services.AddSingleton<LeaseStore>();
 
 var app = builder.Build();
 
@@ -47,6 +50,7 @@ app.MapGet("/ready", (DatabaseReadiness database) =>
 
 app.MapTaskEndpoints();
 app.MapWorkerEndpoints();
+app.MapLeaseEndpoints();
 app.Run();
 
 public partial class Program { }

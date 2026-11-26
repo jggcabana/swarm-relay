@@ -4,7 +4,7 @@ SwarmRelay is a local engineering task coordinator designed to recover from work
 
 ## Status
 
-In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission, task inspection and worker registration are available. Scheduling, lease handling, replay endpoints, and the two-worker recovery demo are planned.
+In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission, task inspection, worker registration, and lease acquisition and renewal are available. Fenced result handling, replay endpoints and the two-worker recovery demo are planned.
 
 ## Prerequisites and quick start
 
@@ -15,7 +15,7 @@ dotnet build
 dotnet run --project src/Relay.Controller -- --initialize-db
 ```
 
-Initialization publishes `relay.db` with schema version 3 and refuses to overwrite an existing file. If you already initialized a version-1 or version-2 database, stop the controller and run the explicit upgrade command against that file.
+Initialization publishes `relay.db` with schema version 4 and refuses to overwrite an existing file. If you already initialized a version-1 through version-3 database, stop the controller and run the explicit upgrade command against that file.
 
 ```powershell
 dotnet run --project src/Relay.Controller -- --migrate-db
@@ -65,7 +65,7 @@ Invoke-RestMethod http://127.0.0.1:5080/tasks -Method Post -Headers $submitHeade
 Invoke-RestMethod http://127.0.0.1:5080/tasks/fixture-task -Headers $headers
 ```
 
-Submission returns HTTP 201 and a `queued` task. Inspection includes its empty attempt history. An unchanged retry with the same operator and idempotency key returns the original response. When you change the request, use a new key and a new task ID. The controller checks normalized, workspace-relative paths against the configured roots using case-sensitive segment matching. A write path may identify an exact path or end with `/**` to include descendants. The task API rejects explicit filesystem paths in display fields and configured bearer values in persisted input. Use URL escaping when inspecting an opaque task ID. See the [task contract](docs/contracts/task-lease-v0.1.md#submit-and-inspect-a-task) for the accepted input boundary.
+Submission returns HTTP 201 and a `queued` task. Inspection includes its lease attempt history, initially empty. An unchanged retry with the same operator and idempotency key returns the original response. When you change the request, use a new key and a new task ID. The controller checks normalized, workspace-relative paths against the configured roots using case-sensitive segment matching. A write path may identify an exact path or end with `/**` to include descendants. The task API rejects explicit filesystem paths in display fields and configured bearer values in persisted input. Use URL escaping when inspecting an opaque task ID. See the [task contract](docs/contracts/task-lease-v0.1.md#submit-and-inspect-a-task) for the accepted input boundary.
 
 ## Register a synthetic worker
 
@@ -91,6 +91,14 @@ $worker | Select-Object workerId, machineId, agentId, state, tokenExpiresAt
 ```
 
 Registration accepts a case-sensitive subset of the enrollment grants. Identity comes from the enrollment. Registration labels reject empty values, dot segments, control characters, path separators and colons. The controller stores only the issued token's hash and expiry. Re-registering rotates that worker's token and preserves its control state. Other workers on the same machine keep their own tokens. The default token lifetime is 900 seconds.
+
+## Acquire and renew a lease
+
+Call `POST /workers/<worker-id>/leases/acquire` with the current worker bearer and no request body. Relay returns HTTP 200 with the task, lease ID, fencing token and UTC expiry, or HTTP 204 when the worker or task is ineligible. Eligible tasks match the worker capabilities and have completed dependencies. The controller gives preference to higher priority, earlier creation time and then ordinal task ID.
+
+Send `POST /workers/<worker-id>/heartbeat` with JSON `{}` to refresh liveness. To renew a live lease, send `{"activeLease":{"leaseId":"<lease-id>","fencingToken":1}}` with the actual returned ID and token. An expired, foreign or superseded lease proof reports `stale-attempt` without renewing the lease. The default lease TTL is 30 seconds and workers become ineligible to acquire after 120 seconds without a heartbeat. Configure these intervals with positive integer values in `Relay__LeaseTtlSeconds` and `Relay__WorkerOfflineAfterSeconds`.
+
+An authenticated claim or heartbeat processes due work under the same SQLite write transaction. Expired leases requeue when attempts remain, fail when the budget is exhausted, and become expired when the task deadline is reached. Task inspection is read-only and shows the latest persisted state, including the current and retired attempts. Progress, completion, optional telemetry projection and operator control are planned.
 
 ## Architecture and decisions
 
