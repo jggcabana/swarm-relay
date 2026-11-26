@@ -4,37 +4,75 @@ SwarmRelay is a local engineering task coordinator designed to recover from work
 
 ## Status
 
-In progress. The v0.1 event and HTTP contracts and the .NET solution scaffold are available. Task scheduling, authentication, worker execution and the two-worker recovery demo are planned.
+In progress. The v0.1 contracts, .NET 11 solution, database initialization, and authenticated task submission and inspection are available. Worker registration, scheduling, lease handling, replay endpoints, and the two-worker recovery demo are planned.
 
 ## Prerequisites and quick start
 
-Install Git, PowerShell 7, and the .NET SDK pinned in `global.json`. From the repository root, create a fresh bootstrap database and run the controller.
+Install Git, PowerShell 7, and the .NET SDK pinned in `global.json`. From the repository root, build and initialize a fresh database.
 
 ```powershell
 dotnet build
 dotnet run --project src/Relay.Controller -- --initialize-db
+```
+
+Initialization publishes `relay.db` with schema version 2 and refuses to overwrite an existing file. If you already initialized a version-1 database, stop the controller and run the explicit upgrade command against that file.
+
+```powershell
+dotnet run --project src/Relay.Controller -- --migrate-db
+```
+
+The upgrade preserves existing data and creates one stable event stream. Re-running it against a healthy version-2 database leaves the stream unchanged. To select another file, set `ConnectionStrings__Relay` to a SQLite connection string before initialization, migration, and startup.
+
+To enable task operations, set a demo-only bearer credential for operator `local` and grant write scope under `src` for workspace `fixture`.
+
+```powershell
+$env:Relay__Operators__local__Bearer = Read-Host -MaskInput 'Enter a synthetic local bearer credential'
+$env:Relay__Workspaces__fixture__WriteRoots__0 = 'src'
 dotnet run --project src/Relay.Controller
 ```
 
-Initialization publishes `relay.db` after the bootstrap schema is set and refuses to overwrite an existing file. To choose a different path, set the `ConnectionStrings__Relay` environment variable to a SQLite connection string before initialization and startup. The controller listens on `http://127.0.0.1:5080` by default. In another terminal, inspect its probes.
+The controller listens on `http://127.0.0.1:5080`. In another terminal, inspect its probes.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:5080/health
 Invoke-RestMethod http://127.0.0.1:5080/ready
 ```
 
-A live controller returns `status: live`. A reachable database at the bootstrap schema version returns `status: ready`. Readiness returns HTTP 503 and the `not-ready` code when the database cannot be opened or its schema version differs.
+A live controller returns `status: live`. A reachable database with the required schema and its event stream returns `status: ready`. Readiness returns HTTP 503 with `not-ready` when the database is unavailable or its schema is unsupported or incomplete.
 
-## Representative workflow
+## Submit and inspect a synthetic task
 
-The planned demo runs two local workers against one controller. It will show reassignment after lease expiry, rejection of stale results and ordered event export.
+Enter the same demo credential in the client terminal. The 40-character base is a synthetic fixture for the submission API. The demo does not run this task.
+
+```powershell
+$bearer = Read-Host -MaskInput 'Enter the configured synthetic local bearer credential'
+$headers = @{ Authorization = "Bearer $bearer" }
+$submitHeaders = $headers + @{ 'Idempotency-Key' = 'fixture-submit-1' }
+$manifest = @{
+    taskId = 'fixture-task'
+    title = 'Synthetic assignment'
+    baseCommit = 'a' * 40
+    workspaceId = 'fixture'
+    writePaths = @('src/**')
+    requiredCapabilities = @('dotnet')
+    dependsOn = @()
+    priority = 0
+    maxAttempts = 3
+    deadline = [DateTime]::UtcNow.AddHours(1).ToString('O')
+}
+Invoke-RestMethod http://127.0.0.1:5080/tasks -Method Post -Headers $submitHeaders `
+    -ContentType 'application/json' -Body ($manifest | ConvertTo-Json)
+Invoke-RestMethod http://127.0.0.1:5080/tasks/fixture-task -Headers $headers
+```
+
+Submission returns HTTP 201 and a `queued` task. Inspection includes its empty attempt history. An unchanged retry with the same operator and idempotency key returns the original response. When you change the request, use a new key and a new task ID. The controller checks normalized, workspace-relative paths against the configured roots using case-sensitive segment matching. A write path may identify an exact path or end with `/**` to include descendants. The task API rejects explicit filesystem paths in display fields and configured bearer values in persisted input. Use URL escaping when inspecting an opaque task ID. See the [task contract](docs/contracts/task-lease-v0.1.md#submit-and-inspect-a-task) for the accepted input boundary.
 
 ## Architecture and decisions
 
-The SQLite-backed controller is planned as the single task authority. A local mock executor will run synthetic workloads. The current bootstrap version uses SQLite's `user_version` field as the migration readiness seam. Later migrations will manage schema changes and advance that version.
+SQLite is the single task authority. Task creation, dependencies, idempotency, and `TaskCreated` commit together with one event sequence. The planned two-worker demo will exercise claim, reassignment after expiry, stale result rejection, and ordered event export.
 
 ## Verification and security
 
-Run `dotnet test` and `pwsh ./scripts/sync-skills.ps1 -Check`. CI builds and tests on Linux and checks the skill mirrors on Linux and Windows. Separate workflows protect commit identity and scan Git history. The project uses synthetic inputs.
+Run `dotnet test` and `pwsh ./scripts/sync-skills.ps1 -Check`. CI builds and tests on Linux and checks the skill mirrors on Linux and Windows. Separate workflows protect commit identity and scan Git history. Use synthetic inputs and a localhost credential supplied outside the repository.
 
 [MIT license](LICENSE)

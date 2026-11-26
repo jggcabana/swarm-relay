@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T00:41+08:00   by: codex
-assignment: REL-MILESTONE
-branch: main   base: 43c56d8841fcd31e3a02d70036e490031576a1ff   last green: ea793204478e17f725d8368db87e87da8d65ea14
+updated: 2026-11-27T01:01+08:00   by: codex
+assignment: REL-002 (docs/assignments/REL-002.md)
+branch: feat/rel-002-task-persistence   base: c328b1534312990faff564b6cc7507076e798b39   last green: 86f5d9056b7e9e42f258837cbb5743d25bcb0d6e
 state: in-progress
 
 ## Done this assignment
@@ -11,8 +11,9 @@ state: in-progress
 
 ## Next (in order)
 
-1. Await owner approval to create both private repositories and push the approved main checkpoint commits.
-2. Continue REL-002 (high effort). The GitHub milestone approval is independent of local implementation.
+1. Re-review the committed REL-002 corrections (high effort), then merge with current main and verify.
+2. Continue with REL-003 (medium effort).
+3. Confirm the integrated checkpoint and publish when verified.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -38,6 +39,10 @@ state: in-progress
 
 - Recommend a single approval batch for the two private repositories and their verified main checkpoints. Keep local implementation independent of the GitHub write gate.
 
+- Approved scope for version-2 migration and compatibility updates to the probe, its tests and README. Choose an explicit upgrade for existing version-1 databases and initialize new databases at the current version. Rejected reinitialization because it would invalidate existing durable state. Reversible before publication by using reviewed migration changes.
+
+- Reject untransportable dot-segment and control-character task IDs before writing. Reject credential and path-shaped event input while preserving transportable opaque IDs. Reversible by reviewed revision.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -49,3 +54,6 @@ state: in-progress
 - Integrated REL-001: dotnet build PASS, dotnet test PASS 5/5, skill mirror PASS.
 - Assignment catalog IDs, effort tags and dependency order: PASS for 13 briefs.
 - Final local milestone verification: PASS for this repository at ea793204478e17f725d8368db87e87da8d65ea14. Hosted GitHub Actions: NOT-RUN while publication awaits approval.
+- Private publication: PASS. Relay remote main matched c328b1534312990faff564b6cc7507076e798b39. Hosted CI and identity PASS. Hosted initial gitleaks FAIL (Git parent before root). Local full-history scan PASS. The corrected hosted scanner on main 798cc1a passed hosted CI, gitleaks, and commit identity.
+- REL-002 implementation handoff: dotnet build and 17 tests PASS; migration smoke PASS. Independent review pending.
+- Corrective handoff: 19 tests PASS including live Kestrel and overlapping write contention. Main advanced only for the hosted scanner. Independent re-review pending.

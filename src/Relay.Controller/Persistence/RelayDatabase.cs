@@ -1,0 +1,162 @@
+using Microsoft.Data.Sqlite;
+
+namespace Relay.Controller.Persistence;
+
+public sealed class RelayDatabase(IConfiguration configuration)
+{
+    public const string DefaultConnectionString = "Data Source=relay.db";
+    private const long CurrentVersion = 2;
+    private string ConnectionString => configuration.GetConnectionString("Relay") ?? DefaultConnectionString;
+
+    public static SqliteConnection OpenExisting(string connectionString)
+    {
+        var options = new SqliteConnectionStringBuilder(connectionString)
+        {
+            Mode = SqliteOpenMode.ReadWrite,
+            ForeignKeys = true
+        };
+        if (string.IsNullOrWhiteSpace(options.DataSource)
+            || options.DataSource == ":memory:"
+            || options.DataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Relay requires a file-backed database.");
+        }
+
+        var connection = new SqliteConnection(options.ConnectionString);
+        try
+        {
+            connection.Open();
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+
+    public SqliteConnection OpenReady()
+    {
+        var connection = OpenExisting(ConnectionString);
+        try
+        {
+            EnsureCurrentSchema(connection);
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+
+    public static void Upgrade(string connectionString)
+    {
+        var options = new SqliteConnectionStringBuilder(connectionString);
+        if (options.Mode is not (SqliteOpenMode.ReadWrite or SqliteOpenMode.ReadWriteCreate))
+        {
+            throw new InvalidOperationException("Migration requires a writable database.");
+        }
+
+        using var connection = OpenExisting(connectionString);
+        using var transaction = connection.BeginTransaction(deferred: false);
+        var version = ReadVersion(connection, transaction);
+        if (version == 1)
+        {
+            ApplyVersion2(connection, transaction);
+        }
+
+        EnsureCurrentSchema(connection, transaction);
+        transaction.Commit();
+    }
+
+    public static void CreateSchema(SqliteConnection connection)
+    {
+        using var transaction = connection.BeginTransaction(deferred: false);
+        ApplyVersion2(connection, transaction);
+        EnsureCurrentSchema(connection, transaction);
+        transaction.Commit();
+    }
+
+    private static long ReadVersion(SqliteConnection connection, SqliteTransaction? transaction)
+    {
+        using var command = new SqliteCommand("PRAGMA user_version;", connection, transaction);
+        return (long)command.ExecuteScalar()!;
+    }
+
+    private static void ApplyVersion2(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using var command = new SqliteCommand("""
+            CREATE TABLE relay_tasks (
+                task_id TEXT PRIMARY KEY NOT NULL,
+                manifest_json TEXT NOT NULL CHECK (json_valid(manifest_json)),
+                state TEXT NOT NULL,
+                attempt_count INTEGER NOT NULL CHECK (attempt_count >= 0),
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE relay_task_dependencies (
+                task_id TEXT NOT NULL REFERENCES relay_tasks(task_id),
+                dependency_id TEXT NOT NULL REFERENCES relay_tasks(task_id),
+                PRIMARY KEY (task_id, dependency_id),
+                CHECK (task_id <> dependency_id)
+            );
+
+            CREATE TABLE relay_idempotency (
+                principal_id TEXT NOT NULL,
+                operation TEXT NOT NULL,
+                request_key TEXT NOT NULL,
+                request_json TEXT NOT NULL CHECK (json_valid(request_json)),
+                response_status INTEGER NOT NULL,
+                response_json TEXT NOT NULL CHECK (json_valid(response_json)),
+                PRIMARY KEY (principal_id, operation, request_key)
+            );
+
+            CREATE TABLE relay_stream (
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                stream_id TEXT NOT NULL UNIQUE,
+                last_sequence INTEGER NOT NULL CHECK (last_sequence BETWEEN 0 AND 9007199254740991)
+            );
+
+            CREATE TABLE relay_events (
+                sequence INTEGER PRIMARY KEY CHECK (sequence BETWEEN 1 AND 9007199254740991),
+                event_id TEXT NOT NULL UNIQUE,
+                event_json TEXT NOT NULL CHECK (json_valid(event_json))
+            );
+
+            INSERT INTO relay_stream (singleton, stream_id, last_sequence)
+            VALUES (1, $streamId, 0);
+
+            PRAGMA user_version = 2;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("$streamId", Guid.NewGuid().ToString("N"));
+        command.ExecuteNonQuery();
+    }
+
+    private static void EnsureCurrentSchema(SqliteConnection connection, SqliteTransaction? transaction = null)
+    {
+        if (ReadVersion(connection, transaction) != CurrentVersion)
+        {
+            throw new InvalidOperationException("The Relay database schema version is unsupported.");
+        }
+
+        using var checkTables = new SqliteCommand("""
+            SELECT task_id, manifest_json, state, attempt_count, created_at FROM relay_tasks LIMIT 0;
+            SELECT task_id, dependency_id FROM relay_task_dependencies LIMIT 0;
+            SELECT principal_id, operation, request_key, request_json, response_status, response_json
+                FROM relay_idempotency LIMIT 0;
+            SELECT sequence, event_id, event_json FROM relay_events LIMIT 0;
+            """, connection, transaction);
+        checkTables.ExecuteNonQuery();
+
+        using var checkStream = new SqliteCommand("""
+            SELECT stream_id FROM relay_stream
+            WHERE singleton = 1 AND length(trim(stream_id)) > 0
+                AND last_sequence = coalesce((SELECT max(sequence) FROM relay_events), 0);
+            """, connection, transaction);
+        if (checkStream.ExecuteScalar() is not string)
+        {
+            throw new InvalidOperationException("The Relay event stream is missing or inconsistent.");
+        }
+    }
+}

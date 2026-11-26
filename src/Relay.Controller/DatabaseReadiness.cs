@@ -1,10 +1,8 @@
 using Microsoft.Data.Sqlite;
+using Relay.Controller.Persistence;
 
-public sealed class DatabaseReadiness(IConfiguration configuration)
+public sealed class DatabaseReadiness(RelayDatabase database)
 {
-    // Later migrations raise this version together with their schema changes.
-    private const long RequiredSchemaVersion = 1;
-
     public static void Initialize(string connectionString)
     {
         var options = new SqliteConnectionStringBuilder(connectionString);
@@ -26,12 +24,9 @@ public sealed class DatabaseReadiness(IConfiguration configuration)
         {
             options.DataSource = stagingPath;
             options.Pooling = false;
-            using (var connection = new SqliteConnection(options.ConnectionString))
+            using (var connection = RelayDatabase.OpenExisting(options.ConnectionString))
             {
-                connection.Open();
-                using var command = connection.CreateCommand();
-                command.CommandText = $"PRAGMA user_version = {RequiredSchemaVersion};";
-                command.ExecuteNonQuery();
+                RelayDatabase.CreateSchema(connection);
             }
 
             File.Move(stagingPath, databasePath, overwrite: false);
@@ -45,32 +40,14 @@ public sealed class DatabaseReadiness(IConfiguration configuration)
         }
     }
 
-    public async Task<bool> IsReadyAsync(CancellationToken cancellationToken)
+    public bool IsReady()
     {
-        var connectionString = configuration.GetConnectionString("Relay") ?? "Data Source=relay.db";
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            return false;
-        }
-
         try
         {
-            var options = new SqliteConnectionStringBuilder(connectionString)
-            {
-                Mode = SqliteOpenMode.ReadWrite
-            };
-            await using var connection = new SqliteConnection(options.ConnectionString);
-            await connection.OpenAsync(cancellationToken);
-            await using var command = connection.CreateCommand();
-            command.CommandText = "PRAGMA user_version;";
-            var version = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
-            return version == RequiredSchemaVersion;
+            using var connection = database.OpenReady();
+            return true;
         }
-        catch (SqliteException)
-        {
-            return false;
-        }
-        catch (ArgumentException)
+        catch (Exception error) when (error is SqliteException or ArgumentException or InvalidOperationException)
         {
             return false;
         }
