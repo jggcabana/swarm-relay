@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T00:20+08:00   by: codex
-assignment: REL-QUEUE
-branch: main   base: 43c56d8841fcd31e3a02d70036e490031576a1ff   last green: 43c56d8841fcd31e3a02d70036e490031576a1ff
+updated: 2026-11-27T00:41+08:00   by: codex
+assignment: REL-MILESTONE
+branch: main   base: 43c56d8841fcd31e3a02d70036e490031576a1ff   last green: ea793204478e17f725d8368db87e87da8d65ea14
 state: in-progress
 
 ## Done this assignment
@@ -11,7 +11,8 @@ state: in-progress
 
 ## Next (in order)
 
-1. Complete the Skills milestone assignments, send the batched GitHub approval request, then start REL-002 (high effort).
+1. Await owner approval to create both private repositories and push the approved main checkpoint commits.
+2. Continue REL-002 (high effort). The GitHub milestone approval is independent of local implementation.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -35,6 +36,8 @@ state: in-progress
 
 - Write the transactional event journal with initial persistence rather than deferring it to replay so intervening mutations can append events atomically. Reversible with a reviewed schema migration.
 
+- Recommend a single approval batch for the two private repositories and their verified main checkpoints. Keep local implementation independent of the GitHub write gate.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -45,3 +48,4 @@ state: in-progress
 - REL-001 correction: dotnet build PASS with 0 warnings and 0 errors. dotnet test PASS 5/5, including retry and existing database protection.
 - Integrated REL-001: dotnet build PASS, dotnet test PASS 5/5, skill mirror PASS.
 - Assignment catalog IDs, effort tags and dependency order: PASS for 13 briefs.
+- Final local milestone verification: PASS for this repository at ea793204478e17f725d8368db87e87da8d65ea14. Hosted GitHub Actions: NOT-RUN while publication awaits approval.
