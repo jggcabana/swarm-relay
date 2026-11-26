@@ -1,21 +1,40 @@
+using Relay.Controller.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://127.0.0.1:5080");
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<RelayDatabase>();
 builder.Services.AddSingleton<DatabaseReadiness>();
 
 var app = builder.Build();
 
-if (args.Contains("--initialize-db", StringComparer.Ordinal))
+var initialize = args.Contains("--initialize-db", StringComparer.Ordinal);
+var migrate = args.Contains("--migrate-db", StringComparer.Ordinal);
+if (initialize && migrate)
+{
+    throw new ArgumentException("Choose one database operation.");
+}
+
+if (initialize || migrate)
 {
     var connectionString = builder.Configuration.GetConnectionString("Relay")
-        ?? "Data Source=relay.db";
-    DatabaseReadiness.Initialize(connectionString);
+        ?? RelayDatabase.DefaultConnectionString;
+
+    if (initialize)
+    {
+        DatabaseReadiness.Initialize(connectionString);
+    }
+    else
+    {
+        RelayDatabase.Upgrade(connectionString);
+    }
+
     return;
 }
 
 app.MapGet("/health", () => Results.Ok(new { status = "live" }));
-app.MapGet("/ready", async (DatabaseReadiness database, CancellationToken cancellationToken) =>
-    await database.IsReadyAsync(cancellationToken)
+app.MapGet("/ready", (DatabaseReadiness database) =>
+    database.IsReady()
         ? Results.Ok(new { status = "ready" })
         : Results.Json(new { code = "not-ready", message = "Database is unavailable or migrations are pending." }, statusCode: 503));
 

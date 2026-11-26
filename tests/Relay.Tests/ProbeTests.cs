@@ -6,13 +6,15 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using Relay.Controller.Persistence;
 
 public sealed class ProbeTests
 {
     [Fact]
     public async Task Ready_database_and_live_process_return_success()
     {
-        using var database = new TestDatabase(schemaVersion: 1);
+        using var database = new TestDatabase();
+        DatabaseReadiness.Initialize(database.ConnectionString);
         using var factory = CreateFactory(database.ConnectionString, out var clock);
         using var client = factory.CreateClient();
 
@@ -29,7 +31,7 @@ public sealed class ProbeTests
     [Fact]
     public async Task Old_schema_is_not_ready_but_process_stays_live()
     {
-        using var database = new TestDatabase(schemaVersion: 0);
+        using var database = new TestDatabase(schemaVersion: 1);
         using var factory = CreateFactory(database.ConnectionString, out _);
         using var client = factory.CreateClient();
 
