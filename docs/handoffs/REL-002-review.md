@@ -23,3 +23,12 @@
 - **PASS** — Local ephemeral-port Kestrel checks used a disposable database under ignored build output. Ordinary and percent-encoded space/slash/percent IDs returned 201 then 200.
 - **FAIL** — Two accepted but uninspectable identifiers reproduced through the same socket-level checks, with HTTP results 201 then 404 and 201 then 400 as described above.
 - **NOT-RUN** — Fencing, competing lease mutations, and replay consumers are later assignments. Review establishes no lease or stale-attempt guarantees.
+
+## Re-review
+
+**Verdict** Accept. All three findings are resolved at reviewed branch head `031f5247203409b9310018fb61787549ff15fd0e`.
+
+- **PASS** — Plain `dotnet build` completed with zero warnings and errors. Plain `dotnet test` passed 19/19.
+- **PASS** — The loopback Kestrel test rejects dot segments and control characters before any writes and round-trips accepted IDs with escaped route delimiters. The input checks reject fixture bearer values and explicit filesystem paths with no event, task, or idempotency changes. The deterministic write gate holds a writer while a competing request returns 503, then verifies an identical retry response and exactly one task, key, and event at sequence one.
+- **PASS** — The correction commits cover task validation, credential checks, and the affected tests. The contract and README document the approved transport and display boundary. The remaining changes are verification records and the orchestrator checkpoint. `git diff --check` passed. The merge-tree check against current `main` at `798cc1afe3cb5b9ce3674edcf967b3a6123f2dfc` returned tree `727942100377c87268efdc68b6cecc408accfad6`.
+- **NOT-RUN** — Worker lease fencing and replay belong to later assignments.
