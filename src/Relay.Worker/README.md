@@ -24,8 +24,9 @@ Defaults are one second ticks, 30 second task bounds, 120 second unattended life
 and a 1000 token fake budget. Embedding hosts can supply `WorkerOptions`, `HttpClient`,
 `TimeProvider` and a cancellation token. The run bound includes registration and every
 HTTP request, and cancellation exits without finalizing potentially expired work.
-HTTP failures stop the process with a sanitized error; this slice does not automatically
-rotate expired tokens or retry transport errors. Restart only after ownership is released.
+Transport failures, HTTP timeouts, 408, 429 and 5xx responses retry on the next tick.
+A 401 re-registers on the next tick, preserving pending work. Other rejected requests
+stop with a sanitized error. The run bound and cancellation still apply to retries.
 
 `RunAsync` takes exclusive file ownership **before** registration can rotate a token and
 holds it through shutdown. Files remain present; handle ownership, rather than file
@@ -36,3 +37,34 @@ embedding host. Loopback aliases share a key; different worker IDs remain indepe
 This is local process protection, not a distributed ownership protocol. Hosts calling
 `RegisterAsync`/`TickAsync` directly must first acquire and hold `WorkerOwnership` and
 provide their own cancellation deadline; these hooks support deterministic in-process tests.
+
+
+Opt in to the fleet controller with `--controller --capacity 2`. Its enrollment must
+permit that capacity (1 through 16); it registers as `opus-5.5/medium (simulated)`.
+Each acquired lease has an in-process script identified in progress and load as a
+`sol6.1 (simulated)` sub-agent. Scripts never receive credentials or run task commands.
+The controller fills its slate, renews all entries on each heartbeat and completes
+using each entry's own fence. Success, Failure, Stall and Exhaustion retain their
+synthetic outcomes; controller Hang behaves as a stalled sub-agent while controller
+liveness continues. `IdleWithWork` (controller only) holds and renews work with zero
+sub-agents until task timeout. Blocked scripts post QUESTION once per attempt;
+finished leases post STATUS. Both target commander with stable idempotency keys.
+The controller reads and acknowledges its inbox, without executing or routing payloads.
+Controller mode requires the REL-015 messages routes.
+
+Optional flags (also usable with legacy positional behavior and seed):
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--controller` | off | Enable the slate and inbox loop |
+| `--capacity N` | 1 | Requested controller lease capacity |
+| `--budget N` | 1000 | Synthetic token budget; drains existing work after exhaustion |
+| `--task-timeout-seconds N` | 30 | Per-task execution bound |
+| `--run-timeout-seconds N` | 120 | Whole unattended session bound (at most one day) |
+| `--http-timeout-seconds N` | 10 | CLI HTTP request timeout |
+| `--tick-ms N` | 1000 | Natural retry and heartbeat cadence |
+
+Embedding hosts configure their HttpClient timeout themselves. Seeded controller
+selection still uses modulo five, preserving existing deterministic scenarios;
+choose IdleWithWork explicitly. Exhaustion never acquires more work and continues
+renewing and finishing its existing slate.
