@@ -29,9 +29,13 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 - REL-020 (sol6.1) in C:/src/.worktrees/rel-020 on feat/rel-020-boardref.
 - REL-016 (sol6.1) in C:/src/.worktrees/rel-016 on feat/rel-016-board.
 - REL-021 (sol6.1) in C:/src/.worktrees/rel-021 on feat/rel-021-scope-gaps.
-- REL-020 in review (reviewer), head d8d04a3.
+- Deck DCK-005 (sol6.1) in C:/src/swarm-deck on feat/dck-005-static-build.
+- Deck DCK-008 (sol6.1) in C:/src/.worktrees/dck-008 on feat/dck-008-fleet-contract.
 
 ## Decisions
+
+- 2026-11-27: REL-020 review Accept (333/333 tests; 18 production lines, a 1.44x diff mostly tests). The orchestrator fixed the stale handoff status inline. Merged and pushed at c2ea7a2. Deferred P3: the 2048-byte boardRef cap is an inline constant that the contract does not state. Reversible.
+- 2026-11-27 (owner: another sol agent on the Deck): added DCK-008, a verbatim contract-copy refresh from Relay c2ea7a2 (done by the orchestrator, 6d9a7c7) plus reducer support for the fleet events. It runs in parallel with DCK-005 (paths disjoint). There are now 5 workers: REL-014, REL-016, REL-021, DCK-005 and DCK-008. The DCK entries are logged here until the Deck checkout is back on main. Reversible.
 
 - 2026-11-27 (owner: usage allows more sol6.1 workers): raised the worker cap from 3 to 4. Added REL-021 (origin: the REL-019 review P3s and the REL-013 round-2 review-file decision); it touches only the scope scripts. Started Deck DCK-005 in parallel, since it is on the Monday path with no Relay dependency. Rejected REL-011 (stretch; its live Docker demo needs the orchestrator) and REL-015/017 (blocked on REL-014/015). Reversible.
 
