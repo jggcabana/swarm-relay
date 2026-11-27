@@ -12,8 +12,8 @@ state: REL-005 integrated
 
 ## Next (in order)
 
-1. REL-007 deterministic mock worker. Branch feat/rel-007-mock-worker (already checked out). Pre-approved scope expansion: the solution file and tests/Relay.Tests/Relay.Tests.csproj may change only to add the Relay.Worker project and its reference. Integration tests should run the worker in-process against the test host with a fake clock; no real network.
-2. REL-008 ordered events and snapshots (revisit heartbeat json_extract scans). REL-009 two-worker failure and recovery with recorded events.jsonl for Deck.
+1. REL-008 ordered events and snapshots (revisit heartbeat json_extract scans).
+2. REL-009 two-worker failure and recovery with recorded events.jsonl for Deck. Use the in-process MockWorker with FakeTimeProvider, or add CLI timeout and budget flags plus token-refresh handling (REL-007 review P2s).
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -33,6 +33,7 @@ state: REL-005 integrated
 - 2026-11-27 (delegated shared-schema approval, flag in handoff): approved the additive REL-006 contract change, HeartbeatReceived `payload.exhausted` plus heartbeat response `progressState` and `usage` and the worker control route. Scope expansion: REL-006 may edit docs/contracts/event-v0.1.md and task-lease-v0.1.md to document it. Rejected a v0.2 bump because the change is additive and optional. Reversible by reviewed revision. The Deck contract copy is refreshed in a later Deck assignment.
 - 2026-11-27: REL-006 review Accept, with P2 rework required before merge. A malformed optional `exhausted` field or an unknown top-level heartbeat property must keep liveness and return a diagnostic, not a 400. Deferred the P2 unindexed json_extract journal scans per heartbeat, acceptable at demo scale; revisit in REL-008 snapshots. Reversible.
 - 2026-11-27: REL-006 P2 rework verified by orchestrator diff inspection (narrow: diagnostics replace 400 for bad exhausted/unknown fields; additive contract docs and fixture) plus 79/79 tests. Accepted without a second subagent review to keep the lane moving; the original independent review covered the rest. Merged.
+- 2026-11-27: REL-007 review Rework (minor). The only defect was a trailing blank line at EOF, fixed inline by the orchestrator. Accepted. REL-009 risks folded into its brief: drive MockWorker in-process with FakeTimeProvider, or add CLI flags for timeouts and budget, and handle token refresh or retryable HTTP errors instead of exiting. Reversible.
 - 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
