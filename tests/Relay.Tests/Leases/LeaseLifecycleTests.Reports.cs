@@ -7,6 +7,54 @@ using Relay.Contracts.Workers;
 
 public sealed partial class LeaseLifecycleTests
 {
+    [Theory]
+    [InlineData("foreign-owner", HttpStatusCode.Forbidden, "worker-mismatch")]
+    [InlineData("wrong-fence", HttpStatusCode.Conflict, "stale-attempt")]
+    [InlineData("expired", HttpStatusCode.Conflict, "stale-attempt")]
+    [InlineData("reassigned", HttpStatusCode.Conflict, "stale-attempt")]
+    public async Task Rejected_progress_preserves_task_attempts_and_event_sequence(
+        string scenario, HttpStatusCode status, string code)
+    {
+        using var database = new LeaseDatabase();
+        var clock = new FakeTimeProvider(Start);
+        using var server = CreateServer(database, clock);
+        using var client = server.CreateClient();
+        var owner = await Register(client, "worker-one");
+        var other = await Register(client, "worker-two");
+        await Submit(client, Manifest("guarded-progress"));
+        var lease = await Claim(client, owner);
+
+        if (scenario is "expired" or "reassigned")
+        {
+            clock.Advance(TimeSpan.FromSeconds(11));
+        }
+        if (scenario == "reassigned")
+        {
+            var replacement = await Claim(client, other);
+            Assert.Equal(lease.Task.TaskId, replacement.Task.TaskId);
+            Assert.NotEqual(lease.AttemptId, replacement.AttemptId);
+            Assert.Equal(lease.FencingToken + 1, replacement.FencingToken);
+        }
+
+        var before = await Inspect(client, lease.Task.TaskId);
+        Assert.Equal("leased", before.State);
+        Assert.Equal(scenario == "reassigned" ? 2 : 1, before.Attempts!.Length);
+        var snapshot = JsonSerializer.Serialize(before);
+        var sequence = Sequence(database);
+        var eventCount = database.Query("SELECT count(*) FROM relay_events;");
+        var report = new LeaseProgressRequest(
+            scenario == "wrong-fence" ? lease.FencingToken + 1 : lease.FencingToken,
+            "Synthetic progress", 25m);
+
+        using var rejected = await Progress(client, scenario == "foreign-owner" ? other : owner, lease, report);
+        await AssertError(rejected, status, code);
+
+        // TaskView includes all attempts, including the replacement when present.
+        Assert.Equal(snapshot, JsonSerializer.Serialize(await Inspect(client, lease.Task.TaskId)));
+        Assert.Equal(sequence, Sequence(database));
+        Assert.Equal(eventCount, database.Query("SELECT count(*) FROM relay_events;"));
+    }
+
     [Fact]
     public async Task Progress_starts_the_attempt_once_and_completion_unlocks_its_dependent()
     {
