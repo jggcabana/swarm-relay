@@ -118,6 +118,100 @@ public sealed partial class WorkerRegistrationTests
         Assert.Equal(2L, CountEvents(database, "AgentMessageSent"));
     }
 
+    [Fact]
+    public async Task Controller_reregisters_after_401_and_finishes_the_live_lease_once()
+    {
+        using var database = new WorkerDatabase();
+        var clock = new FakeTimeProvider(Start);
+        using var server = CreateServer(database, clock, ("Relay:Workspaces:fixture:WriteRoots:0", "src"));
+        using var relay = server.CreateClient();
+        await SubmitWorkerTask(relay);
+        using var handler = new ScriptedInbox(relay);
+        using var client = new HttpClient(handler) { BaseAddress = relay.BaseAddress };
+        var worker = new MockWorker(client, clock, MockOptions(MockBehavior.Success) with { ControllerMode = true });
+        await worker.RegisterAsync(FirstBootstrap, Cancellation);
+        await worker.TickAsync(Cancellation);
+        Assert.Single(handler.Acquisitions);
+        handler.UnauthorizedHeartbeats = 1;
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await worker.TickAsync(Cancellation);
+        Assert.Equal(1, handler.RegistrationCalls); // The 401 schedules registration for the next tick.
+        Assert.Equal(1, handler.RejectedHeartbeats);
+        await worker.TickAsync(Cancellation);
+        Assert.Equal(2, handler.RegistrationCalls);
+        for (var i = 0; i < 4; i++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await worker.TickAsync(Cancellation);
+        }
+        // Token-only rotation is not a metadata change and deliberately emits no AgentRegistered.
+        Assert.Equal(1L, CountEvents(database, "AgentRegistered"));
+        Assert.Equal(1L, CountEvents(database, "TaskAssigned"));
+        Assert.Equal(1L, CountEvents(database, "TaskCompleted"));
+        Assert.Equal(0L, CountEvents(database, "ResultRejected"));
+        Assert.Equal(0L, CountEvents(database, "TaskLeaseExpired"));
+        Assert.Equal([HttpStatusCode.OK], handler.CompletionStatuses);
+        Assert.Single(handler.Messages, m => m.Type == "STATUS");
+        Assert.Equal("completed", database.Query("SELECT state FROM relay_tasks;"));
+    }
+
+    [Fact]
+    public async Task Controller_abandons_expired_pending_result_after_reregistration_and_completes_requeued_attempt()
+    {
+        using var database = new WorkerDatabase();
+        var clock = new FakeTimeProvider(Start);
+        using var server = CreateServer(database, clock, ("Relay:Workspaces:fixture:WriteRoots:0", "src"));
+        using var relay = server.CreateClient();
+        await SubmitWorkerTask(relay);
+        using var handler = new ScriptedInbox(relay);
+        using var client = new HttpClient(handler) { BaseAddress = relay.BaseAddress };
+        var worker = new MockWorker(client, clock, MockOptions(MockBehavior.Success) with
+        { ControllerMode = true, TaskTimeout = TimeSpan.FromSeconds(60) });
+        await worker.RegisterAsync(FirstBootstrap, Cancellation);
+        await worker.TickAsync(Cancellation);
+        var original = Assert.Single(handler.Acquisitions);
+        for (var i = 0; i < 3; i++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await worker.TickAsync(Cancellation);
+        }
+        // Fail before forwarding completion: retain a pending result without a durable outcome.
+        handler.RejectCompletionOnce = true;
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await worker.TickAsync(Cancellation);
+        Assert.Equal([HttpStatusCode.ServiceUnavailable], handler.CompletionStatuses);
+        Assert.Equal(0L, CountEvents(database, "TaskCompleted"));
+        handler.UnauthorizedHeartbeats = 1;
+        await worker.TickAsync(Cancellation);
+        Assert.Equal(1, handler.RejectedHeartbeats);
+        Assert.Equal(1, handler.RegistrationCalls);
+        // Use the server's actual expiry, rather than rely on configuration overlay ordering.
+        var expiry = (long)database.Query("SELECT expires_at FROM relay_leases WHERE finished_at IS NULL;")!;
+        clock.Advance(new DateTimeOffset(expiry, TimeSpan.Zero) - clock.GetUtcNow() + TimeSpan.FromSeconds(1));
+        await worker.TickAsync(Cancellation);
+        Assert.Equal(2, handler.RegistrationCalls);
+        Assert.Equal(1L, CountEvents(database, "TaskLeaseExpired"));
+        Assert.Equal(1L, CountEvents(database, "ResultRejected"));
+        Assert.Equal([HttpStatusCode.ServiceUnavailable, HttpStatusCode.Conflict], handler.CompletionStatuses);
+        Assert.Equal(2, handler.Acquisitions.Count);
+        var replacement = handler.Acquisitions[1];
+        Assert.Equal(original.Task.TaskId, replacement.Task.TaskId);
+        Assert.NotEqual(original.LeaseId, replacement.LeaseId);
+        Assert.True(replacement.FencingToken > original.FencingToken);
+        Assert.DoesNotContain(handler.Messages, m => m.Type == "STATUS"); // No completion announcement for abandoned authority.
+        for (var i = 0; i < 4; i++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await worker.TickAsync(Cancellation);
+        }
+        Assert.Equal(1L, CountEvents(database, "TaskCompleted"));
+        Assert.Equal(2L, CountEvents(database, "TaskAssigned"));
+        Assert.Equal(1L, CountEvents(database, "ResultRejected")); // Never retries the abandoned fence again.
+        Assert.Equal([HttpStatusCode.ServiceUnavailable, HttpStatusCode.Conflict, HttpStatusCode.OK], handler.CompletionStatuses);
+        Assert.Single(handler.Messages, m => m.Type == "STATUS");
+        Assert.Equal("completed", database.Query("SELECT state FROM relay_tasks;"));
+    }
+
     private static async Task SubmitControllerTask(HttpClient client, string id)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/tasks");
@@ -153,9 +247,25 @@ public sealed partial class WorkerRegistrationTests
         public int HeartbeatFailures;
         public bool LoseCompletion;
         public int CompletionCalls;
+        public int RegistrationCalls;
+        public int UnauthorizedHeartbeats;
+        public int RejectedHeartbeats;
+        public bool RejectCompletionOnce;
+        public List<LeaseAcquisition> Acquisitions { get; } = [];
+        public List<HttpStatusCode> CompletionStatuses { get; } = [];
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/complete", StringComparison.Ordinal))
+            {
+                CompletionCalls++;
+                if (RejectCompletionOnce)
+                {
+                    RejectCompletionOnce = false;
+                    CompletionStatuses.Add(HttpStatusCode.ServiceUnavailable);
+                    return new(HttpStatusCode.ServiceUnavailable);
+                }
+            }
             if (path.EndsWith("/ack", StringComparison.Ordinal))
             {
                 Acks++;
@@ -163,6 +273,11 @@ public sealed partial class WorkerRegistrationTests
             }
             if (path.EndsWith("/heartbeat", StringComparison.Ordinal))
             {
+                if (UnauthorizedHeartbeats-- > 0)
+                {
+                    RejectedHeartbeats++;
+                    return new(HttpStatusCode.Unauthorized);
+                }
                 if (HeartbeatFailures-- > 0) return new(HttpStatusCode.ServiceUnavailable);
                 var body = await request.Content!.ReadFromJsonAsync<JsonElement>(cancellationToken);
                 Loads.Add(body.GetProperty("load").Clone());
@@ -179,6 +294,7 @@ public sealed partial class WorkerRegistrationTests
             var response = await relay.SendAsync(forwarded, cancellationToken);
             // Buffer so the handler can inspect the body and the client can still read it.
             await response.Content.LoadIntoBufferAsync(cancellationToken);
+            if (path == "/workers/register" && response.IsSuccessStatusCode) RegistrationCalls++;
             if (path == "/messages" && response.IsSuccessStatusCode)
                 Messages.Add((await request.Content!.ReadFromJsonAsync<MessageRequest>(cancellationToken))!);
             if (path.EndsWith("/acquire", StringComparison.Ordinal) && response.StatusCode == HttpStatusCode.OK)
@@ -187,6 +303,7 @@ public sealed partial class WorkerRegistrationTests
                 var lease = System.Text.Json.JsonSerializer.Deserialize<LeaseAcquisition>(
                     await response.Content.ReadAsByteArrayAsync(cancellationToken), System.Text.Json.JsonSerializerOptions.Web)!;
                 tasks[lease.LeaseId] = lease.Task.TaskId;
+                Acquisitions.Add(lease);
             }
             if (path.EndsWith("/progress", StringComparison.Ordinal) && response.IsSuccessStatusCode)
             {
@@ -195,7 +312,7 @@ public sealed partial class WorkerRegistrationTests
             }
             if (path.EndsWith("/complete", StringComparison.Ordinal))
             {
-                CompletionCalls++;
+                CompletionStatuses.Add(response.StatusCode);
                 if (LoseCompletion)
                 {
                     LoseCompletion = false;
