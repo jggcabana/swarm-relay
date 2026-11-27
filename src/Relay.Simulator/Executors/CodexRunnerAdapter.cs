@@ -33,6 +33,11 @@ public sealed partial class CodexRunnerAdapter(IProcessRunner processes, CodexRu
         ["README.md"] = "# Synthetic slugify fixture\n\nDisposable workspace created by the Relay runner adapter (REL-012).\n",
     };
 
+    public const int MaxReportedPaths = 50;
+
+    /// <summary>False when the last run's disposable workspace could not be deleted (reported, never thrown).</summary>
+    public bool WorkspaceRemoved { get; private set; } = true;
+
     /// <summary>Only the fixed workload is accepted; any other task id is refused before a process starts.</summary>
     public static bool Accepts(string taskId) => string.Equals(taskId, WorkloadId, StringComparison.Ordinal);
 
@@ -62,20 +67,22 @@ public sealed partial class CodexRunnerAdapter(IProcessRunner processes, CodexRu
             var changed = after.Keys.Union(before.Keys).Where(k => !before.TryGetValue(k, out var b) || !after.TryGetValue(k, out var a) || a != b)
                 .Order(StringComparer.Ordinal).ToArray();
             var testsTouched = changed.Any(p => p.StartsWith("tests/", StringComparison.Ordinal));
-            var verification = run.TimedOut
-                ? new RunnerVerification(options.VerifyCommandDisplay, "NOT-RUN", "runner timed out")
+            // Verification executes model-written code on the host, outside the runner sandbox (documented).
+            // Never run it over tampered tests or after a timeout.
+            var verification = run.TimedOut ? new RunnerVerification(options.VerifyCommandDisplay, "NOT-RUN", "runner timed out")
+                : testsTouched ? new RunnerVerification(options.VerifyCommandDisplay, "NOT-RUN", "tests were modified")
                 : await Verify(workspace, cancellation);
             var succeeded = run is { TimedOut: false, ExitCode: 0 } && verification.Status == "PASS" && !testsTouched;
             return new RunnerReport(
                 WorkloadId, options.Model, "codex exec -m " + options.Model + " -s workspace-write -C <disposable> --json --ephemeral <fixed prompt>",
                 run.ExitCode, run.TimedOut, run.Elapsed, options.Timeout,
                 input, output, input is null && output is null ? null : "codex-jsonl turn.completed.usage",
-                changed, testsTouched, verification, succeeded ? "succeeded" : "failed",
+                changed.Take(MaxReportedPaths).ToArray(), changed.Length, testsTouched, verification, succeeded ? "succeeded" : "failed",
                 Sanitize(agentMessage), DiffDigest(after, changed));
         }
         finally
         {
-            if (!options.KeepWorkspace) TryDelete(workspace);
+            if (!options.KeepWorkspace) WorkspaceRemoved = TryDelete(workspace);
         }
     }
 
@@ -114,7 +121,8 @@ public sealed partial class CodexRunnerAdapter(IProcessRunner processes, CodexRu
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         var clean = WindowsPath().Replace(text, "<path>");
-        clean = UnixHome().Replace(clean, "<path>");
+        clean = UncPath().Replace(clean, "<path>");
+        clean = UnixPath().Replace(clean, "<path>");
         clean = SecretShape().Replace(clean, "<redacted>");
         clean = Regex.Replace(clean, @"\s+", " ").Trim();
         return clean.Length <= 300 ? clean : clean[..300] + "…";
@@ -148,19 +156,21 @@ public sealed partial class CodexRunnerAdapter(IProcessRunner processes, CodexRu
     private static string? DiffDigest(Dictionary<string, string> after, string[] changed) => changed.Length == 0 ? null
         : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', changed.Select(p => p + ":" + after.GetValueOrDefault(p, "deleted"))))));
 
-    private static void TryDelete(string workspace)
+    private static bool TryDelete(string workspace)
     {
         try
         {
             foreach (var file in Directory.EnumerateFiles(workspace, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
             Directory.Delete(workspace, recursive: true);
+            return true;
         }
-        catch (IOException) { } catch (UnauthorizedAccessException) { }
+        catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
     }
 
     [GeneratedRegex(@"[A-Za-z]:\\[^\s`'""]+")] private static partial Regex WindowsPath();
-    [GeneratedRegex(@"/(?:home|Users)/[^\s`'""]+")] private static partial Regex UnixHome();
-    [GeneratedRegex(@"(?i)\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer\s+[A-Za-z0-9._-]{16,}|relay-worker-[0-9a-f]{64})")] private static partial Regex SecretShape();
+    [GeneratedRegex(@"\\[^\s`'""]+")] private static partial Regex UncPath();
+    [GeneratedRegex(@"(?:~|/(?:home|Users|tmp|var|private|root|mnt))/[^\s`'""]*")] private static partial Regex UnixPath();
+    [GeneratedRegex(@"(?i)\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer\s+[A-Za-z0-9._-]{16,}|relay-worker-[0-9a-f]{64}|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})")] private static partial Regex SecretShape();
 }
 
 public sealed record CodexRunnerOptions
@@ -178,5 +188,5 @@ public sealed record RunnerVerification(string Command, string Status, string? R
 
 public sealed record RunnerReport(
     string Workload, string Model, string Command, int? ExitCode, bool TimedOut, TimeSpan Elapsed, TimeSpan Limit,
-    long? InputTokens, long? OutputTokens, string? UsageSource, IReadOnlyList<string> ChangedPaths, bool TestsModified,
+    long? InputTokens, long? OutputTokens, string? UsageSource, IReadOnlyList<string> ChangedPaths, int ChangedPathCount, bool TestsModified,
     RunnerVerification Verification, string Outcome, string? Summary, string? ChangeDigest);

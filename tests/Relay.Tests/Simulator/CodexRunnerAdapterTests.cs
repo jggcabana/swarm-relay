@@ -83,7 +83,7 @@ public sealed class CodexRunnerAdapterTests
     }
 
     [Fact]
-    public async Task Editing_the_tests_fails_the_run_even_when_verification_passes()
+    public async Task Editing_the_tests_fails_the_run_and_skips_host_verification()
     {
         var runner = new FakeRunner(spec =>
         {
@@ -93,6 +93,37 @@ public sealed class CodexRunnerAdapterTests
         var report = await new CodexRunnerAdapter(runner, Options(Root())).RunAsync(CodexRunnerAdapter.WorkloadId);
         Assert.True(report.TestsModified);
         Assert.Equal("failed", report.Outcome);
+        Assert.Equal(("NOT-RUN", "tests were modified"), (report.Verification.Status, report.Verification.Reason));
+        Assert.DoesNotContain(runner.Calls, c => c.FileName == "python"); // Never execute over tampered tests.
+    }
+
+    [Theory]
+    [InlineData("see /tmp/relay-runner/x/src/slug.py", "see <path>")]
+    [InlineData("in ~/work/slug.py done", "in <path> done")]
+    [InlineData(@"share \\host\c$\x ok", "share <path> ok")]
+    [InlineData("jwt eyJhbGciOiJI.eyJzdWIiOiIx.c2lnbmF0dXJl end", "jwt <redacted> end")]
+    public void Sanitize_removes_paths_and_credential_shapes(string input, string expected) =>
+        Assert.Equal(expected, CodexRunnerAdapter.Sanitize(input));
+
+    [Fact]
+    public void Sanitize_removes_access_key_shapes()
+    {
+        // Assembled at runtime so no key-shaped literal sits in the source for secret scanners.
+        var shape = string.Concat("AK", "IA", new string('Q', 16));
+        Assert.Equal("key <redacted> end", CodexRunnerAdapter.Sanitize($"key {shape} end"));
+    }
+
+    [Fact]
+    public async Task Reported_changed_paths_are_bounded()
+    {
+        var runner = new FakeRunner(spec =>
+        {
+            for (var i = 0; i < 70; i++) File.WriteAllText(Path.Combine(spec.WorkingDirectory, "src", $"f{i}.py"), "");
+            return new(0, false, Usage, TimeSpan.FromSeconds(1));
+        });
+        var report = await new CodexRunnerAdapter(runner, Options(Root())).RunAsync(CodexRunnerAdapter.WorkloadId);
+        Assert.Equal(CodexRunnerAdapter.MaxReportedPaths, report.ChangedPaths.Count);
+        Assert.Equal(70, report.ChangedPathCount);
     }
 
     [Fact]

@@ -15,6 +15,14 @@ public interface IProcessRunner
 
 public sealed class SystemProcessRunner : IProcessRunner
 {
+    /// <summary>
+    /// Credential-shaped variables are removed from every child environment, so a runner can only use its
+    /// own signed-in session (for codex, the files under CODEX_HOME), never a key that happens to be set.
+    /// </summary>
+    public static bool IsCredentialName(string name) =>
+        System.Text.RegularExpressions.Regex.IsMatch(name,
+            @"(?i)(API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|_PAT$|^GH_|^GITHUB_|^AWS_|^AZURE_|^OPENAI_|^ANTHROPIC_|^NPM_CONFIG__AUTH)");
+
     public async Task<ProcessOutcome> RunAsync(ProcessSpec spec, CancellationToken cancellation)
     {
         var info = new ProcessStartInfo(spec.FileName)
@@ -29,6 +37,7 @@ public sealed class SystemProcessRunner : IProcessRunner
             StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var argument in spec.Arguments) info.ArgumentList.Add(argument);
+        foreach (var name in info.Environment.Keys.Where(IsCredentialName).ToArray()) info.Environment.Remove(name);
         var watch = Stopwatch.StartNew();
         using var process = Process.Start(info) ?? throw new InvalidOperationException("Process did not start.");
         process.StandardInput.Close(); // Interactive input is closed: the runner can never prompt.
