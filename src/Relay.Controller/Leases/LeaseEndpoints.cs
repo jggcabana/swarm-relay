@@ -117,8 +117,12 @@ internal static class LeaseEndpoints
         T? input;
         try
         {
-            input = await JsonSerializer.DeserializeAsync<T>(request.Body, TaskStore.WireJson,
-                request.HttpContext.RequestAborted);
+            using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: request.HttpContext.RequestAborted);
+            if (typeof(T) == typeof(LeaseProgressRequest) && document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("subagentId", out var subagent)
+                && !Relay.Contracts.FleetValidation.Pointer(subagent))
+                return Error(400, "invalid-request", "Supply a valid sub-agent identifier.");
+            input = document.RootElement.Deserialize<T>(TaskStore.WireJson);
         }
         catch (JsonException)
         {

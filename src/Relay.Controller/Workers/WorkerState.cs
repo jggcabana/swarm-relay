@@ -91,9 +91,14 @@ internal static class WorkerState
             """, transaction.Connection, transaction);
         command.Parameters.AddWithValue("$worker", worker.WorkerId);
         using var reader = command.ExecuteReader();
-        if (!reader.Read()) return "idle";
-        var last = reader.IsDBNull(1) ? new DateTimeOffset(reader.GetInt64(0), TimeSpan.Zero)
-            : DateTimeOffset.Parse(reader.GetString(1), System.Globalization.CultureInfo.InvariantCulture);
-        return now - last >= freshness ? "stalled" : "active";
+        var any = false;
+        while (reader.Read())
+        {
+            any = true;
+            var last = reader.IsDBNull(1) ? new DateTimeOffset(reader.GetInt64(0), TimeSpan.Zero)
+                : DateTimeOffset.Parse(reader.GetString(1), System.Globalization.CultureInfo.InvariantCulture);
+            if (now - last < freshness) return "active";
+        }
+        return any ? "stalled" : "idle";
     }
 }

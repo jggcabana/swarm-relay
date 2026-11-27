@@ -38,7 +38,22 @@ internal sealed class WorkerEnrollments(IConfiguration configuration)
             return null;
         }
 
-        return new WorkerEnrollment(match.Key, machineId!, agentId!, grants.Select(grant => grant!).ToHashSet(StringComparer.Ordinal));
+        return new WorkerEnrollment(match.Key, machineId!, agentId!, grants.Select(grant => grant!).ToHashSet(StringComparer.Ordinal), Capacity(match));
+    }
+
+    private static int Capacity(IConfigurationSection entry)
+    {
+        var value = entry["LeaseCapacity"];
+        if (value is null) return 1;
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var capacity)
+            && capacity is >= 1 and <= 16) return capacity;
+        throw new InvalidOperationException("Worker lease capacity configuration is invalid.");
+    }
+
+    internal static void ValidateCapacities(IConfiguration configuration)
+    {
+        foreach (var entry in configuration.GetSection(BearerCredentials.WorkerEnrollmentsPath).GetChildren())
+            _ = Capacity(entry);
     }
 
     public int? TokenLifetimeSeconds()
@@ -64,4 +79,4 @@ internal sealed class WorkerEnrollments(IConfiguration configuration)
         && value.IndexOfAny(['/', '\\', ':']) < 0;
 }
 
-internal sealed record WorkerEnrollment(string WorkerId, string MachineId, string AgentId, HashSet<string> Grants);
+internal sealed record WorkerEnrollment(string WorkerId, string MachineId, string AgentId, HashSet<string> Grants, int LeaseCapacity);

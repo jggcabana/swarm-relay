@@ -41,17 +41,31 @@ internal static partial class WorkerEndpoints
         {
             var input = await JsonSerializer.DeserializeAsync<TelemetryHeartbeatRequest>(request.Body, WireJson, request.HttpContext.RequestAborted);
             if (input is null) return Error(400, "invalid-request", "Supply a heartbeat object.");
-            LeaseProof? proof = null;
-            if (input.ActiveLease.ValueKind != JsonValueKind.Undefined)
+            var plural = input.ActiveLeases.ValueKind != JsonValueKind.Undefined;
+            if (plural && input.ActiveLease.ValueKind != JsonValueKind.Undefined)
+                return Error(400, "invalid-request", "Use one lease proof form.");
+            LeaseProof[] proofs = [];
+            if (plural)
             {
-                proof = input.ActiveLease.Deserialize<LeaseProof>(WireJson);
-                if (proof is null || string.IsNullOrWhiteSpace(proof.LeaseId) || proof.LeaseId.Any(char.IsControl) || proof.FencingToken <= 0)
-                    return Error(400, "invalid-request", "Supply a valid lease proof.");
+                proofs = input.ActiveLeases.Deserialize<LeaseProof[]>(WireJson)!;
+                if (proofs is null || proofs.Any(p => !ValidProof(p))
+                    || proofs.Select(p => p.LeaseId).Distinct(StringComparer.Ordinal).Count() != proofs.Length)
+                    return Error(400, "invalid-request", "Supply unique valid lease proofs.");
             }
-            var telemetry = WorkerTelemetry.Parse(input.Resources, input.Usage, input.Exhausted);
+            else if (input.ActiveLease.ValueKind != JsonValueKind.Undefined)
+            {
+                var proof = input.ActiveLease.Deserialize<LeaseProof>(WireJson);
+                if (!ValidProof(proof)) return Error(400, "invalid-request", "Supply a valid lease proof.");
+                proofs = [proof!];
+            }
+            var telemetry = WorkerTelemetry.Parse(input.Resources, input.Usage, input.Exhausted, input.Load);
+            if (telemetry.Load is { } load && BearerCredentials.ContainsCredential(configuration, bearer,
+                load.GetProperty("subagents").EnumerateArray().SelectMany(a => a.EnumerateObject()
+                    .Where(p => p.Value.ValueKind == JsonValueKind.String).Select(p => p.Value.GetString())).ToArray()))
+                telemetry = telemetry with { Load = null, Diagnostics = [.. telemetry.Diagnostics, "invalid-load-telemetry"] };
             if (input.AdditionalFields is { Count: > 0 })
                 telemetry.Diagnostics.Add("unknown-heartbeat-field");
-            var result = leases.Heartbeat(bearer, id, proof, telemetry,
+            var result = leases.Heartbeat(bearer, id, proofs, plural, telemetry,
                 Duration(configuration, "WorkerUsageFreshnessSeconds", 120), Duration(configuration, "WorkerStallAfterSeconds", 120));
             return result.ErrorCode switch
             {
@@ -64,6 +78,9 @@ internal static partial class WorkerEndpoints
         catch (Exception error) when (error is SqliteException or ArgumentException or InvalidOperationException)
         { return Error(503, "not-ready", "Worker heartbeat is unavailable."); }
     }
+
+    private static bool ValidProof(LeaseProof? proof) => proof is not null
+        && !string.IsNullOrWhiteSpace(proof.LeaseId) && !proof.LeaseId.Any(char.IsControl) && proof.FencingToken > 0;
 
     private static TimeSpan Duration(IConfiguration configuration, string name, int fallback)
     {
@@ -80,7 +97,8 @@ internal static partial class WorkerEndpoints
         return Error(401, "unauthorized", "Supply the required current bearer credential.");
     }
 
-    private sealed record TelemetryHeartbeatRequest(JsonElement ActiveLease, JsonElement Resources, JsonElement Usage, JsonElement Exhausted)
+    private sealed record TelemetryHeartbeatRequest(JsonElement ActiveLease, JsonElement Resources, JsonElement Usage, JsonElement Exhausted,
+        JsonElement ActiveLeases, JsonElement Load)
     {
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? AdditionalFields { get; init; }
