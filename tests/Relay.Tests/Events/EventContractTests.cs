@@ -66,6 +66,22 @@ public sealed class EventContractTests
         Assert.Equal("invalid-envelope", EventValidation.Classify(JsonSerializer.SerializeToElement(item)));
     }
 
+    [Theory]
+    [InlineData("2026-11-27T03:59:00Z", true)]
+    [InlineData("2026-11-27T03:59:00.1234567Z", true)]
+    [InlineData("2026-11-27T03:59Z", false)]
+    [InlineData("2026-11-27T03:59:00.12345678Z", false)]
+    [InlineData("2026-11-27T03:59:00Z\n", false)]
+    [InlineData("2026-11-27T03:59:00+00:00", false)]
+    [InlineData("2026-02-30T03:59:00Z", false)]
+    public void Shared_timestamp_validator_enforces_the_wire_format(string timestamp, bool valid)
+    {
+        Assert.Equal(valid, UtcTimestamp.TryRead(JsonSerializer.SerializeToElement(timestamp), out _));
+        var item = JsonNode.Parse(Event(1, "one").GetRawText())!;
+        item["timestamp"] = timestamp;
+        Assert.Equal(valid ? "accept" : "invalid-envelope", EventValidation.Classify(JsonSerializer.SerializeToElement(item)));
+    }
+
     private static JsonElement Event(long sequence, string id, string stream = "synthetic-stream", int version = 1,
         string type = "TaskCreated", object? payload = null) => JsonSerializer.SerializeToElement(new
         {

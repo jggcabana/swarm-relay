@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -76,9 +75,8 @@ public static class EventValidation
         && field.ValueKind is JsonValueKind.True or JsonValueKind.False;
     private static bool Integer(JsonElement value, string name, long min, long max) => value.TryGetProperty(name, out var field)
         && field.ValueKind == JsonValueKind.Number && field.TryGetInt64(out var number) && number >= min && number <= max;
-    private static bool Utc(JsonElement value, string name) => Text(value, name)
-        && Regex.IsMatch(value.GetProperty(name).GetString()!, @"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,7})?Z$")
-        && DateTimeOffset.TryParse(value.GetProperty(name).GetString(), CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+    private static bool Utc(JsonElement value, string name) => value.TryGetProperty(name, out var field)
+        && UtcTimestamp.TryRead(field, out _);
     private static bool Commit(JsonElement value, string name) => Text(value, name)
         && Regex.IsMatch(value.GetProperty(name).GetString()!, "^(?:[0-9a-f]{40}|[0-9a-f]{64})$");
     private static bool Choice(JsonElement value, string name, params string[] choices) => Text(value, name)

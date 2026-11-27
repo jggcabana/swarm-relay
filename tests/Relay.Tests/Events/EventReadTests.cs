@@ -14,7 +14,7 @@ using Relay.Contracts.Tasks;
 using Relay.Controller.Events;
 using Relay.Controller.Persistence;
 
-public sealed class EventReadTests
+public sealed partial class EventReadTests
 {
     private static readonly DateTimeOffset Epoch = new(2026, 11, 27, 0, 0, 0, TimeSpan.Zero);
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -105,15 +105,11 @@ public sealed class EventReadTests
         RelayDatabase.Upgrade(database.ConnectionString);
         Assert.Equal(before.StreamId, database.Reader().Snapshot().StreamId);
         Assert.Equal(before.Events[0].GetRawText(), database.Reader().Read(0, 100).Events[0].GetRawText());
-        Assert.Contains("relay_events_worker_type", database.Plan("""
-            SELECT event_json FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'UsageReported'
-              AND json_extract(event_json, '$.machineId') = 'machine'
-              AND json_extract(event_json, '$.agentId') = 'agent' ORDER BY sequence DESC LIMIT 1;
-            """));
-        Assert.Contains("relay_events_attempt_type", database.Plan("""
-            SELECT event_json FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'TaskProgressReported'
-              AND json_extract(event_json, '$.attemptId') = 'attempt' ORDER BY sequence DESC LIMIT 1;
-            """));
+        Assert.Contains("relay_events_worker_type", database.Plan(WorkerQuery("Latest"),
+            ("$type", "UsageReported"), ("$machine", "machine"), ("$agent", "agent")));
+        var progressPlan = database.Plan(WorkerQuery("Progress"), ("$worker", "worker"));
+        Assert.Contains("CORRELATED SCALAR SUBQUERY", progressPlan);
+        Assert.Contains("relay_events_attempt_type", progressPlan);
     }
 
     [Theory]
@@ -193,7 +189,7 @@ public sealed class EventReadTests
         }
         Assert.DoesNotContain("synthetic-events-operator", text);
         Assert.DoesNotContain("writePaths", text);
-        Assert.DoesNotContain("token", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("relay-worker-", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -217,25 +213,47 @@ public sealed class EventReadTests
         Assert.Equal("offline", worker.State);
         Assert.Equal("dotnet", Assert.Single(worker.Capabilities));
         var json = JsonSerializer.Serialize(snapshot);
-        Assert.DoesNotContain("token", json, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("enrollment", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("TokenHash", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("TokenExpiresAt", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("BootstrapBearer", json, StringComparison.Ordinal);
     }
 
-    private static WebApplicationFactory<Program> Factory(EventDatabase database) => new WebApplicationFactory<Program>()
+    private static WebApplicationFactory<Program> Factory(EventDatabase database, TimeProvider? clock = null) => new WebApplicationFactory<Program>()
         .WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:Relay", database.ConnectionString);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Relay:Operators:synthetic:Bearer"] = "synthetic-events-operator",
-                ["Relay:Workspaces:fixture:WriteRoots:0"] = "src"
+                ["Relay:Workspaces:fixture:WriteRoots:0"] = "src",
+                ["Relay:WorkerEnrollments:synthetic-worker:BootstrapBearer"] = "synthetic-events-bootstrap",
+                ["Relay:WorkerEnrollments:synthetic-worker:MachineId"] = "synthetic-machine",
+                ["Relay:WorkerEnrollments:synthetic-worker:AgentId"] = "synthetic-agent",
+                ["Relay:WorkerEnrollments:synthetic-worker:Capabilities:0"] = "dotnet"
             }));
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<TimeProvider>();
-                services.AddSingleton<TimeProvider>(new FakeTimeProvider(Epoch));
+                services.AddSingleton<TimeProvider>(clock ?? new FakeTimeProvider(Epoch));
             });
         });
+
+    // Read the actual raw SQL literal used by each production method, including
+    // Progress's correlated lease subquery; don't maintain a simplified SQL copy.
+    private static string WorkerQuery(string method)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "Relay.Controller", "Workers", "WorkerState.cs")))
+            directory = directory.Parent;
+        Assert.NotNull(directory);
+        var source = File.ReadAllText(Path.Combine(directory.FullName, "src", "Relay.Controller", "Workers", "WorkerState.cs"));
+        var methodStart = source.IndexOf(" " + method + "(SqliteTransaction", StringComparison.Ordinal);
+        Assert.True(methodStart >= 0);
+        var start = source.IndexOf("\"\"\"", methodStart, StringComparison.Ordinal) + 3;
+        var end = source.IndexOf("\"\"\"", start, StringComparison.Ordinal);
+        Assert.True(start >= 3 && end > start);
+        return source[start..end];
+    }
 
     private sealed class CallbackClock(Action callback) : TimeProvider
     {
@@ -274,11 +292,12 @@ public sealed class EventReadTests
             using var command = new SqliteCommand(sql, connection);
             command.ExecuteNonQuery();
         }
-        public string Plan(string sql)
+        public string Plan(string sql, params (string Name, object Value)[] parameters)
         {
             using var connection = new SqliteConnection(ConnectionString);
             connection.Open();
             using var command = new SqliteCommand("EXPLAIN QUERY PLAN " + sql, connection);
+            foreach (var parameter in parameters) command.Parameters.AddWithValue(parameter.Name, parameter.Value);
             using var reader = command.ExecuteReader();
             var details = new List<string>();
             while (reader.Read()) details.Add(reader.GetString(3));
