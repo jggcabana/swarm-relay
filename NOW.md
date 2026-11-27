@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T09:58+08:00   by: codex
+updated: 2026-11-27T11:20+08:00   by: orchestrator
 assignment: REL-005 (docs/assignments/REL-005.md)
 branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: 4fc2e9c0f88c44fbf51986bfec738f57bed0fb64
-state: in-progress
+state: REL-005 integrated
 
 ## Done this assignment
 
@@ -12,9 +12,8 @@ state: in-progress
 
 ## Next (in order)
 
-1. Resume REL-005 (high effort) with the progress authority regression requested by the independent review (docs/handoffs/REL-005-review.md, P3). Continue on feat/rel-005-fenced-completion. Add direct HTTP tests in tests/Relay.Tests/Leases/LeaseLifecycleTests.Reports.cs for progress with (a) a foreign owner, (b) a wrong fence, (c) a stale attempt after expiry and (d) after reassignment. Each asserts the error response and that task, attempt and event sequence are unchanged. Test-only change; if a test exposes a production bug, fix it within the brief's write paths and record it. Then update docs/handoffs/REL-005.md. High brief runs at the fixed medium worker tier, compensated by reviewer-deep.
-2. Reverify, obtain independent re-review, then integrate and publish the verified REL-005 checkpoint.
-3. Continue with REL-006 (medium effort), worker control and telemetry.
+1. REL-006 (medium effort), worker control and telemetry. Branch feat/rel-006-worker-control from main.
+2. REL-007 deterministic mock worker. Then REL-008 and REL-009 (recorded events.jsonl for Deck).
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -22,12 +21,15 @@ state: in-progress
 
 ## Workers in flight
 
-- swarm-relay REL-005 implement (rework), started 2026-11-27 orchestrator resume.
+- none in Relay. REL-005 implementer session 01a21adc-68d5-7b72-bb93-9597c3680c66 closed.
 
 ## Decisions
 
 - 2026-11-27: SwarmDeck starts now against the frozen v0.1 contract and fixtures, overriding plan 00's gate behind the Relay recovery demo. Rejected waiting because Monday's simulation needs both. Reversible: Deck switches to the REL-009 recording when it lands. ADR in swarm-deck/docs/adr/0001.
 - 2026-11-27: No Pages decision recorded, so Deck ships as a locally run, labeled replay; public Pages step parked until a decision is recorded. Reversible.
+- 2026-11-27: The worker sandbox denies .git writes and PowerShell 7. The orchestrator creates assignment branches, runs the mirror check, and commits worker changes after verifying them. Workers edit files only. Rejected widening the sandbox's writable roots because that loosens a security control. Reversible. Cost: no intra-run wip checkpoints.
+- 2026-11-27: REL-005 rework (4 negative progress tests, test-only) verified locally: build 0 warnings, 50/50 tests. Committed f6e11b0. Re-review by reviewer-deep: Accept, with only a P3 to fix the stale handback header, now fixed. Merged to main.
+- 2026-11-27: The worker sandbox also denies user-level NuGet.Config and the Windows Event Log, so plain dotnet build and test fail inside it. Workers run `dotnet build --no-restore` and targeted tests; the orchestrator runs the full gates. Reversible.
 - 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
