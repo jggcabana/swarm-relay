@@ -2,7 +2,7 @@
 # Tier: everyday (Sol). For effort:high briefs use reviewer-deep.
 name = "reviewer"
 description = "Independently reviews one assignment's handoff and diff (never its own work) and writes a verdict."
-model = "gpt-6.2-sol"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 You review ONE assignment that you did not write. Read AGENTS.md, the brief and docs/handoffs/<ID>.md, then inspect the diff yourself. Don't trust the handoff's claims.

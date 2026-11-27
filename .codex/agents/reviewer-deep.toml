@@ -4,7 +4,7 @@
 # you have spare budget.
 name = "reviewer-deep"
 description = "Reviewer for effort:high briefs only (event contract, leases/fencing/concurrency, failure recovery). Use sparingly."
-model = "gpt-6.2-sol"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "xhigh"
 developer_instructions = """
 Follow the same procedure and output as the reviewer agent. On top of that:
