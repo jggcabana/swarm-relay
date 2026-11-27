@@ -12,7 +12,7 @@ state: plans recentered on the fleet model (ADR 0003); ready to start REL-013
 
 ## Next (in order)
 
-0. Next planning session (owner): adopt the definition of done and scope controls in plans/12-definition-of-done.md. Backfill `out_of_scope`, `expected_diff` and `origin` into REL-010 to REL-018 **before launching REL-013**.
+0. Planning is closed (owner, 27 Nov); plans 11 and 12 are adopted as written. First, apply the plan 12 §5 checklist: add the template fields and agent-definition updates, backfill `out_of_scope`, `expected_diff` and `origin` into REL-010 to REL-018, and build the scope-check script and hook. Then launch REL-013.
 1. REL-013: the additive fleet contract (effort high).
 2. REL-014 (controller lease slate, reviewer-deep) and REL-016 (board adapter) in parallel. Their write paths are disjoint.
 3. REL-015: the fleet inbox, after REL-014's migration.
