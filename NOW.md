@@ -12,7 +12,7 @@ state: REL-005 integrated
 
 ## Next (in order)
 
-1. REL-009 two-worker failure and recovery with recorded events.jsonl for Deck. Use the in-process MockWorker with FakeTimeProvider, or add CLI timeout and budget flags plus token-refresh handling (REL-007 review P2s).
+1. REL-009 two-worker failure and recovery (branch feat/rel-009-recovery-demo, checked out). Scope expansion approved: src/Relay.Worker/** for the REL-007 review P2s only: CLI flags for run timeout, task timeout, budget and enrollment id, plus token refresh or retry on retryable HTTP errors instead of exiting. Write demo/run-demo.ps1 (PowerShell 7) to start the real controller and two worker processes on loopback with a fresh temp database, run the scripted failure beats, export ordered JSONL to demo/recordings/events.jsonl, and write demo/recordings/transcript.md and provenance.json (source commit, timestamp, commands). The worker sandbox cannot run pwsh or bind loopback reliably, so the orchestrator runs run-demo.ps1 and commits the recording. Make it idempotent, under 3 minutes, and free of secrets in its output.
 
 ## Open questions / decisions (recommended default in brackets)
 
