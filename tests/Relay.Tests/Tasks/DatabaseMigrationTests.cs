@@ -13,7 +13,7 @@ public sealed class DatabaseMigrationTests
 
         var streamId = Assert.IsType<string>(database.Query("SELECT stream_id FROM relay_stream;"));
         Assert.NotEmpty(streamId);
-        Assert.Equal(5L, database.Query("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Query("PRAGMA user_version;"));
         Assert.Equal(0L, database.Query("SELECT last_sequence FROM relay_stream;"));
         Assert.Equal("synthetic", database.Query("SELECT note FROM legacy_note;"));
 
@@ -38,11 +38,11 @@ public sealed class DatabaseMigrationTests
     public void Upgrade_refuses_a_newer_version()
     {
         using var database = new LegacyDatabase();
-        database.Execute("PRAGMA user_version = 6;");
+        database.Execute("PRAGMA user_version = 7;");
 
         Assert.Throws<InvalidOperationException>(() => RelayDatabase.Upgrade(database.ConnectionString));
 
-        Assert.Equal(6L, database.Query("PRAGMA user_version;"));
+        Assert.Equal(7L, database.Query("PRAGMA user_version;"));
     }
 
     [Fact]
@@ -51,6 +51,8 @@ public sealed class DatabaseMigrationTests
         using var database = new LegacyDatabase();
         RelayDatabase.Upgrade(database.ConnectionString);
         database.Execute("""
+            DROP TABLE relay_message_recipients;
+            DROP TABLE relay_messages;
             DROP TABLE relay_worker_capacity;
             DROP TABLE relay_leases;
             DROP TABLE relay_workers;
@@ -64,7 +66,7 @@ public sealed class DatabaseMigrationTests
 
         RelayDatabase.Upgrade(database.ConnectionString);
 
-        Assert.Equal(5L, database.Query("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Query("PRAGMA user_version;"));
         Assert.Equal("synthetic-task", database.Query("SELECT task_id FROM relay_tasks;"));
         Assert.Equal("synthetic-event", database.Query("SELECT event_id FROM relay_events;"));
         Assert.Equal(1L, database.Query("SELECT last_sequence FROM relay_stream;"));
@@ -78,6 +80,8 @@ public sealed class DatabaseMigrationTests
         using var database = new LegacyDatabase();
         RelayDatabase.Upgrade(database.ConnectionString);
         database.Execute("""
+            DROP TABLE relay_message_recipients;
+            DROP TABLE relay_messages;
             DROP TABLE relay_worker_capacity;
             DROP TABLE relay_leases;
             PRAGMA user_version = 3;
@@ -93,7 +97,7 @@ public sealed class DatabaseMigrationTests
 
         RelayDatabase.Upgrade(database.ConnectionString);
 
-        Assert.Equal(5L, database.Query("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Query("PRAGMA user_version;"));
         Assert.Equal("synthetic-task", database.Query("SELECT task_id FROM relay_tasks;"));
         Assert.Equal("synthetic-worker", database.Query("SELECT worker_id FROM relay_workers;"));
         Assert.Equal("synthetic-event", database.Query("SELECT event_id FROM relay_events;"));
@@ -108,6 +112,8 @@ public sealed class DatabaseMigrationTests
         using var database = new LegacyDatabase();
         RelayDatabase.Upgrade(database.ConnectionString);
         database.Execute("""
+            DROP TABLE relay_message_recipients;
+            DROP TABLE relay_messages;
             DROP TABLE relay_worker_capacity;
             DROP INDEX relay_live_worker_leases;
             CREATE UNIQUE INDEX relay_live_worker_lease ON relay_leases (worker_id) WHERE finished_at IS NULL;
@@ -122,13 +128,37 @@ public sealed class DatabaseMigrationTests
         var stream = database.Query("SELECT stream_id FROM relay_stream;");
         RelayDatabase.Upgrade(database.ConnectionString);
         RelayDatabase.Upgrade(database.ConnectionString);
-        Assert.Equal(5L, database.Query("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Query("PRAGMA user_version;"));
         Assert.Equal(stream, database.Query("SELECT stream_id FROM relay_stream;"));
         Assert.Equal(1L, database.Query("SELECT lease_capacity FROM relay_worker_capacity;"));
         Assert.Equal("synthetic-lease", database.Query("SELECT lease_id FROM relay_leases WHERE finished_at IS NULL;"));
         Assert.Equal(1L, database.Query("SELECT fencing_token FROM relay_leases;"));
         Assert.Equal(0L, database.Query("SELECT count(*) FROM sqlite_schema WHERE name = 'relay_live_worker_lease';"));
         Assert.Equal(1L, database.Query("SELECT count(*) FROM sqlite_schema WHERE name = 'relay_live_task_lease';"));
+    }
+
+    [Fact]
+    public void Version_five_upgrade_keeps_stream_and_tasks_and_adds_empty_inbox_once()
+    {
+        using var database = new LegacyDatabase();
+        RelayDatabase.Upgrade(database.ConnectionString);
+        database.Execute("""
+            DROP TABLE relay_message_recipients;
+            DROP TABLE relay_messages;
+            PRAGMA user_version = 5;
+            INSERT INTO relay_tasks VALUES ('synthetic-task', '{}', 'queued', 0, '2026-11-27T00:00:00Z');
+            INSERT INTO relay_events VALUES (1, 'synthetic-event', '{}');
+            UPDATE relay_stream SET last_sequence = 1;
+            """);
+        var stream = database.Query("SELECT stream_id FROM relay_stream;");
+        RelayDatabase.Upgrade(database.ConnectionString);
+        RelayDatabase.Upgrade(database.ConnectionString);
+        Assert.Equal(6L, database.Query("PRAGMA user_version;"));
+        Assert.Equal(stream, database.Query("SELECT stream_id FROM relay_stream;"));
+        Assert.Equal(1L, database.Query("SELECT last_sequence FROM relay_stream;"));
+        Assert.Equal("synthetic-task", database.Query("SELECT task_id FROM relay_tasks;"));
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_messages;"));
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_message_recipients;"));
     }
 
     private sealed class LegacyDatabase : IDisposable

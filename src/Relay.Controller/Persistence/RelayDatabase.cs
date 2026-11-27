@@ -5,7 +5,7 @@ namespace Relay.Controller.Persistence;
 public sealed class RelayDatabase(IConfiguration configuration)
 {
     public const string DefaultConnectionString = "Data Source=relay.db";
-    private const long CurrentVersion = 5;
+    private const long CurrentVersion = 6;
     private string ConnectionString => configuration.GetConnectionString("Relay") ?? DefaultConnectionString;
 
     public static SqliteConnection OpenExisting(string connectionString)
@@ -79,7 +79,12 @@ public sealed class RelayDatabase(IConfiguration configuration)
             version = 4;
         }
 
-        if (version == 4) ApplyVersion5(connection, transaction);
+        if (version == 4)
+        {
+            ApplyVersion5(connection, transaction);
+            version = 5;
+        }
+        if (version == 5) ApplyVersion6(connection, transaction);
 
         EnsureCurrentSchema(connection, transaction);
         EnsureEventIndexes(connection, transaction);
@@ -93,6 +98,7 @@ public sealed class RelayDatabase(IConfiguration configuration)
         ApplyVersion3(connection, transaction);
         ApplyVersion4(connection, transaction);
         ApplyVersion5(connection, transaction);
+        ApplyVersion6(connection, transaction);
         EnsureCurrentSchema(connection, transaction);
         EnsureEventIndexes(connection, transaction);
         transaction.Commit();
@@ -240,6 +246,26 @@ public sealed class RelayDatabase(IConfiguration configuration)
         command.ExecuteNonQuery();
     }
 
+    private static void ApplyVersion6(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using var command = new SqliteCommand("""
+            CREATE TABLE relay_messages (
+                message_id TEXT PRIMARY KEY NOT NULL,
+                sequence INTEGER NOT NULL UNIQUE REFERENCES relay_events(sequence),
+                message_json TEXT NOT NULL CHECK (json_valid(message_json))
+            );
+            CREATE TABLE relay_message_recipients (
+                message_id TEXT NOT NULL REFERENCES relay_messages(message_id),
+                recipient_id TEXT NOT NULL,
+                ack_json TEXT CHECK (ack_json IS NULL OR json_valid(ack_json)),
+                PRIMARY KEY (message_id, recipient_id)
+            );
+            CREATE INDEX relay_recipient_messages ON relay_message_recipients (recipient_id, message_id);
+            PRAGMA user_version = 6;
+            """, connection, transaction);
+        command.ExecuteNonQuery();
+    }
+
     private static void EnsureCurrentSchema(SqliteConnection connection, SqliteTransaction? transaction = null)
     {
         if (ReadVersion(connection, transaction) != CurrentVersion)
@@ -259,6 +285,8 @@ public sealed class RelayDatabase(IConfiguration configuration)
             SELECT lease_id, attempt_id, task_id, worker_id, fencing_token, acquired_at, expires_at, state,
                 finished_at, outcome, reason FROM relay_leases LIMIT 0;
             SELECT worker_id, lease_capacity FROM relay_worker_capacity LIMIT 0;
+            SELECT message_id, sequence, message_json FROM relay_messages LIMIT 0;
+            SELECT message_id, recipient_id, ack_json FROM relay_message_recipients LIMIT 0;
             """, connection, transaction);
         checkTables.ExecuteNonQuery();
 
