@@ -25,14 +25,14 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-014 (sol6.1) in C:/src/.worktrees/rel-014 on feat/rel-014-lease-slate.
-- REL-020 (sol6.1) in C:/src/.worktrees/rel-020 on feat/rel-020-boardref.
-- REL-016 (sol6.1) in C:/src/.worktrees/rel-016 on feat/rel-016-board.
-- REL-021 (sol6.1) in C:/src/.worktrees/rel-021 on feat/rel-021-scope-gaps.
-- Deck DCK-005 (sol6.1) in C:/src/swarm-deck on feat/dck-005-static-build.
-- Deck DCK-008 (sol6.1) in C:/src/.worktrees/dck-008 on feat/dck-008-fleet-contract.
+- REL-014 round-2 deep re-review, head 72a7b63 (rework: 357 tests, 0 warnings).
+- REL-021 review, head fa82df6 (55/55 scope cases).
+- Deck DCK-008 review, head d566bea (220 specs).
 
 ## Decisions
+
+- 2026-11-27: REL-016 review Accept (Board 4/4 and 333/333 after merging REL-020; 607 lines vs 500, 1.21x). The nested test project at tests/Relay.Tests/Board/, which uses `.cs.source` and a `.build/` output, is accepted as is. The reviewer concurred with an optional later move to tests/Relay.Board.Tests/**; deferred. Accepted P2 as a documented limitation: Failed board items carry no headCommit or legs, because TaskFailed has only reason and retryable. A contract/controller follow-up is needed if Deck or the demo needs them. Deferred P3: a retryable failure briefly marks the item Failed until the next assignment, and the console path is untested. Merged and pushed at c065db4. Reversible.
+- 2026-11-27: Deck DCK-005 review Accept (140 tests, smoke PASS twice, 1.33x of budget). Merged and pushed to Deck main d92bcd3. Deferred P3s: the smoke checks the label in index.html, not per-view, which app.spec covers; the unguarded cleanup in finally.
 
 - 2026-11-27: REL-014 deep review Rework. The concurrency core is sound: BEGIN IMMEDIATE acquire and narrowing, per-lease fencing, an idempotent v5 migration, and real concurrent tests. P1: snapshot worker records still report capacity 1 and lack load, active and idleWithWork. The reviewer concurred in writing (plan 12 §3.7) with adding `src/Relay.Controller/Events/EventReader.cs` and `tests/Relay.Tests/Events/**`, inside the existing snapshot read, with no new table or migration, for an estimated 80-120 more lines within 1.5x. P2: a test for credential-bearing load. P3: a FakeTimeProvider test for narrowing with an expired but not-yet-swept lease, fix CS8604, a stale handoff. The removed unique-index assertion is legitimate. Note: a rejected narrowing is 409 `capacity-below-active`; only `capacity-not-granted` is 403. Main was merged into the branch (REL-020) before the rework. Reversible.
 
