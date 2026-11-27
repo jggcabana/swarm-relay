@@ -25,9 +25,12 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-018 (sol6.1) in C:/src/.worktrees/rel-018 on feat/rel-018-fleet-demo, branched from the REL-017 head.
+- REL-018 deep review, head b28e29e (fleet recording 10/10 beats).
+- REL-010 (sol6.1) in C:/src/.worktrees/rel-010 on feat/rel-010-demo-docs, from the REL-018 head.
 
 ## Decisions
+
+- 2026-11-27: REL-018 live run by the orchestrator. The first run failed on a strict-mode missing `load` property, which the orchestrator fixed inline in the demo helper; a temporary env-gated debug line was removed before the final recording. Final recording from clean source ac32b74: 10/10 beats, 158 events, 29.7 s, gitleaks clean. Re-running the REL-009 demo overwrote its recordings, so those were restored to their committed state (out_of_scope). REL-010 starts from the REL-018 head while the deep review runs (disjoint paths). Reversible.
 
 - 2026-11-27: REL-017 review Accept, with two P2s: untested token-expiry re-registration and untested script abandonment. The worker added both tests, and the orchestrator fixed an xUnit2029 warning inline. 381/381, 0 warnings. Merged and pushed at 4209d66. The P2 closure was verified by the orchestrator, without a second review, because the change is test-only and narrow (REL-006 precedent). The registration runtime label is `opus-5.5 medium (simulated)`: the controller rejects a slash, so a space keeps the meaning without a controller change. Deferred P3s: default mode now registers lazily and retries transient registration errors; Hang and seeded selection are untested in controller mode. Reversible.
 
