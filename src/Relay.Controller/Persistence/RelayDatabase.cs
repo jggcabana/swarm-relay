@@ -79,6 +79,7 @@ public sealed class RelayDatabase(IConfiguration configuration)
         }
 
         EnsureCurrentSchema(connection, transaction);
+        EnsureEventIndexes(connection, transaction);
         transaction.Commit();
     }
 
@@ -89,7 +90,24 @@ public sealed class RelayDatabase(IConfiguration configuration)
         ApplyVersion3(connection, transaction);
         ApplyVersion4(connection, transaction);
         EnsureCurrentSchema(connection, transaction);
+        EnsureEventIndexes(connection, transaction);
         transaction.Commit();
+    }
+
+    // Optional derived indexes preserve schema-v4 compatibility. Existing databases
+    // acquire them through the explicit --migrate-db operation, never on reads.
+    private static void EnsureEventIndexes(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using var command = new SqliteCommand("""
+            CREATE INDEX IF NOT EXISTS relay_events_worker_type ON relay_events (
+                json_extract(event_json, '$.eventType'),
+                json_extract(event_json, '$.machineId'),
+                json_extract(event_json, '$.agentId'), sequence DESC);
+            CREATE INDEX IF NOT EXISTS relay_events_attempt_type ON relay_events (
+                json_extract(event_json, '$.eventType'),
+                json_extract(event_json, '$.attemptId'), sequence DESC);
+            """, connection, transaction);
+        command.ExecuteNonQuery();
     }
 
     private static long ReadVersion(SqliteConnection connection, SqliteTransaction? transaction)
