@@ -12,7 +12,7 @@ state: in-progress
 
 ## Next (in order)
 
-1. Resume REL-005 (high effort) with the progress authority regression requested by the independent review.
+1. Resume REL-005 (high effort) with the progress authority regression requested by the independent review (docs/handoffs/REL-005-review.md, P3). Continue on feat/rel-005-fenced-completion. Add direct HTTP tests in tests/Relay.Tests/Leases/LeaseLifecycleTests.Reports.cs for progress with (a) a foreign owner, (b) a wrong fence, (c) a stale attempt after expiry and (d) after reassignment. Each asserts the error response and that task, attempt and event sequence are unchanged. Test-only change; if a test exposes a production bug, fix it within the brief's write paths and record it. Then update docs/handoffs/REL-005.md. High brief runs at the fixed medium worker tier, compensated by reviewer-deep.
 2. Reverify, obtain independent re-review, then integrate and publish the verified REL-005 checkpoint.
 3. Continue with REL-006 (medium effort), worker control and telemetry.
 
@@ -20,7 +20,15 @@ state: in-progress
 
 - Preserve plan 07 field names and the plan 04 HTTP route shapes.
 
+## Workers in flight
+
+- swarm-relay REL-005 implement (rework), started 2026-11-27 orchestrator resume.
+
 ## Decisions
+
+- 2026-11-27: SwarmDeck starts now against the frozen v0.1 contract and fixtures, overriding plan 00's gate behind the Relay recovery demo. Rejected waiting because Monday's simulation needs both. Reversible: Deck switches to the REL-009 recording when it lands. ADR in swarm-deck/docs/adr/0001.
+- 2026-11-27: No Pages decision recorded, so Deck ships as a locally run, labeled replay; public Pages step parked until a decision is recorded. Reversible.
+- 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
 - Use per-worker operator-configured enrollment and derive runtime identity from the token. Reject machine-wide bootstrap identity because co-located workers need independent credentials. Reversible by reviewed API revision.
