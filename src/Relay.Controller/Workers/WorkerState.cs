@@ -87,9 +87,10 @@ internal static class WorkerState
               WHERE json_extract(e.event_json, '$.eventType') = 'TaskProgressReported'
                 AND json_extract(e.event_json, '$.attemptId') = l.attempt_id
               ORDER BY sequence DESC LIMIT 1)
-            FROM relay_leases l WHERE l.worker_id = $worker AND l.finished_at IS NULL;
+            FROM relay_leases l WHERE l.worker_id = $worker AND l.finished_at IS NULL AND l.expires_at > $now;
             """, transaction.Connection, transaction);
         command.Parameters.AddWithValue("$worker", worker.WorkerId);
+        command.Parameters.AddWithValue("$now", now.UtcTicks);
         using var reader = command.ExecuteReader();
         var any = false;
         while (reader.Read())

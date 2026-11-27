@@ -123,6 +123,31 @@ public sealed partial class LeaseLifecycleTests
         Assert.Equal(3, (await Register(after, "worker-one")).LeaseCapacity);
     }
 
+    [Fact]
+    public async Task Narrowing_ignores_expired_unswept_leases_and_acquire_keeps_the_live_ceiling()
+    {
+        using var database = new LeaseDatabase();
+        var clock = new FakeTimeProvider(Start);
+        using var server = CreateServer(database, clock, capacity: 2);
+        using var client = server.CreateClient();
+        var worker = await Register(client, "worker-one");
+        await Submit(client, Manifest("expires-first"));
+        await Submit(client, Manifest("still-live"));
+        await Claim(client, worker);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await Claim(client, worker);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(2L, database.Query("SELECT count(*) FROM relay_leases WHERE finished_at IS NULL;"));
+        using var response = await Send(client, HttpMethod.Post, "/workers/register", Bootstrap(worker.WorkerId),
+            new WorkerRegistrationRequest(["dotnet"], "builder", "fixture-runner") { LeaseCapacity = 1 });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var narrowed = (await response.Content.ReadFromJsonAsync<WorkerRegistration>(Cancellation))!;
+        Assert.Equal(1, narrowed.LeaseCapacity);
+        using var full = await Acquire(client, narrowed);
+        Assert.Equal(HttpStatusCode.NoContent, full.StatusCode);
+        Assert.Equal(1L, database.Query("SELECT count(*) FROM relay_leases WHERE finished_at IS NULL;"));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -172,7 +197,7 @@ public sealed partial class LeaseLifecycleTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Null(beat.Renewal);
             Assert.Equal(proofs.Select(p => p.LeaseId), beat.Renewals!.Select(r => r.LeaseId));
-            Assert.All(beat.Renewals, r => Assert.Equal(Start.AddSeconds(15).UtcDateTime, r.ExpiresAt));
+            Assert.All(beat.Renewals!, r => Assert.Equal(Start.AddSeconds(15).UtcDateTime, r.ExpiresAt));
             Assert.Empty(beat.LeaseDiagnostics!);
         }
         using (var json = JsonDocument.Parse((string)database.Query("SELECT event_json FROM relay_events ORDER BY sequence DESC LIMIT 1;")!))
@@ -243,6 +268,16 @@ public sealed partial class LeaseLifecycleTests
             var beat = (await response.Content.ReadFromJsonAsync<WorkerHeartbeat>(Cancellation))!;
             Assert.Contains("invalid-load-telemetry", beat.Diagnostics);
             Assert.Single(beat.Renewals!);
+        }
+        using (var response = await Send(client, HttpMethod.Post, HeartbeatRoute(worker.WorkerId), worker.Token,
+            new { activeLease = new LeaseProof(first.LeaseId, first.FencingToken),
+                load = new WorkerLoad(1, 2, [new(Bootstrap(worker.WorkerId), "synthetic", "load-a", "running")]) }))
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var beat = (await response.Content.ReadFromJsonAsync<WorkerHeartbeat>(Cancellation))!;
+            Assert.Contains("invalid-load-telemetry", beat.Diagnostics);
+            Assert.Equal(first.LeaseId, beat.Renewal?.LeaseId);
+            Assert.Equal(Start.AddSeconds(15).UtcDateTime, beat.Renewal?.ExpiresAt);
         }
         Assert.Equal(1L, database.Query("SELECT count(*) FROM relay_events WHERE json_type(event_json, '$.payload.load') IS NOT NULL;"));
         foreach (var bad in new[] { "null", "\"\"", "\"../private\"", "\"fixture-enrollment-worker-one\"" })
