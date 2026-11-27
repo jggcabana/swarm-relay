@@ -19,6 +19,9 @@ jobs:
         run: ./scripts/sync-skills.ps1 -Check
       - name: Restore
         run: dotnet restore
+      - name: Verify scope checker
+        shell: pwsh
+        run: ./scripts/tests/Test-CheckScope.ps1
       - name: Build
         run: dotnet build --no-restore
       - name: Test
