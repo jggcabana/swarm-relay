@@ -1,0 +1,142 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using Relay.Contracts.Leases;
+using Relay.Contracts.Workers;
+
+namespace Relay.Worker;
+
+/// <summary>Serial pull loop. Execution and measurements are synthetic; no commands execute.</summary>
+public sealed class MockWorker(HttpClient client, TimeProvider clock, WorkerOptions options)
+{
+    private WorkerRegistration? registration;
+    private LeaseAcquisition? active;
+    private MockBehavior behavior;
+    private int step;
+    private DateTimeOffset started;
+    private DateTimeOffset? lastSample;
+    private long spent;
+    private bool exhausted;
+    private int ticking;
+    public long Spent => spent;
+    public bool Exhausted => exhausted;
+
+    public async Task RunAsync(string bootstrap, string ownershipDirectory, CancellationToken cancellation = default)
+    {
+        options.Validate();
+        using var ownership = WorkerOwnership.Acquire(ownershipDirectory, client.BaseAddress!, options.WorkerId);
+        using var timeout = new CancellationTokenSource(options.RunTimeout, clock);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, timeout.Token);
+        try
+        {
+            await RegisterAsync(bootstrap, linked.Token);
+            while (true)
+            {
+                await TickAsync(linked.Token);
+                await Task.Delay(options.TickInterval, clock, linked.Token);
+            }
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellation.IsCancellationRequested) { }
+    }
+
+    // Hosts driving ticks themselves must hold WorkerOwnership before registration.
+    public async Task RegisterAsync(string bootstrap, CancellationToken cancellation = default)
+    {
+        options.Validate();
+        using var response = await Send("/workers/register", bootstrap,
+            new WorkerRegistrationRequest(options.Capabilities, "mock", "deterministic-mock-v1"), cancellation);
+        registration = await response.Content.ReadFromJsonAsync<WorkerRegistration>(cancellation)
+            ?? throw new InvalidOperationException("Missing registration.");
+        if (registration.WorkerId != options.WorkerId)
+            throw new InvalidOperationException("Enrollment does not match ownership identity.");
+        lastSample = clock.GetUtcNow();
+    }
+
+    public async Task TickAsync(CancellationToken cancellation = default)
+    {
+        if (Interlocked.Exchange(ref ticking, 1) != 0) throw new InvalidOperationException("Overlapping worker ticks.");
+        try { await TickCore(cancellation); }
+        finally { Volatile.Write(ref ticking, 0); }
+    }
+
+    private async Task TickCore(CancellationToken cancellation)
+    {
+        var worker = registration ?? throw new InvalidOperationException("Register first.");
+        var now = clock.GetUtcNow();
+        var timedOut = active is not null && now - started >= options.TaskTimeout;
+        if (active is not null && behavior == MockBehavior.Hang)
+        {
+            if (!timedOut) return; // Hang stops progress and liveness, but is time bounded.
+            active = null; // Abandon authority. Controller expiry handles recovery; never send a late result.
+        }
+        var sample = new Dictionary<string, object?>
+        {
+            ["exhausted"] = exhausted,
+            ["resources"] = new { cpuPercent = active is null ? 0 : 25, ramPercent = 12, simulated = true }
+        };
+        if (active is not null) sample["activeLease"] = new LeaseProof(active.LeaseId, active.FencingToken);
+        if (lastSample is { } previous && now > previous)
+        {
+            var delta = active is null ? 0 : Math.Min(13L + Sample(active.Task.TaskId) % 19, options.UsageBudget - spent);
+            spent += delta;
+            exhausted |= spent >= options.UsageBudget || active is not null && behavior == MockBehavior.Exhaustion;
+            sample["exhausted"] = exhausted;
+            sample["usage"] = new { intervalStart = previous.UtcDateTime, intervalEnd = now.UtcDateTime,
+                source = "simulated", inputTokens = delta, outputTokens = 0,
+                windowPercent = 100.0 * spent / options.UsageBudget };
+        }
+        using var beatResponse = await Send($"/workers/{Uri.EscapeDataString(worker.WorkerId)}/heartbeat", worker.Token, sample, cancellation);
+        var beat = (await beatResponse.Content.ReadFromJsonAsync<WorkerHeartbeat>(cancellation))!;
+        lastSample = now;
+        if (beat.Diagnostics.Contains("stale-attempt")) active = null;
+        if (active is not null)
+        {
+            if (timedOut || behavior is MockBehavior.Failure or MockBehavior.Exhaustion || step >= 3)
+            {
+                var success = !timedOut && behavior == MockBehavior.Success;
+                var result = new LeaseCompletionRequest(active.FencingToken, active.Task.BaseCommit,
+                    success ? active.Task.BaseCommit : null, success ? "succeeded" : "failed", "Synthetic mock outcome",
+                    [new VerificationLeg("synthetic mock execution", success ? "PASS" : "FAIL", success ? null : "Simulated failure")],
+                    success ? null : timedOut ? "mock-timeout" : "mock-failure", success ? null : false);
+                using var complete = await Send($"/leases/{Uri.EscapeDataString(active.LeaseId)}/complete", worker.Token,
+                    result, cancellation, "mock-" + active.AttemptId);
+                active = null;
+            }
+            else if (behavior != MockBehavior.Stall)
+            {
+                using var progress = await Send($"/leases/{Uri.EscapeDataString(active.LeaseId)}/progress", worker.Token,
+                    new LeaseProgressRequest(active.FencingToken, "Synthetic mock progress", ++step * 25), cancellation);
+            }
+            return;
+        }
+        if (exhausted || beat.State != "online") return;
+        using var claim = await Send($"/workers/{Uri.EscapeDataString(worker.WorkerId)}/leases/acquire", worker.Token, null, cancellation);
+        if (claim.StatusCode == HttpStatusCode.NoContent) return;
+        active = (await claim.Content.ReadFromJsonAsync<LeaseAcquisition>(cancellation))!;
+        behavior = options.Behavior ?? (MockBehavior)(Sample(active.Task.TaskId) % 5);
+        started = now;
+        step = 0;
+    }
+
+    public uint Sample(string taskId) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(
+        SHA256.HashData(Encoding.UTF8.GetBytes(options.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + taskId)));
+
+    private async Task<HttpResponseMessage> Send(string route, string bearer, object? body,
+        CancellationToken cancellation, string? key = null)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, route);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        if (key is not null) request.Headers.Add("Idempotency-Key", key);
+        if (body is not null) request.Content = JsonContent.Create(body);
+        var response = await client.SendAsync(request, cancellation);
+        if (!response.IsSuccessStatusCode)
+        {
+            var status = response.StatusCode;
+            response.Dispose();
+            throw new HttpRequestException("Mock worker request rejected.", null, status);
+        }
+        return response;
+    }
+}
