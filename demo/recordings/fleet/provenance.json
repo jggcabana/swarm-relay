@@ -1,6 +1,1059 @@
 {
-  "sourceWorktreeDirty": false,
+  "restart": {
+    "leases": [
+      {
+        "attemptId": "0720a019a5754e638913ebeaedb437fa",
+        "leaseId": "2204d7db1d474888ae4b810b703fffcc",
+        "workerId": "fleet-two",
+        "fencingToken": 1,
+        "acquiredAt": "2026-11-27T16:03:58.2903918Z",
+        "expiresAt": "2026-11-27T16:04:11.3251716Z",
+        "state": "leased",
+        "finishedAt": null,
+        "outcome": null,
+        "reason": null
+      },
+      {
+        "attemptId": "c73484f8bff44f26960dec7fca717874",
+        "leaseId": "4e16d892ecc24412bf262fae86f898ac",
+        "workerId": "fleet-two",
+        "fencingToken": 1,
+        "acquiredAt": "2026-11-27T16:03:58.3024298Z",
+        "expiresAt": "2026-11-27T16:04:11.3251716Z",
+        "state": "leased",
+        "finishedAt": null,
+        "outcome": null,
+        "reason": null
+      },
+      {
+        "attemptId": "a0f911ff13a24d3f949420b997b34969",
+        "leaseId": "4ec9709749f04a879017c1b46ff26342",
+        "workerId": "fleet-two",
+        "fencingToken": 1,
+        "acquiredAt": "2026-11-27T16:03:58.3098333Z",
+        "expiresAt": "2026-11-27T16:04:11.3251716Z",
+        "state": "leased",
+        "finishedAt": null,
+        "outcome": null,
+        "reason": null
+      }
+    ],
+    "after": {
+      "streamId": "67a1143323254f1e8954938811cdbec1",
+      "lastSequence": 147,
+      "asOf": "2026-11-27T16:04:00.5282302Z",
+      "tasks": [
+        {
+          "taskId": "exhaust-1",
+          "title": "Original synthetic exhaust-1",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/exhaust-1/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:53Z",
+          "state": "failed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:53.7467109Z",
+          "boardRef": "exhaust-1"
+        },
+        {
+          "taskId": "exhaust-2",
+          "title": "Original synthetic exhaust-2",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/exhaust-2/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:53Z",
+          "state": "failed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:53.759128Z",
+          "boardRef": "exhaust-2"
+        },
+        {
+          "taskId": "exhaust-3",
+          "title": "Original synthetic exhaust-3",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/exhaust-3/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:53Z",
+          "state": "failed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:53.7697234Z",
+          "boardRef": "exhaust-3"
+        },
+        {
+          "taskId": "idle-1",
+          "title": "Original synthetic idle-1",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/idle-1/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:55Z",
+          "state": "leased",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:55.6603866Z",
+          "boardRef": "idle-1"
+        },
+        {
+          "taskId": "idle-2",
+          "title": "Original synthetic idle-2",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/idle-2/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:55Z",
+          "state": "leased",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:55.6798657Z",
+          "boardRef": "idle-2"
+        },
+        {
+          "taskId": "idle-3",
+          "title": "Original synthetic idle-3",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/idle-3/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:55Z",
+          "state": "leased",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:55.6952814Z",
+          "boardRef": "idle-3"
+        },
+        {
+          "taskId": "work-1",
+          "title": "Original synthetic work-1",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-1/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 2,
+          "createdAt": "2026-11-27T16:03:22.281863Z",
+          "boardRef": "work-1"
+        },
+        {
+          "taskId": "work-2",
+          "title": "Original synthetic work-2",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-2/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 2,
+          "createdAt": "2026-11-27T16:03:22.3203426Z",
+          "boardRef": "work-2"
+        },
+        {
+          "taskId": "work-3",
+          "title": "Original synthetic work-3",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-3/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 2,
+          "createdAt": "2026-11-27T16:03:22.3317675Z",
+          "boardRef": "work-3"
+        },
+        {
+          "taskId": "work-4",
+          "title": "Original synthetic work-4",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-4/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:22.3418347Z",
+          "boardRef": "work-4"
+        },
+        {
+          "taskId": "work-5",
+          "title": "Original synthetic work-5",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-5/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:22.354572Z",
+          "boardRef": "work-5"
+        },
+        {
+          "taskId": "work-6",
+          "title": "Original synthetic work-6",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-6/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:22.3667196Z",
+          "boardRef": "work-6"
+        }
+      ],
+      "workers": [
+        {
+          "workerId": "fleet-one",
+          "machineId": "synthetic-machine-fleet-one",
+          "agentId": "synthetic-controller-fleet-one",
+          "role": "controller",
+          "runtime": "opus-5.5 medium (simulated)",
+          "capabilities": [
+            "mock"
+          ],
+          "state": "exhausted",
+          "lastSeenAt": "2026-11-27T16:03:57.4172761Z",
+          "leaseCapacity": 3,
+          "load": {
+            "activeSubagents": 0,
+            "assignedTasks": 0,
+            "subagents": []
+          },
+          "active": false,
+          "idleWithWork": false
+        },
+        {
+          "workerId": "fleet-two",
+          "machineId": "synthetic-machine-fleet-two",
+          "agentId": "synthetic-controller-fleet-two",
+          "role": "controller",
+          "runtime": "opus-5.5 medium (simulated)",
+          "capabilities": [
+            "mock"
+          ],
+          "state": "online",
+          "lastSeenAt": "2026-11-27T16:03:59.3251716Z",
+          "leaseCapacity": 3,
+          "load": {
+            "activeSubagents": 0,
+            "assignedTasks": 3,
+            "subagents": []
+          },
+          "active": true,
+          "idleWithWork": true
+        }
+      ]
+    },
+    "before": {
+      "streamId": "67a1143323254f1e8954938811cdbec1",
+      "lastSequence": 147,
+      "asOf": "2026-11-27T16:03:59.801977Z",
+      "tasks": [
+        {
+          "taskId": "exhaust-1",
+          "title": "Original synthetic exhaust-1",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/exhaust-1/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:53Z",
+          "state": "failed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:53.7467109Z",
+          "boardRef": "exhaust-1"
+        },
+        {
+          "taskId": "exhaust-2",
+          "title": "Original synthetic exhaust-2",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/exhaust-2/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:53Z",
+          "state": "failed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:53.759128Z",
+          "boardRef": "exhaust-2"
+        },
+        {
+          "taskId": "exhaust-3",
+          "title": "Original synthetic exhaust-3",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/exhaust-3/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:53Z",
+          "state": "failed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:53.7697234Z",
+          "boardRef": "exhaust-3"
+        },
+        {
+          "taskId": "idle-1",
+          "title": "Original synthetic idle-1",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/idle-1/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:55Z",
+          "state": "leased",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:55.6603866Z",
+          "boardRef": "idle-1"
+        },
+        {
+          "taskId": "idle-2",
+          "title": "Original synthetic idle-2",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/idle-2/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:55Z",
+          "state": "leased",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:55.6798657Z",
+          "boardRef": "idle-2"
+        },
+        {
+          "taskId": "idle-3",
+          "title": "Original synthetic idle-3",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/idle-3/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:55Z",
+          "state": "leased",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:55.6952814Z",
+          "boardRef": "idle-3"
+        },
+        {
+          "taskId": "work-1",
+          "title": "Original synthetic work-1",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-1/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 2,
+          "createdAt": "2026-11-27T16:03:22.281863Z",
+          "boardRef": "work-1"
+        },
+        {
+          "taskId": "work-2",
+          "title": "Original synthetic work-2",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-2/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 2,
+          "createdAt": "2026-11-27T16:03:22.3203426Z",
+          "boardRef": "work-2"
+        },
+        {
+          "taskId": "work-3",
+          "title": "Original synthetic work-3",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-3/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 2,
+          "createdAt": "2026-11-27T16:03:22.3317675Z",
+          "boardRef": "work-3"
+        },
+        {
+          "taskId": "work-4",
+          "title": "Original synthetic work-4",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-4/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:22.3418347Z",
+          "boardRef": "work-4"
+        },
+        {
+          "taskId": "work-5",
+          "title": "Original synthetic work-5",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-5/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:22.354572Z",
+          "boardRef": "work-5"
+        },
+        {
+          "taskId": "work-6",
+          "title": "Original synthetic work-6",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workspaceId": "synthetic",
+          "writePaths": [
+            "src/work-6/**"
+          ],
+          "requiredCapabilities": [
+            "mock"
+          ],
+          "dependsOn": [],
+          "priority": 0,
+          "maxAttempts": 3,
+          "deadline": "2026-11-27T16:08:21Z",
+          "state": "completed",
+          "attemptCount": 1,
+          "createdAt": "2026-11-27T16:03:22.3667196Z",
+          "boardRef": "work-6"
+        }
+      ],
+      "workers": [
+        {
+          "workerId": "fleet-one",
+          "machineId": "synthetic-machine-fleet-one",
+          "agentId": "synthetic-controller-fleet-one",
+          "role": "controller",
+          "runtime": "opus-5.5 medium (simulated)",
+          "capabilities": [
+            "mock"
+          ],
+          "state": "exhausted",
+          "lastSeenAt": "2026-11-27T16:03:57.4172761Z",
+          "leaseCapacity": 3,
+          "load": {
+            "activeSubagents": 0,
+            "assignedTasks": 0,
+            "subagents": []
+          },
+          "active": false,
+          "idleWithWork": false
+        },
+        {
+          "workerId": "fleet-two",
+          "machineId": "synthetic-machine-fleet-two",
+          "agentId": "synthetic-controller-fleet-two",
+          "role": "controller",
+          "runtime": "opus-5.5 medium (simulated)",
+          "capabilities": [
+            "mock"
+          ],
+          "state": "online",
+          "lastSeenAt": "2026-11-27T16:03:59.3251716Z",
+          "leaseCapacity": 3,
+          "load": {
+            "activeSubagents": 0,
+            "assignedTasks": 3,
+            "subagents": []
+          },
+          "active": true,
+          "idleWithWork": true
+        }
+      ]
+    },
+    "leasesAfter": [
+      {
+        "attemptId": "0720a019a5754e638913ebeaedb437fa",
+        "leaseId": "2204d7db1d474888ae4b810b703fffcc",
+        "workerId": "fleet-two",
+        "fencingToken": 1,
+        "acquiredAt": "2026-11-27T16:03:58.2903918Z",
+        "expiresAt": "2026-11-27T16:04:11.3251716Z",
+        "state": "leased",
+        "finishedAt": null,
+        "outcome": null,
+        "reason": null
+      },
+      {
+        "attemptId": "c73484f8bff44f26960dec7fca717874",
+        "leaseId": "4e16d892ecc24412bf262fae86f898ac",
+        "workerId": "fleet-two",
+        "fencingToken": 1,
+        "acquiredAt": "2026-11-27T16:03:58.3024298Z",
+        "expiresAt": "2026-11-27T16:04:11.3251716Z",
+        "state": "leased",
+        "finishedAt": null,
+        "outcome": null,
+        "reason": null
+      },
+      {
+        "attemptId": "a0f911ff13a24d3f949420b997b34969",
+        "leaseId": "4ec9709749f04a879017c1b46ff26342",
+        "workerId": "fleet-two",
+        "fencingToken": 1,
+        "acquiredAt": "2026-11-27T16:03:58.3098333Z",
+        "expiresAt": "2026-11-27T16:04:11.3251716Z",
+        "state": "leased",
+        "finishedAt": null,
+        "outcome": null,
+        "reason": null
+      }
+    ],
+    "pendingMessageId": "45a989fef88b4be2973c1d0d2213c448"
+  },
+  "eventCount": 148,
+  "recordedAt": "2026-11-27T16:04:00.6911176Z",
+  "idleLoad": {
+    "workerId": "fleet-two",
+    "machineId": "synthetic-machine-fleet-two",
+    "agentId": "synthetic-controller-fleet-two",
+    "role": "controller",
+    "runtime": "opus-5.5 medium (simulated)",
+    "capabilities": [
+      "mock"
+    ],
+    "state": "online",
+    "lastSeenAt": "2026-11-27T16:03:59.3251716Z",
+    "leaseCapacity": 3,
+    "load": {
+      "activeSubagents": 0,
+      "assignedTasks": 3,
+      "subagents": []
+    },
+    "active": true,
+    "idleWithWork": true
+  },
   "label": "simulated machines on one host",
+  "assignment": "REL-018",
+  "commanderSha256": "2989cce2eb192cf7caad3588c5b4b662035e0a4162854c48d0eecf5f236edf9d",
+  "lostAttempts": [
+    {
+      "attemptId": "c792583320be444184e7597924cabf30",
+      "leaseId": "28622fd95b73480b8a8a15e817da8cb9",
+      "workerId": "fleet-one",
+      "fencingToken": 1,
+      "acquiredAt": "2026-11-27T16:03:22.9761307Z",
+      "expiresAt": "2026-11-27T16:03:39.5047605Z",
+      "state": "leased",
+      "finishedAt": null,
+      "outcome": null,
+      "reason": null
+    },
+    {
+      "attemptId": "0ba428d90db240f9a8e12a1d47264a19",
+      "leaseId": "6af91012fce54fa2a219ac5cb1619e22",
+      "workerId": "fleet-one",
+      "fencingToken": 1,
+      "acquiredAt": "2026-11-27T16:03:22.9967559Z",
+      "expiresAt": "2026-11-27T16:03:39.5047605Z",
+      "state": "leased",
+      "finishedAt": null,
+      "outcome": null,
+      "reason": null
+    },
+    {
+      "attemptId": "3e6cec0398ea4ad1bad4f23993e45330",
+      "leaseId": "75ae374843b0464c901c16ddc4b60103",
+      "workerId": "fleet-one",
+      "fencingToken": 1,
+      "acquiredAt": "2026-11-27T16:03:23.0061793Z",
+      "expiresAt": "2026-11-27T16:03:39.5047605Z",
+      "state": "leased",
+      "finishedAt": null,
+      "outcome": null,
+      "reason": null
+    }
+  ],
+  "sourceCommit": "af38821df1ea0a2fa0fe69902eda98690217f5eb",
+  "eventsSha256": "f7b085e55222d3f6fe3c683de1bd4c47150c1d72690e696ba2a851a3f1c8bf4a",
+  "synthetic": true,
+  "elapsedSeconds": 40.42,
+  "commands": [
+    "dotnet Relay.Server.dll [isolated synthetic environment]",
+    "pwsh demo/fleet-commander.ps1 [operator inbox reader, synthetic environment]",
+    "dotnet Relay.Board.dll [isolated synthetic board]",
+    "dotnet Relay.Board.dll [isolated synthetic board]",
+    "dotnet Relay.Simulator.dll fleet-one Stall --controller --capacity 3 --tick-ms 1000 [bounded synthetic execution]",
+    "dotnet Relay.Simulator.dll fleet-two Success --controller --capacity 3 --tick-ms 3000 [bounded synthetic execution]",
+    "dotnet Relay.Board.dll [isolated synthetic board]",
+    "dotnet Relay.Board.dll [isolated synthetic board]",
+    "dotnet Relay.Simulator.dll fleet-one Exhaustion --controller --capacity 3 --tick-ms 1000 [bounded synthetic execution]",
+    "dotnet Relay.Board.dll [isolated synthetic board]",
+    "dotnet Relay.Simulator.dll fleet-two IdleWithWork --controller --capacity 3 --tick-ms 1000 [bounded synthetic execution]",
+    "dotnet Relay.Board.dll [isolated synthetic board]",
+    "dotnet Relay.Server.dll [isolated synthetic environment]"
+  ],
+  "boardItems": [
+    {
+      "id": "exhaust-1",
+      "state": "Failed",
+      "manifest": {
+        "taskId": "exhaust-1",
+        "title": "Original synthetic exhaust-1",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/exhaust-1/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:53Z"
+      },
+      "headCommit": null,
+      "verification": [],
+      "attemptId": "4b2b791978fd46889f7864102ebf5342"
+    },
+    {
+      "id": "exhaust-2",
+      "state": "Failed",
+      "manifest": {
+        "taskId": "exhaust-2",
+        "title": "Original synthetic exhaust-2",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/exhaust-2/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:53Z"
+      },
+      "headCommit": null,
+      "verification": [],
+      "attemptId": "03b0a39af93642aa93ddb2df5faf97bc"
+    },
+    {
+      "id": "exhaust-3",
+      "state": "Failed",
+      "manifest": {
+        "taskId": "exhaust-3",
+        "title": "Original synthetic exhaust-3",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/exhaust-3/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:53Z"
+      },
+      "headCommit": null,
+      "verification": [],
+      "attemptId": "9a1c47aad52d4daeabd7d6ea93040351"
+    },
+    {
+      "id": "idle-1",
+      "state": "InProgress",
+      "manifest": {
+        "taskId": "idle-1",
+        "title": "Original synthetic idle-1",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/idle-1/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:55Z"
+      },
+      "headCommit": null,
+      "verification": [],
+      "attemptId": "0720a019a5754e638913ebeaedb437fa"
+    },
+    {
+      "id": "idle-2",
+      "state": "InProgress",
+      "manifest": {
+        "taskId": "idle-2",
+        "title": "Original synthetic idle-2",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/idle-2/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:55Z"
+      },
+      "headCommit": null,
+      "verification": [],
+      "attemptId": "c73484f8bff44f26960dec7fca717874"
+    },
+    {
+      "id": "idle-3",
+      "state": "InProgress",
+      "manifest": {
+        "taskId": "idle-3",
+        "title": "Original synthetic idle-3",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/idle-3/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:55Z"
+      },
+      "headCommit": null,
+      "verification": [],
+      "attemptId": "a0f911ff13a24d3f949420b997b34969"
+    },
+    {
+      "id": "work-1",
+      "state": "Done",
+      "manifest": {
+        "taskId": "work-1",
+        "title": "Original synthetic work-1",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/work-1/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:21Z"
+      },
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verification": [
+        {
+          "command": "synthetic mock execution",
+          "status": "PASS"
+        }
+      ],
+      "attemptId": "c6233c5852e84daaba988858757486d7"
+    },
+    {
+      "id": "work-2",
+      "state": "Done",
+      "manifest": {
+        "taskId": "work-2",
+        "title": "Original synthetic work-2",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/work-2/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:21Z"
+      },
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verification": [
+        {
+          "command": "synthetic mock execution",
+          "status": "PASS"
+        }
+      ],
+      "attemptId": "eb41d618e3b94de9a88d332a7b4ed81d"
+    },
+    {
+      "id": "work-3",
+      "state": "Done",
+      "manifest": {
+        "taskId": "work-3",
+        "title": "Original synthetic work-3",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/work-3/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:21Z"
+      },
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verification": [
+        {
+          "command": "synthetic mock execution",
+          "status": "PASS"
+        }
+      ],
+      "attemptId": "bd0a4334381a42d99f6f865e6140f8fe"
+    },
+    {
+      "id": "work-4",
+      "state": "Done",
+      "manifest": {
+        "taskId": "work-4",
+        "title": "Original synthetic work-4",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/work-4/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:21Z"
+      },
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verification": [
+        {
+          "command": "synthetic mock execution",
+          "status": "PASS"
+        }
+      ],
+      "attemptId": "bfbea858c0834de993ec8462af279b19"
+    },
+    {
+      "id": "work-5",
+      "state": "Done",
+      "manifest": {
+        "taskId": "work-5",
+        "title": "Original synthetic work-5",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/work-5/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:21Z"
+      },
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verification": [
+        {
+          "command": "synthetic mock execution",
+          "status": "PASS"
+        }
+      ],
+      "attemptId": "5702596b42b649e5943689c4b0cb1f52"
+    },
+    {
+      "id": "work-6",
+      "state": "Done",
+      "manifest": {
+        "taskId": "work-6",
+        "title": "Original synthetic work-6",
+        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workspaceId": "synthetic",
+        "writePaths": [
+          "src/work-6/**"
+        ],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "dependsOn": [],
+        "priority": 0,
+        "maxAttempts": 3,
+        "deadline": "2026-11-27T16:08:21Z"
+      },
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verification": [
+        {
+          "command": "synthetic mock execution",
+          "status": "PASS"
+        }
+      ],
+      "attemptId": "eaa0c0f1e96d4c35aaab7be3e11426bd"
+    }
+  ],
+  "importCounts": [
+    6,
+    0,
+    0,
+    3,
+    3,
+    0
+  ],
   "fullLoads": [
     {
       "workerId": "fleet-one",
@@ -12,26 +1065,26 @@
         "mock"
       ],
       "state": "online",
-      "lastSeenAt": "2026-11-27T14:01:29.294511Z",
+      "lastSeenAt": "2026-11-27T16:03:27.5047605Z",
       "leaseCapacity": 3,
       "load": {
         "activeSubagents": 3,
         "assignedTasks": 3,
         "subagents": [
           {
-            "subagentId": "subagent-ca08fbba3525481881f52f6201f710b2",
+            "subagentId": "subagent-c792583320be444184e7597924cabf30",
             "runtime": "sol6.1 (simulated)",
             "taskId": "work-1",
             "state": "stalled"
           },
           {
-            "subagentId": "subagent-0a1417d7c28e4dbebd6a54ced42e6619",
+            "subagentId": "subagent-0ba428d90db240f9a8e12a1d47264a19",
             "runtime": "sol6.1 (simulated)",
             "taskId": "work-2",
             "state": "stalled"
           },
           {
-            "subagentId": "subagent-d33b55deceaa4a92804fa6cc2ddcaed6",
+            "subagentId": "subagent-3e6cec0398ea4ad1bad4f23993e45330",
             "runtime": "sol6.1 (simulated)",
             "taskId": "work-3",
             "state": "stalled"
@@ -51,26 +1104,26 @@
         "mock"
       ],
       "state": "online",
-      "lastSeenAt": "2026-11-27T14:01:29.5971415Z",
+      "lastSeenAt": "2026-11-27T16:03:27.5176193Z",
       "leaseCapacity": 3,
       "load": {
         "activeSubagents": 3,
         "assignedTasks": 3,
         "subagents": [
           {
-            "subagentId": "subagent-f14410ea259c4f5eaf6c794d44a20f67",
+            "subagentId": "subagent-bfbea858c0834de993ec8462af279b19",
             "runtime": "sol6.1 (simulated)",
             "taskId": "work-4",
             "state": "running"
           },
           {
-            "subagentId": "subagent-36036823e3294347bed694777e10fb7a",
+            "subagentId": "subagent-5702596b42b649e5943689c4b0cb1f52",
             "runtime": "sol6.1 (simulated)",
             "taskId": "work-5",
             "state": "running"
           },
           {
-            "subagentId": "subagent-52ae7c2f42a0489898fbb49264d3b49a",
+            "subagentId": "subagent-eaa0c0f1e96d4c35aaab7be3e11426bd",
             "runtime": "sol6.1 (simulated)",
             "taskId": "work-6",
             "state": "running"
@@ -81,1258 +1134,205 @@
       "idleWithWork": false
     }
   ],
-  "sourceCommit": "ddc9d696f9ba288a6d93e81e2269d7f0a7cbd07f",
-  "importCounts": [
-    6,
-    0,
-    0,
-    3,
-    3,
-    0
-  ],
-  "commanderSha256": "2989cce2eb192cf7caad3588c5b4b662035e0a4162854c48d0eecf5f236edf9d",
-  "readerProcessId": 26188,
   "recoveredAttempts": [
     {
-      "attemptId": "f212db8375ff40f29849bee80a3b66ca",
-      "leaseId": "39756e2f30ff49bb91cfb73119487ef5",
+      "attemptId": "c6233c5852e84daaba988858757486d7",
+      "leaseId": "97495f1c458341d7b8cb3edbf3acc592",
       "workerId": "fleet-two",
       "fencingToken": 2,
-      "acquiredAt": "2026-11-27T14:01:42.0717131Z",
-      "expiresAt": "2026-11-27T14:02:06.3476506Z",
+      "acquiredAt": "2026-11-27T16:03:40.2504559Z",
+      "expiresAt": "2026-11-27T16:04:04.5931153Z",
       "state": "completed",
-      "finishedAt": "2026-11-27T14:01:54.3763282Z",
+      "finishedAt": "2026-11-27T16:03:52.6072976Z",
       "outcome": "succeeded",
       "reason": null
     },
     {
-      "attemptId": "a50473e84c824cb2ac76fd5ffc38491f",
-      "leaseId": "ff7142d2e22647ce8cd50b93346c488a",
+      "attemptId": "eb41d618e3b94de9a88d332a7b4ed81d",
+      "leaseId": "45c1bec0e4fb48b08cc9f951e2bdcd71",
       "workerId": "fleet-two",
       "fencingToken": 2,
-      "acquiredAt": "2026-11-27T14:01:42.0959102Z",
-      "expiresAt": "2026-11-27T14:02:06.3476506Z",
+      "acquiredAt": "2026-11-27T16:03:40.2583502Z",
+      "expiresAt": "2026-11-27T16:04:04.5931153Z",
       "state": "completed",
-      "finishedAt": "2026-11-27T14:01:54.4381267Z",
+      "finishedAt": "2026-11-27T16:03:52.6234281Z",
       "outcome": "succeeded",
       "reason": null
     },
     {
-      "attemptId": "4fd1e7266cd74530a48cdbda6e611b58",
-      "leaseId": "10b6a9d93a05416d8db16f6a53c3e2e1",
+      "attemptId": "bd0a4334381a42d99f6f865e6140f8fe",
+      "leaseId": "61344f1e19ff41248b592eecb2eefbf6",
       "workerId": "fleet-two",
       "fencingToken": 2,
-      "acquiredAt": "2026-11-27T14:01:42.1042173Z",
-      "expiresAt": "2026-11-27T14:02:06.3476506Z",
+      "acquiredAt": "2026-11-27T16:03:40.2655217Z",
+      "expiresAt": "2026-11-27T16:04:04.5931153Z",
       "state": "completed",
-      "finishedAt": "2026-11-27T14:01:54.4680828Z",
+      "finishedAt": "2026-11-27T16:03:52.6387462Z",
       "outcome": "succeeded",
       "reason": null
     }
   ],
-  "synthetic": true,
-  "scriptSha256": "a4357706b294366648de8157aa85159c448f1c4375f8e853cdcb5ff35814b377",
-  "processExitedAt": "2026-11-27T14:01:29.7284355+00:00",
-  "eventsSha256": "43dd0a9befda0575a44877151a2f05402c688210d6f25ae8177118fe66d2ec17",
-  "elapsedSeconds": 40.78,
-  "recordedAt": "2026-11-27T14:02:02.7843332Z",
+  "readerProcessId": 26132,
+  "sourceWorktreeDirty": false,
+  "scriptSha256": "be60bf9fab4f5aca65fb6d9bcd398263f0b48e5b98a1ce0ae604aa514e83a78a",
+  "processExitedAt": "2026-11-27T16:03:27.6564874+00:00",
+  "streamId": "67a1143323254f1e8954938811cdbec1",
   "reader": {
+    "principal": "fleetReader",
+    "after": 143,
+    "processId": 26132,
+    "streamId": "67a1143323254f1e8954938811cdbec1",
     "acknowledgements": [
       {
-        "messageId": "9a2ce6a8bbcc4cee9682bd8cfc803a4f",
-        "type": "STATUS",
+        "senderId": "fleet-one",
         "acknowledgement": {
-          "messageId": "9a2ce6a8bbcc4cee9682bd8cfc803a4f",
+          "messageId": "bc648cbd78334cf4bb4beb0a828449d5",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:39.1164237Z"
+          "acknowledgedAt": "2026-11-27T16:03:24.2352166Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "bc648cbd78334cf4bb4beb0a828449d5",
+        "type": "QUESTION"
       },
       {
-        "messageId": "e54e8f8c1ed34337ba10af2465794ab8",
-        "type": "QUESTION",
+        "senderId": "fleet-one",
         "acknowledgement": {
-          "messageId": "e54e8f8c1ed34337ba10af2465794ab8",
+          "messageId": "70449dc59c0b4067888697a168056d96",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:26.3729066Z"
+          "acknowledgedAt": "2026-11-27T16:03:55.4638044Z"
         },
-        "senderId": "fleet-one"
+        "messageId": "70449dc59c0b4067888697a168056d96",
+        "type": "STATUS"
       },
       {
-        "messageId": "6537d680acab4b83a3f12c15b6e1a279",
-        "type": "STATUS",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "6537d680acab4b83a3f12c15b6e1a279",
+          "messageId": "a4e7af7d982f45bb8e331054076eda72",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:57.562076Z"
+          "acknowledgedAt": "2026-11-27T16:03:37.4038148Z"
         },
-        "senderId": "fleet-one"
+        "messageId": "a4e7af7d982f45bb8e331054076eda72",
+        "type": "STATUS"
       },
       {
-        "messageId": "1d11d1e649174c448e6cf2a2469c01d4",
-        "type": "QUESTION",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "1d11d1e649174c448e6cf2a2469c01d4",
+          "messageId": "ae025c515afe405faf2eeb9aacad001e",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:02:01.5656511Z"
+          "acknowledgedAt": "2026-11-27T16:03:52.7770941Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "ae025c515afe405faf2eeb9aacad001e",
+        "type": "STATUS"
       },
       {
-        "messageId": "aa09d10e34bc41e6ae3b005c3cf15d75",
-        "type": "STATUS",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "aa09d10e34bc41e6ae3b005c3cf15d75",
+          "messageId": "6d2ce7a157dc4a33af0c313baefd2f1a",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:54.5500392Z"
+          "acknowledgedAt": "2026-11-27T16:03:52.7541329Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "6d2ce7a157dc4a33af0c313baefd2f1a",
+        "type": "STATUS"
       },
       {
-        "messageId": "86c4815e7cae475e995083d1dedffa61",
-        "type": "STATUS",
+        "senderId": "fleet-one",
         "acknowledgement": {
-          "messageId": "86c4815e7cae475e995083d1dedffa61",
+          "messageId": "1bc7754e27904d1a8cffea1c0713d0d7",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:39.0626453Z"
+          "acknowledgedAt": "2026-11-27T16:03:55.4714547Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "1bc7754e27904d1a8cffea1c0713d0d7",
+        "type": "STATUS"
       },
       {
-        "messageId": "b21284c858fd4d67a2bbf696aa70ce3c",
-        "type": "STATUS",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "b21284c858fd4d67a2bbf696aa70ce3c",
+          "messageId": "932b33c5ef7b4fb197ea199697297fb0",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:54.7790009Z"
+          "acknowledgedAt": "2026-11-27T16:03:37.3807395Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "932b33c5ef7b4fb197ea199697297fb0",
+        "type": "STATUS"
       },
       {
-        "messageId": "ea27480e218a4f829d99fa1514726d17",
-        "type": "STATUS",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "ea27480e218a4f829d99fa1514726d17",
+          "messageId": "f0aa1520e388447e9f35decbcc74dc35",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:54.7695895Z"
+          "acknowledgedAt": "2026-11-27T16:03:59.3830866Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "f0aa1520e388447e9f35decbcc74dc35",
+        "type": "QUESTION"
       },
       {
-        "messageId": "8fcefea4bb6b4985900a249e7840a29f",
-        "type": "QUESTION",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "8fcefea4bb6b4985900a249e7840a29f",
+          "messageId": "0480fa4841044c348f544f57d3614aac",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:26.4395334Z"
+          "acknowledgedAt": "2026-11-27T16:03:59.4002689Z"
         },
-        "senderId": "fleet-one"
+        "messageId": "0480fa4841044c348f544f57d3614aac",
+        "type": "QUESTION"
       },
       {
-        "messageId": "2f03cfb5a594415aa341f407b6bb120d",
-        "type": "STATUS",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "2f03cfb5a594415aa341f407b6bb120d",
+          "messageId": "895982735087452ba2879f59de536b4b",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:57.5419572Z"
+          "acknowledgedAt": "2026-11-27T16:03:59.3913336Z"
         },
-        "senderId": "fleet-one"
+        "messageId": "895982735087452ba2879f59de536b4b",
+        "type": "QUESTION"
       },
       {
-        "messageId": "a7ade74b8cbc44cca2cd3697ae10ca0b",
-        "type": "STATUS",
+        "senderId": "fleet-one",
         "acknowledgement": {
-          "messageId": "a7ade74b8cbc44cca2cd3697ae10ca0b",
+          "messageId": "a1445f123bcb4f308efb5ddc6fc410a3",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:57.5528879Z"
+          "acknowledgedAt": "2026-11-27T16:03:24.3224493Z"
         },
-        "senderId": "fleet-one"
+        "messageId": "a1445f123bcb4f308efb5ddc6fc410a3",
+        "type": "QUESTION"
       },
       {
-        "messageId": "83555ebc60d147e3b9ac387c2393e681",
-        "type": "QUESTION",
+        "senderId": "fleet-one",
         "acknowledgement": {
-          "messageId": "83555ebc60d147e3b9ac387c2393e681",
+          "messageId": "6c4cdc1c556442778eb4c7eb979fe79a",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:02:01.5565917Z"
+          "acknowledgedAt": "2026-11-27T16:03:24.3429829Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "6c4cdc1c556442778eb4c7eb979fe79a",
+        "type": "QUESTION"
       },
       {
-        "messageId": "f3fef2e6249e436ea1bb4fa6e28e4340",
-        "type": "QUESTION",
+        "senderId": "fleet-one",
         "acknowledgement": {
-          "messageId": "f3fef2e6249e436ea1bb4fa6e28e4340",
+          "messageId": "e2305749a53f4946b3d68a787d449d49",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:26.4296591Z"
+          "acknowledgedAt": "2026-11-27T16:03:55.4537713Z"
         },
-        "senderId": "fleet-one"
+        "messageId": "e2305749a53f4946b3d68a787d449d49",
+        "type": "STATUS"
       },
       {
-        "messageId": "ae67aa778fe04e89877fa9800df7a51b",
-        "type": "QUESTION",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "ae67aa778fe04e89877fa9800df7a51b",
+          "messageId": "0f16d457746a4413821e6b9596efdd10",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:02:01.5478923Z"
+          "acknowledgedAt": "2026-11-27T16:03:52.7681179Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "0f16d457746a4413821e6b9596efdd10",
+        "type": "STATUS"
       },
       {
-        "messageId": "0343238443194639894c0144682214b5",
-        "type": "STATUS",
+        "senderId": "fleet-two",
         "acknowledgement": {
-          "messageId": "0343238443194639894c0144682214b5",
+          "messageId": "e85c63b2469e491491110d388fcf6337",
           "recipientId": "commander",
-          "acknowledgedAt": "2026-11-27T14:01:39.1060577Z"
+          "acknowledgedAt": "2026-11-27T16:03:37.3931896Z"
         },
-        "senderId": "fleet-two"
+        "messageId": "e85c63b2469e491491110d388fcf6337",
+        "type": "STATUS"
       }
-    ],
-    "streamId": "2820001ea7bd42d798de019c0b2b9e3a",
-    "processId": 26188,
-    "principal": "fleetReader",
-    "after": 143
-  },
-  "boardItems": [
-    {
-      "id": "exhaust-1",
-      "state": "Failed",
-      "manifest": {
-        "taskId": "exhaust-1",
-        "title": "Original synthetic exhaust-1",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/exhaust-1/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:55Z"
-      },
-      "headCommit": null,
-      "verification": [],
-      "attemptId": "c0cf155b4f034737b104b02d94aeac46"
-    },
-    {
-      "id": "exhaust-2",
-      "state": "Failed",
-      "manifest": {
-        "taskId": "exhaust-2",
-        "title": "Original synthetic exhaust-2",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/exhaust-2/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:55Z"
-      },
-      "headCommit": null,
-      "verification": [],
-      "attemptId": "dc5ca77bf7ee4605a3924ac0f7296c4b"
-    },
-    {
-      "id": "exhaust-3",
-      "state": "Failed",
-      "manifest": {
-        "taskId": "exhaust-3",
-        "title": "Original synthetic exhaust-3",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/exhaust-3/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:55Z"
-      },
-      "headCommit": null,
-      "verification": [],
-      "attemptId": "0b363a7a51e04e3c854195a09e26f47d"
-    },
-    {
-      "id": "idle-1",
-      "state": "InProgress",
-      "manifest": {
-        "taskId": "idle-1",
-        "title": "Original synthetic idle-1",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/idle-1/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:57Z"
-      },
-      "headCommit": null,
-      "verification": [],
-      "attemptId": "a1029a105d9e4d30a6e131e9f35d77ad"
-    },
-    {
-      "id": "idle-2",
-      "state": "InProgress",
-      "manifest": {
-        "taskId": "idle-2",
-        "title": "Original synthetic idle-2",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/idle-2/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:57Z"
-      },
-      "headCommit": null,
-      "verification": [],
-      "attemptId": "e9dad25f92834c369e6b716966d52022"
-    },
-    {
-      "id": "idle-3",
-      "state": "InProgress",
-      "manifest": {
-        "taskId": "idle-3",
-        "title": "Original synthetic idle-3",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/idle-3/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:57Z"
-      },
-      "headCommit": null,
-      "verification": [],
-      "attemptId": "a4daaf7a994c47eb803e85c02c81ebd2"
-    },
-    {
-      "id": "work-1",
-      "state": "Done",
-      "manifest": {
-        "taskId": "work-1",
-        "title": "Original synthetic work-1",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/work-1/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:23Z"
-      },
-      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "verification": [
-        {
-          "command": "synthetic mock execution",
-          "status": "PASS"
-        }
-      ],
-      "attemptId": "f212db8375ff40f29849bee80a3b66ca"
-    },
-    {
-      "id": "work-2",
-      "state": "Done",
-      "manifest": {
-        "taskId": "work-2",
-        "title": "Original synthetic work-2",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/work-2/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:23Z"
-      },
-      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "verification": [
-        {
-          "command": "synthetic mock execution",
-          "status": "PASS"
-        }
-      ],
-      "attemptId": "a50473e84c824cb2ac76fd5ffc38491f"
-    },
-    {
-      "id": "work-3",
-      "state": "Done",
-      "manifest": {
-        "taskId": "work-3",
-        "title": "Original synthetic work-3",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/work-3/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:23Z"
-      },
-      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "verification": [
-        {
-          "command": "synthetic mock execution",
-          "status": "PASS"
-        }
-      ],
-      "attemptId": "4fd1e7266cd74530a48cdbda6e611b58"
-    },
-    {
-      "id": "work-4",
-      "state": "Done",
-      "manifest": {
-        "taskId": "work-4",
-        "title": "Original synthetic work-4",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/work-4/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:23Z"
-      },
-      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "verification": [
-        {
-          "command": "synthetic mock execution",
-          "status": "PASS"
-        }
-      ],
-      "attemptId": "f14410ea259c4f5eaf6c794d44a20f67"
-    },
-    {
-      "id": "work-5",
-      "state": "Done",
-      "manifest": {
-        "taskId": "work-5",
-        "title": "Original synthetic work-5",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/work-5/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:23Z"
-      },
-      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "verification": [
-        {
-          "command": "synthetic mock execution",
-          "status": "PASS"
-        }
-      ],
-      "attemptId": "36036823e3294347bed694777e10fb7a"
-    },
-    {
-      "id": "work-6",
-      "state": "Done",
-      "manifest": {
-        "taskId": "work-6",
-        "title": "Original synthetic work-6",
-        "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "workspaceId": "synthetic",
-        "writePaths": [
-          "src/work-6/**"
-        ],
-        "requiredCapabilities": [
-          "mock"
-        ],
-        "dependsOn": [],
-        "priority": 0,
-        "maxAttempts": 3,
-        "deadline": "2026-11-27T14:06:23Z"
-      },
-      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "verification": [
-        {
-          "command": "synthetic mock execution",
-          "status": "PASS"
-        }
-      ],
-      "attemptId": "52ae7c2f42a0489898fbb49264d3b49a"
-    }
-  ],
-  "streamId": "2820001ea7bd42d798de019c0b2b9e3a",
-  "commands": [
-    "dotnet Relay.Controller.dll [isolated synthetic environment]",
-    "pwsh demo/fleet-commander.ps1 [operator inbox reader, synthetic environment]",
-    "dotnet Relay.Board.dll [isolated synthetic board]",
-    "dotnet Relay.Board.dll [isolated synthetic board]",
-    "dotnet Relay.Worker.dll fleet-one Stall --controller --capacity 3 --tick-ms 1000 [bounded synthetic execution]",
-    "dotnet Relay.Worker.dll fleet-two Success --controller --capacity 3 --tick-ms 3000 [bounded synthetic execution]",
-    "dotnet Relay.Board.dll [isolated synthetic board]",
-    "dotnet Relay.Board.dll [isolated synthetic board]",
-    "dotnet Relay.Worker.dll fleet-one Exhaustion --controller --capacity 3 --tick-ms 1000 [bounded synthetic execution]",
-    "dotnet Relay.Board.dll [isolated synthetic board]",
-    "dotnet Relay.Worker.dll fleet-two IdleWithWork --controller --capacity 3 --tick-ms 1000 [bounded synthetic execution]",
-    "dotnet Relay.Board.dll [isolated synthetic board]",
-    "dotnet Relay.Controller.dll [isolated synthetic environment]"
-  ],
-  "assignment": "REL-018",
-  "idleLoad": {
-    "workerId": "fleet-two",
-    "machineId": "synthetic-machine-fleet-two",
-    "agentId": "synthetic-controller-fleet-two",
-    "role": "controller",
-    "runtime": "opus-5.5 medium (simulated)",
-    "capabilities": [
-      "mock"
-    ],
-    "state": "online",
-    "lastSeenAt": "2026-11-27T14:02:01.4379547Z",
-    "leaseCapacity": 3,
-    "load": {
-      "activeSubagents": 0,
-      "assignedTasks": 3,
-      "subagents": []
-    },
-    "active": true,
-    "idleWithWork": true
-  },
-  "restart": {
-    "leases": [
-      {
-        "attemptId": "a1029a105d9e4d30a6e131e9f35d77ad",
-        "leaseId": "b26cf82a43a348c885e1151d74c1e475",
-        "workerId": "fleet-two",
-        "fencingToken": 1,
-        "acquiredAt": "2026-11-27T14:02:00.4045588Z",
-        "expiresAt": "2026-11-27T14:02:13.4379547Z",
-        "state": "leased",
-        "finishedAt": null,
-        "outcome": null,
-        "reason": null
-      },
-      {
-        "attemptId": "e9dad25f92834c369e6b716966d52022",
-        "leaseId": "c357d7ae27824728830c298c80782272",
-        "workerId": "fleet-two",
-        "fencingToken": 1,
-        "acquiredAt": "2026-11-27T14:02:00.4177182Z",
-        "expiresAt": "2026-11-27T14:02:13.4379547Z",
-        "state": "leased",
-        "finishedAt": null,
-        "outcome": null,
-        "reason": null
-      },
-      {
-        "attemptId": "a4daaf7a994c47eb803e85c02c81ebd2",
-        "leaseId": "b76269cd141e40a5b0a5c96ba33604ba",
-        "workerId": "fleet-two",
-        "fencingToken": 1,
-        "acquiredAt": "2026-11-27T14:02:00.426148Z",
-        "expiresAt": "2026-11-27T14:02:13.4379547Z",
-        "state": "leased",
-        "finishedAt": null,
-        "outcome": null,
-        "reason": null
-      }
-    ],
-    "before": {
-      "streamId": "2820001ea7bd42d798de019c0b2b9e3a",
-      "lastSequence": 147,
-      "asOf": "2026-11-27T14:02:01.8954853Z",
-      "tasks": [
-        {
-          "taskId": "exhaust-1",
-          "title": "Original synthetic exhaust-1",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/exhaust-1/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:55Z",
-          "state": "failed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:55.6950331Z",
-          "boardRef": "exhaust-1"
-        },
-        {
-          "taskId": "exhaust-2",
-          "title": "Original synthetic exhaust-2",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/exhaust-2/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:55Z",
-          "state": "failed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:55.7621857Z",
-          "boardRef": "exhaust-2"
-        },
-        {
-          "taskId": "exhaust-3",
-          "title": "Original synthetic exhaust-3",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/exhaust-3/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:55Z",
-          "state": "failed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:55.8491536Z",
-          "boardRef": "exhaust-3"
-        },
-        {
-          "taskId": "idle-1",
-          "title": "Original synthetic idle-1",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/idle-1/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:57Z",
-          "state": "leased",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:57.8257101Z",
-          "boardRef": "idle-1"
-        },
-        {
-          "taskId": "idle-2",
-          "title": "Original synthetic idle-2",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/idle-2/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:57Z",
-          "state": "leased",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:57.8366699Z",
-          "boardRef": "idle-2"
-        },
-        {
-          "taskId": "idle-3",
-          "title": "Original synthetic idle-3",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/idle-3/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:57Z",
-          "state": "leased",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:57.8471216Z",
-          "boardRef": "idle-3"
-        },
-        {
-          "taskId": "work-1",
-          "title": "Original synthetic work-1",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-1/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 2,
-          "createdAt": "2026-11-27T14:01:24.1041022Z",
-          "boardRef": "work-1"
-        },
-        {
-          "taskId": "work-2",
-          "title": "Original synthetic work-2",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-2/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 2,
-          "createdAt": "2026-11-27T14:01:24.1491434Z",
-          "boardRef": "work-2"
-        },
-        {
-          "taskId": "work-3",
-          "title": "Original synthetic work-3",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-3/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 2,
-          "createdAt": "2026-11-27T14:01:24.1634965Z",
-          "boardRef": "work-3"
-        },
-        {
-          "taskId": "work-4",
-          "title": "Original synthetic work-4",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-4/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:24.1748897Z",
-          "boardRef": "work-4"
-        },
-        {
-          "taskId": "work-5",
-          "title": "Original synthetic work-5",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-5/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:24.1856234Z",
-          "boardRef": "work-5"
-        },
-        {
-          "taskId": "work-6",
-          "title": "Original synthetic work-6",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-6/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:24.1976005Z",
-          "boardRef": "work-6"
-        }
-      ],
-      "workers": [
-        {
-          "workerId": "fleet-one",
-          "machineId": "synthetic-machine-fleet-one",
-          "agentId": "synthetic-controller-fleet-one",
-          "role": "controller",
-          "runtime": "opus-5.5 medium (simulated)",
-          "capabilities": [
-            "mock"
-          ],
-          "state": "exhausted",
-          "lastSeenAt": "2026-11-27T14:01:59.6952755Z",
-          "leaseCapacity": 3,
-          "load": {
-            "activeSubagents": 0,
-            "assignedTasks": 0,
-            "subagents": []
-          },
-          "active": false,
-          "idleWithWork": false
-        },
-        {
-          "workerId": "fleet-two",
-          "machineId": "synthetic-machine-fleet-two",
-          "agentId": "synthetic-controller-fleet-two",
-          "role": "controller",
-          "runtime": "opus-5.5 medium (simulated)",
-          "capabilities": [
-            "mock"
-          ],
-          "state": "online",
-          "lastSeenAt": "2026-11-27T14:02:01.4379547Z",
-          "leaseCapacity": 3,
-          "load": {
-            "activeSubagents": 0,
-            "assignedTasks": 3,
-            "subagents": []
-          },
-          "active": true,
-          "idleWithWork": true
-        }
-      ]
-    },
-    "after": {
-      "streamId": "2820001ea7bd42d798de019c0b2b9e3a",
-      "lastSequence": 147,
-      "asOf": "2026-11-27T14:02:02.6317931Z",
-      "tasks": [
-        {
-          "taskId": "exhaust-1",
-          "title": "Original synthetic exhaust-1",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/exhaust-1/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:55Z",
-          "state": "failed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:55.6950331Z",
-          "boardRef": "exhaust-1"
-        },
-        {
-          "taskId": "exhaust-2",
-          "title": "Original synthetic exhaust-2",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/exhaust-2/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:55Z",
-          "state": "failed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:55.7621857Z",
-          "boardRef": "exhaust-2"
-        },
-        {
-          "taskId": "exhaust-3",
-          "title": "Original synthetic exhaust-3",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/exhaust-3/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:55Z",
-          "state": "failed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:55.8491536Z",
-          "boardRef": "exhaust-3"
-        },
-        {
-          "taskId": "idle-1",
-          "title": "Original synthetic idle-1",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/idle-1/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:57Z",
-          "state": "leased",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:57.8257101Z",
-          "boardRef": "idle-1"
-        },
-        {
-          "taskId": "idle-2",
-          "title": "Original synthetic idle-2",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/idle-2/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:57Z",
-          "state": "leased",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:57.8366699Z",
-          "boardRef": "idle-2"
-        },
-        {
-          "taskId": "idle-3",
-          "title": "Original synthetic idle-3",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/idle-3/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:57Z",
-          "state": "leased",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:57.8471216Z",
-          "boardRef": "idle-3"
-        },
-        {
-          "taskId": "work-1",
-          "title": "Original synthetic work-1",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-1/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 2,
-          "createdAt": "2026-11-27T14:01:24.1041022Z",
-          "boardRef": "work-1"
-        },
-        {
-          "taskId": "work-2",
-          "title": "Original synthetic work-2",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-2/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 2,
-          "createdAt": "2026-11-27T14:01:24.1491434Z",
-          "boardRef": "work-2"
-        },
-        {
-          "taskId": "work-3",
-          "title": "Original synthetic work-3",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-3/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 2,
-          "createdAt": "2026-11-27T14:01:24.1634965Z",
-          "boardRef": "work-3"
-        },
-        {
-          "taskId": "work-4",
-          "title": "Original synthetic work-4",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-4/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:24.1748897Z",
-          "boardRef": "work-4"
-        },
-        {
-          "taskId": "work-5",
-          "title": "Original synthetic work-5",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-5/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:24.1856234Z",
-          "boardRef": "work-5"
-        },
-        {
-          "taskId": "work-6",
-          "title": "Original synthetic work-6",
-          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "workspaceId": "synthetic",
-          "writePaths": [
-            "src/work-6/**"
-          ],
-          "requiredCapabilities": [
-            "mock"
-          ],
-          "dependsOn": [],
-          "priority": 0,
-          "maxAttempts": 3,
-          "deadline": "2026-11-27T14:06:23Z",
-          "state": "completed",
-          "attemptCount": 1,
-          "createdAt": "2026-11-27T14:01:24.1976005Z",
-          "boardRef": "work-6"
-        }
-      ],
-      "workers": [
-        {
-          "workerId": "fleet-one",
-          "machineId": "synthetic-machine-fleet-one",
-          "agentId": "synthetic-controller-fleet-one",
-          "role": "controller",
-          "runtime": "opus-5.5 medium (simulated)",
-          "capabilities": [
-            "mock"
-          ],
-          "state": "exhausted",
-          "lastSeenAt": "2026-11-27T14:01:59.6952755Z",
-          "leaseCapacity": 3,
-          "load": {
-            "activeSubagents": 0,
-            "assignedTasks": 0,
-            "subagents": []
-          },
-          "active": false,
-          "idleWithWork": false
-        },
-        {
-          "workerId": "fleet-two",
-          "machineId": "synthetic-machine-fleet-two",
-          "agentId": "synthetic-controller-fleet-two",
-          "role": "controller",
-          "runtime": "opus-5.5 medium (simulated)",
-          "capabilities": [
-            "mock"
-          ],
-          "state": "online",
-          "lastSeenAt": "2026-11-27T14:02:01.4379547Z",
-          "leaseCapacity": 3,
-          "load": {
-            "activeSubagents": 0,
-            "assignedTasks": 3,
-            "subagents": []
-          },
-          "active": true,
-          "idleWithWork": true
-        }
-      ]
-    },
-    "leasesAfter": [
-      {
-        "attemptId": "a1029a105d9e4d30a6e131e9f35d77ad",
-        "leaseId": "b26cf82a43a348c885e1151d74c1e475",
-        "workerId": "fleet-two",
-        "fencingToken": 1,
-        "acquiredAt": "2026-11-27T14:02:00.4045588Z",
-        "expiresAt": "2026-11-27T14:02:13.4379547Z",
-        "state": "leased",
-        "finishedAt": null,
-        "outcome": null,
-        "reason": null
-      },
-      {
-        "attemptId": "e9dad25f92834c369e6b716966d52022",
-        "leaseId": "c357d7ae27824728830c298c80782272",
-        "workerId": "fleet-two",
-        "fencingToken": 1,
-        "acquiredAt": "2026-11-27T14:02:00.4177182Z",
-        "expiresAt": "2026-11-27T14:02:13.4379547Z",
-        "state": "leased",
-        "finishedAt": null,
-        "outcome": null,
-        "reason": null
-      },
-      {
-        "attemptId": "a4daaf7a994c47eb803e85c02c81ebd2",
-        "leaseId": "b76269cd141e40a5b0a5c96ba33604ba",
-        "workerId": "fleet-two",
-        "fencingToken": 1,
-        "acquiredAt": "2026-11-27T14:02:00.426148Z",
-        "expiresAt": "2026-11-27T14:02:13.4379547Z",
-        "state": "leased",
-        "finishedAt": null,
-        "outcome": null,
-        "reason": null
-      }
-    ],
-    "pendingMessageId": "a1e25173ba0c47349d560b11a0ccd64d"
-  },
-  "lostAttempts": [
-    {
-      "attemptId": "ca08fbba3525481881f52f6201f710b2",
-      "leaseId": "e6b88c72b5264a55b38413f32977707b",
-      "workerId": "fleet-one",
-      "fencingToken": 1,
-      "acquiredAt": "2026-11-27T14:01:24.9230772Z",
-      "expiresAt": "2026-11-27T14:01:41.294511Z",
-      "state": "leased",
-      "finishedAt": null,
-      "outcome": null,
-      "reason": null
-    },
-    {
-      "attemptId": "0a1417d7c28e4dbebd6a54ced42e6619",
-      "leaseId": "9e7e912a660e4b45b9d5ff6d487222b6",
-      "workerId": "fleet-one",
-      "fencingToken": 1,
-      "acquiredAt": "2026-11-27T14:01:24.9530326Z",
-      "expiresAt": "2026-11-27T14:01:41.294511Z",
-      "state": "leased",
-      "finishedAt": null,
-      "outcome": null,
-      "reason": null
-    },
-    {
-      "attemptId": "d33b55deceaa4a92804fa6cc2ddcaed6",
-      "leaseId": "57106fc6f16b4d73a0a0d6da51179ea7",
-      "workerId": "fleet-one",
-      "fencingToken": 1,
-      "acquiredAt": "2026-11-27T14:01:24.964117Z",
-      "expiresAt": "2026-11-27T14:01:41.294511Z",
-      "state": "leased",
-      "finishedAt": null,
-      "outcome": null,
-      "reason": null
-    }
-  ],
-  "eventCount": 148
+    ]
+  }
 }
