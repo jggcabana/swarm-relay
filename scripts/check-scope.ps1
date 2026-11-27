@@ -1,7 +1,8 @@
 param(
     [string]$Brief,
     [string]$Base = 'HEAD',
-    [string[]]$Paths
+    [string[]]$Paths,
+    [switch]$NoReviewExemption
 )
 $ErrorActionPreference = 'Stop'
 
@@ -67,17 +68,29 @@ try {
                 if (-not ($value.StartsWith('[') -and $value.EndsWith(']'))) { throw 'invalid write_paths list' }
                 $body = $value.Substring(1, $value.Length - 2)
                 # Split commas outside single or double quoted YAML scalars.
-                $globs += [regex]::Split($body, ',(?=(?:[^"'']|"[^"]*"|''[^'']*'')*$)') |
-                    Where-Object { $_.Trim().Length }
+                $globs += @([regex]::Split($body, ',(?=(?:[^"'']|"[^"]*"|''[^'']*'')*$)') |
+                    Where-Object { $_.Trim().Length })
             }
             continue
         }
         if ($collect) {
-            if ($line -cmatch '^\s+-\s+(.+?)\s*$') { $globs += $Matches[1] }
+            if ($line -cmatch '^\s*-\s+(.+?)\s*$') {
+                # Preserve hashes inside quoted scalars while dropping item comments.
+                $globs += $Matches[1] -replace '^("[^"]*"|''[^'']*''|.*?)(?:\s+#.*)?$', '$1'
+            }
             elseif ($line -match '^\S') { $collect = $false }
         }
     }
-    if (-not $found) { throw 'brief has no write_paths' }
+    if (-not $found -or $globs.Count -eq 0) { throw 'brief has no write_paths' }
+    $reviewPattern = $null
+    if (-not $NoReviewExemption) {
+        foreach ($line in $front) {
+            if ($line -cmatch '^id:\s*([A-Za-z0-9]+-\d+)\s*$') {
+                $reviewPattern = '\Adocs/handoffs/' + [regex]::Escape($Matches[1]) + '-review(?:-\d+)?\.md\z'
+                break
+            }
+        }
+    }
     $patterns = foreach ($glob in $globs) {
         $glob = $glob.Trim()
         if (($glob.StartsWith('"') -and $glob.EndsWith('"')) -or
@@ -118,6 +131,10 @@ try {
     foreach ($change in $changes) {
         Assert-Path $change.Path
         if (-not $seen.Add($change.Path)) { continue }
+        if ($reviewPattern -and $change.Path -cmatch $reviewPattern) {
+            Write-Output "exempt: $($change.Path)"
+            continue
+        }
         $matched = $false
         foreach ($pattern in $patterns) { if ($pattern.IsMatch($change.Path)) { $matched = $true; break } }
         if (-not $matched) {
@@ -130,5 +147,7 @@ try {
     exit 0
 } catch {
     [Console]::Error.WriteLine("scope: ERROR $($_.Exception.Message)")
-    exit 2
+    # A script's `exit 2` is mapped to 1 by a calling PowerShell -Command host.
+    # This CLI must preserve usage-error status even through that invocation.
+    [Environment]::Exit(2)
 }

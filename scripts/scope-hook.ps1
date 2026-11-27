@@ -26,7 +26,7 @@ try {
     if ($relative -eq '..' -or $relative.StartsWith('../') -or [IO.Path]::IsPathRooted($relative)) {
         throw 'path is outside repository'
     }
-    $result = & (Join-Path $PSScriptRoot 'check-scope.ps1') -Brief $brief -Paths @($relative) 2>&1
+    $result = & (Join-Path $PSScriptRoot 'check-scope.ps1') -Brief $brief -Paths @($relative) -NoReviewExemption 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'path is outside write_paths or scope manifest is invalid' }
     exit 0
 } catch {
