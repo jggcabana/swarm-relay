@@ -25,10 +25,11 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-017 review, head b2ef90d (379+4 tests).
 - REL-018 (sol6.1) in C:/src/.worktrees/rel-018 on feat/rel-018-fleet-demo, branched from the REL-017 head.
 
 ## Decisions
+
+- 2026-11-27: REL-017 review Accept, with two P2s: untested token-expiry re-registration and untested script abandonment. The worker added both tests, and the orchestrator fixed an xUnit2029 warning inline. 381/381, 0 warnings. Merged and pushed at 4209d66. The P2 closure was verified by the orchestrator, without a second review, because the change is test-only and narrow (REL-006 precedent). The registration runtime label is `opus-5.5 medium (simulated)`: the controller rejects a slash, so a space keeps the meaning without a controller change. Deferred P3s: default mode now registers lazily and retries transient registration errors; Hang and seeded selection are untested in controller mode. Reversible.
 
 - 2026-11-27: REL-017 came back with 6 failing new tests that the worker could not run in its sandbox. A blind follow-up fixed a rejected runtime label (slash) and added status/code diagnostics, but the closed-stream failure remained. The orchestrator fixed the test harness inline: ScriptedInbox consumed the acquire response stream before returning it, so it now buffers the response and deserializes the bytes. That edit is test-only and in write_paths, and the reviewer sees it as part of the change. 379/379. Rejected a third blind worker round because no sandbox run could see the failure. Reversible.
 - 2026-11-27: REL-018 starts from the REL-017 head, before REL-017's review, so it can use the controller CLI (owner: throughput). Paths are disjoint (demo/**, tests/Relay.Tests/Demo/**). If the REL-017 review changes the CLI, REL-018 gets a follow-up. The live demo and recording run outside the sandbox, by the orchestrator. Reversible.
