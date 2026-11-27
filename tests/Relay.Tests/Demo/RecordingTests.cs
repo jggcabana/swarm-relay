@@ -151,9 +151,11 @@ public sealed class RecordingTests
         Require(Time(renewals[^1].GetProperty("payload").GetProperty("renewal"), "expiresAt") == finalExpiry);
         var expired = events.Single(item => Text(item, "eventType") == "TaskLeaseExpired"
             && Text(item, "taskId") == task && Text(item, "attemptId") == attempt);
-        Require(Text(expired.GetProperty("payload"), "leaseId") == lease && Time(expired, "timestamp") == finalExpiry);
-        Require(expired.GetProperty("sequence").GetInt64() > renewals[^1].GetProperty("sequence").GetInt64());
         var allowance = evidence.GetProperty("sweepAllowanceSeconds").GetInt32();
+        // The expiry event is stamped by the sweep that observed it: at or after the renewed expiry, within the allowance.
+        var sweptAt = Time(expired, "timestamp");
+        Require(Text(expired.GetProperty("payload"), "leaseId") == lease && sweptAt >= finalExpiry && sweptAt <= finalExpiry.AddSeconds(allowance));
+        Require(expired.GetProperty("sequence").GetInt64() > renewals[^1].GetProperty("sequence").GetInt64());
         Require(allowance is >= 0 and <= 3 && finalExpiry <= exited.AddSeconds(ttlSeconds));
         Require(observed >= finalExpiry && observed <= exited.AddSeconds(ttlSeconds + allowance));
         Require(events.Any(item => Text(item, "eventType") == "TaskAssigned" && Text(item, "taskId") == task
