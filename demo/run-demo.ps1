@@ -187,7 +187,10 @@ try {
     Assert-Demo ($recovered.attempts.Count -eq 2) 'exactly two recovery attempts'
     Assert-Demo ($recovered.attempts[0].state -eq 'expired' -and $recovered.attempts[1].workerId -eq 'mock-two') 'replacement ownership'
     Assert-Demo ($recovered.attempts[1].fencingToken -gt $old.fencingToken) 'monotonic replacement fence'
-    Assert-Demo ([DateTimeOffset]$recovered.attempts[0].finishedAt -eq [DateTimeOffset]$lastLive.expiresAt) 'killed lease expired at its last renewed expiry'
+    # finishedAt records the sweep that observed expiry, so it falls at or after the last renewed expiry.
+    $sweptAt = [DateTimeOffset]$recovered.attempts[0].finishedAt
+    $lastExpiry = [DateTimeOffset]$lastLive.expiresAt
+    Assert-Demo ($sweptAt -ge $lastExpiry -and ($sweptAt - $lastExpiry).TotalSeconds -le 3) 'killed lease expired at its last renewed expiry within the sweep allowance'
     $processLoss = [ordered]@{
         taskId = 'loss'; workerId = 'mock-one'; leaseId = $old.leaseId; attemptId = $old.attemptId
         initialExpiresAt = ([DateTimeOffset]$old.expiresAt).ToString('O')
