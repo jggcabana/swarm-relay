@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T11:20+08:00   by: orchestrator
-assignment: REL-005 (docs/assignments/REL-005.md)
-branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: 4fc2e9c0f88c44fbf51986bfec738f57bed0fb64
-state: REL-005 integrated
+updated: 2026-11-27T12:05+08:00   by: orchestrator
+assignment: REL-010 (docs/assignments/REL-010.md), not started
+branch: main
+state: paused after milestone
 
 ## Done this assignment
 
@@ -12,7 +12,10 @@ state: REL-005 integrated
 
 ## Next (in order)
 
-1. REL-009 two-worker failure and recovery (branch feat/rel-009-recovery-demo, checked out). Scope expansion approved: src/Relay.Worker/** for the REL-007 review P2s only: CLI flags for run timeout, task timeout, budget and enrollment id, plus token refresh or retry on retryable HTTP errors instead of exiting. Write demo/run-demo.ps1 (PowerShell 7) to start the real controller and two worker processes on loopback with a fresh temp database, run the scripted failure beats, export ordered JSONL to demo/recordings/events.jsonl, and write demo/recordings/transcript.md and provenance.json (source commit, timestamp, commands). The worker sandbox cannot run pwsh or bind loopback reliably, so the orchestrator runs run-demo.ps1 and commits the recording. Make it idempotent, under 3 minutes, and free of secrets in its output.
+1. Session paused at the owner's request after the Saturday-evening milestone. See docs/handoffs/SESSION-2026-11-27-b.md.
+2. REL-010 demo docs and README (plan 00 recipe), using demo/recordings.
+3. Follow-up brief (optional): worker CLI flags and transient HTTP retry; REL-009 P3s.
+4. Stretch: REL-011 Compose tier, REL-012 runner adapter.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -20,7 +23,7 @@ state: REL-005 integrated
 
 ## Workers in flight
 
-- none in Relay. REL-005 implementer session 01a21adc-68d5-7b72-bb93-9597c3680c66 closed.
+- none.
 
 ## Decisions
 
@@ -38,6 +41,7 @@ state: REL-005 integrated
 - 2026-11-27: REL-009 live demo PASS outside the sandbox: 12 beats, 89 events, 20.6 s, recorded at source f6740e2 with a clean worktree; gitleaks on recordings clean; 181/181 tests. The worker declined the src/Relay.Worker/** expansion under its stricter prompt. Accepted the workaround: the demo stops workers before controller restart and uses short sessions. Deferred worker CLI flags and transient HTTP retry to a follow-up brief (not needed for the Monday demo). Reversible.
 - 2026-11-27: REL-009 deep review Rework (two P2s, no P1). The process-loss beat is vacuous because Hang sends no heartbeats, and the exhaustion stopped-acquiring check runs with an empty queue. The worker fixes the runner and test; the orchestrator re-runs the live demo and re-records. Deferred P3s: hashing the DLLs in provenance and the port-check race.
 - 2026-11-27: REL-009 rework re-recorded: 13 beats PASS, 97 events, 23.4 s, source 326b354 with a clean worktree, recordings gitleaks-clean, 182/182 tests. The orchestrator fixed inline an over-strict equality in the runner and the recording test: TaskLeaseExpired and finishedAt carry the sweep time, which must be at or after the renewed expiry and within the 3 s allowance. Reversible.
+- 2026-11-27: REL-009 re-review Accept (182 tests). Merged. Saturday-evening milestone met on Friday. Open non-blocking P3s: hash the DLLs in provenance, the port-check race, a negative test for renewal after process exit.
 - 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.

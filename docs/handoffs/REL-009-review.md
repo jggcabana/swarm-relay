@@ -69,3 +69,42 @@ This is acceptable for a demo. The brief requires a controller restart and a wor
 The harness is real: it starts the actual controller and worker DLLs, and the two processes have independent per-worker enrollments, worker IDs and agent IDs. The idempotency, stale-base, drain, restart and fence-retirement assertions are not vacuous.
 
 However, two acceptance beats ("process loss" and the real worker exhaustion gating) would pass without the behaviour they claim to show. For a failure-recovery assignment, an asserted but unproven property requires rework. Fix P2-1 and P2-2, re-record, and update the handoff. The P3s are optional.
+
+## Re-review (delta `d5077dc..426784c`)
+
+Verdict: **Accept**
+
+- Head: `426784c709ee372c611a5d256947e52e6df21353`. The rework commits are `1131d42` (worker), `326b354` and `aec42df` (orchestrator timing fix), and `426784c` (re-recording). Base `main` is unchanged at `e41c2c3`.
+- Recording provenance checks out. The source is `326b354` with a clean worktree. `git show 326b354:demo/run-demo.ps1` SHA-256 is `809844c5...8c4c`, which equals the working file and `scriptSha256`. `events.jsonl` SHA-256 is `c7a3853c...324d`, which equals `eventsSha256`. After `326b354` only the recording test, the recordings and `NOW.md` changed, not the runner.
+
+### Findings disposition
+- **P2-1 resolved.** mock-one now runs as `Stall`, which heartbeats with its lease proof and never progresses (`MockWorker.cs:79,107`). Its `TaskTimeout` default is 30 s (`WorkerOptions.cs`).
+  - Before the kill, the runner waits for an extended `expiresAt` on the same lease (`demo/run-demo.ps1:165-172`).
+  - After the kill it asserts the process has exited and the renewed lease is still live (lines 174-180).
+  - It then requires expiry within TTL+3 = 9 s of the exit (lines 181-185) and the sweep `finishedAt` within [last renewed expiry, +3 s] (lines 190-193).
+  - Removing the kill fails twice over: the `HasExited` assertion fails at once, and independently a live Stall worker would keep renewing every ~1 s well past the 9 s bound (its timeout is 30 s), so the expiry wait times out.
+  - The recording shows this: renewal at seq 12 (to 37.185), kill at 31.25, `TaskLeaseExpired` seq 31 stamped 37.751 (0.57 s after the renewed expiry), and reassignment to mock-two at seq 35.
+- **Relaxed timing is acceptable.** "At or after expiry, within 3 s" correctly reflects that `ExpireDue` stamps `$now` of the observing sweep (`LeaseStore.cs:200-205`). It still proves kill-driven expiry, because a renewing owner moves the expiry forward every ~1 s. An expiry inside the window of the last pre-kill renewal is only possible once renewals stop. An in-flight renewal committed after the read would shift expiry by at most one tick, which still fits the window.
+- **P2-2 resolved.** `drain-active` is submitted while the real Exhaustion process is alive and exhausted. The runner observes it stays `queued` with `attemptCount 0` for 2 s, which spans two worker ticks (seq 65 and 67, both `exhausted:true`, `simulated:true`). The harness acquire as that identity then returns `204` with the task still queued. After `exhausted:false`, the same task is the one acquired (seq 69-71, lines 238-256).
+- **The recording test validates the new evidence.** `ValidateProcessLoss` ties provenance `processLoss` to the events. It requires:
+  - a renewal on the original attempt and lease before the kill, and no renewal after process exit;
+  - an expiry event for that lease within the allowance, after the last renewal;
+  - a replacement attempt on a different agent after the expiry;
+  - a `stale-attempt` rejection on the original attempt after the expiry.
+
+  It also requires the drain-active queued-under-exhaustion ordering. A missing `events.jsonl` now fails instead of skipping (`RecordingTests.cs:18`). The synthetic negative test rejects a missing renewal, a renewal on the wrong attempt, a late exit, an expiry on the wrong lease and a rejection on an unrelated attempt.
+- **P3-1, P3-3, P3-5 and P3-6 addressed.** The transcript wording is fixed. Cleanup now stops every process independently and exits nonzero on failure. Recording-test linkage is in place, and the handoff is updated.
+- **P3-2 and P3-4 remain open, non-blocking.** Provenance still does not hash the DLLs, although `src/` is unchanged from `main`. The port probe is still a check-then-bind race.
+- **New P3: one negative case missing.** The negative test has no case for a renewal timestamped after `processExitedAt`, which is the "kill removed" shape. The validator does require it (`RecordingTests.cs`, `Time(item, "timestamp") <= exited`), so this is a coverage gap only.
+
+### Verification (re-run; PATH reloaded from Machine+User)
+
+| Leg | Result | Evidence |
+| --- | --- | --- |
+| `dotnet build` | PASS | exit 0, 0 warnings, 0 errors |
+| `dotnet test` | PASS | exit 0, 182 passed, 0 failed, 0 skipped |
+| `git diff --check main...HEAD` | PASS | exit 0, no output |
+| `git merge-tree --write-tree main HEAD` | PASS | exit 0, clean tree `de1dd66afbb44854b4e28166f2d2609e9150212e` |
+| `gitleaks git --redact --no-banner --ignore-gitleaks-allow --log-opts=--all .` | PASS | no leaks found, exit 0 |
+| `pwsh ./demo/run-demo.ps1` | NOT-RUN | The coordinator instructed no live re-run. I inspected the transcript: 12 transcript beats plus the credential-scan line (13 total), 97 events, 23.38 s. |
+| Changed paths | PASS | All are within `write_paths`, plus the orchestrator `NOW.md` and this review file. |
