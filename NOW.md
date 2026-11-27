@@ -1,7 +1,7 @@
 # NOW
-updated: 2026-11-27T22:15+08:00   by: orchestrator
-assignment: none (orchestrator; workers on REL-019 and REL-013)
-branch: main
+updated: 2026-11-28   by: orchestrator
+assignment: REL-022 (vocabulary; awaiting independent review)
+branch: feat/rel-022-vocabulary
 state: Relay fleet milestone complete. REL-010 and REL-013 to REL-021 merged (main green: 383+4 tests, fleet recording 9 beats, 148 events)
 
 ## Done this assignment
@@ -26,6 +26,8 @@ Open questions / decisions (recommended default in brackets)
 - none.
 
 ## Decisions
+
+- 2026-11-28: REL-022 (owner-directed, decided in chat 2026-11-27): one meaning per word. The central service is the relay server (`Relay.Server`); "controller" means only a worker with role `controller`; "worker" means only the registered relay identity; the mock executor is the simulator (`Relay.Simulator`). The build process uses orchestrator, implementer, reviewer, assignment, handoff. Glossary in docs/GLOSSARY.md, ADR 0004. Wire contract unchanged; contract docs reworded (delegated shared-contract approval, flagged in the handoff). Both demos re-recorded because the recording tests pin script hashes (brief amended mid-assignment). Rejected: "hub", keeping `Relay.Controller`, glossary-only. Reversible.
 
 - 2026-11-27: Hosted CI had failed on every push since the REL-021 scripts landed. The new lowercase-drive hook case throws on the Linux runner. The orchestrator had checked only local gates and did not check hosted CI after pushing; that is corrected, and hosted CI is now checked after every push. Fix: the case is a no-op off Windows; local 55/55. Gitleaks and commit-identity passed throughout. Reversible.
 
