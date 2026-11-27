@@ -113,3 +113,49 @@ At `EventReader.cs:105-111`, a supported prefix that comes before an unsupported
 2. Add the in-repo concurrent writers and pagers test (P2-1).
 3. Add a full-lifecycle export test that asserts every line is a v0.1 envelope, that lines match `/events`, and that no credentials appear (P2-2).
 4. The orchestrator records a decision on the P3-1 contract additions.
+
+## Re-review (delta `f91481a..c2c86881aaa4eb2928cff80c90bbeca088b46a94`)
+
+Verdict: **Accept**
+
+Head: `c2c86881aaa4eb2928cff80c90bbeca088b46a94` (`wip(REL-008): shared strict timestamps, validate before journaling, concurrency and lifecycle export tests`). Base: `main` = `82beb83`. The new paths `src/Relay.Controller/Workers/WorkerTelemetry.cs` and `docs/contracts/task-lease-v0.1.md` are outside the original write_paths. The REL-008 Decisions entry in NOW.md (2026-11-27) approves both, and the contract edit is flagged there as a public-contract change.
+
+### Findings disposition
+
+- **P1-1 resolved.**
+  - `src/Relay.Contracts/Events/UtcTimestamp.cs` is the single strict check. It requires seconds, 1-7 fractional digits, `Z` and a valid calendar date. `EventValidation.Utc` and `WorkerTelemetry.Timestamp` both call it.
+  - `EventJournal.Append` serializes the complete envelope and requires `Classify == "accept"` before it allocates a sequence. The sequence is then claimed by a compare-and-set `UPDATE ... WHERE last_sequence = $sequence - 1`, and every production writer holds BEGIN IMMEDIATE, so the change is race-safe.
+  - `EventReadTests.Rework.cs:15-49` sends `HH:mmZ` and 8-digit fractions in each of `intervalStart`, `intervalEnd` and `resetsAt` over HTTP. It asserts the heartbeat returns 200 with `invalid-usage-telemetry` and no `UsageReported`, and that `/events` and `/events/export` both stay 200.
+  - `:51-70` proves that a rejected append consumes no sequence, even when the caller commits afterwards.
+- **P2-1 resolved.** `EventReadTests.Rework.cs:140-233` covers concurrent writers against pagers.
+  - Setup: it asserts PRAGMA `journal_mode` is `delete` (production), then runs 4 HTTP writers and 3 HTTP pagers.
+  - The run is staged so pagers must read between each pair of write batches, which makes the interleaving real rather than vacuous.
+  - Every event goes through `EventCursor`, which must return `accept`, so any gap, duplicate or conflict would fail. Event IDs must be unique, and the pagers catch up to exactly 64.
+  - Snapshot watermarks are checked to be monotonic and `lastSequence == tasks.Length`.
+  - It is bounded by a 45 s linked cancellation and a fixed page-loop bound. The barriers have no cyclic wait.
+- **P2-2 resolved.** `EventReadTests.Rework.cs:72-138` exports a full lifecycle.
+  - Lifecycle: register, submit, claim, renewing heartbeat with resources and usage, progress, complete, and a duplicate result that produces `ResultRejected`.
+  - Every JSONL line classifies `accept`, has a contiguous sequence and is byte-identical to its `/events` item. The 10 expected event types are all present.
+  - The actual worker bearer, bootstrap and operator values, the `relay-worker-` prefix and the `fencingToken` and `tokenHash` keys are all absent. `inputTokens` is kept and its value is asserted.
+- **P3-1 resolved.**
+  - The contract additions in `docs/contracts/task-lease-v0.1.md:45,77-83` match the code: 401 with WWW-Authenticate, the 400 cursor and limit rules, 503 fail-closed, the echoed cursor past the watermark, the snapshot task and worker field lists, and JSONL framing.
+  - They are additive, with one deliberate exception. The usage-timestamp rule narrows heartbeat input that used to be accepted, such as `03:59Z`, to a diagnostic. It is a bug fix that aligns with the event-v0.1 wire format and adds no new fields or version.
+- **P3-3 resolved.** The query-plan test now pulls the SQL text out of production `WorkerState.Latest` and `WorkerState.Progress`, binds their parameters, and asserts both indexes plus `CORRELATED SCALAR SUBQUERY`. The handoff now records the operator note that existing databases need `--migrate-db` to get the indexes.
+- P3-2 stays as designed. The orchestrator decided to keep fail-closed reads, and validating on write removes the practical way to trigger it.
+
+### Residual (P3, non-blocking)
+
+- The contract says snapshot tasks and workers are "sorted by ordinal ID", but `EventReader.Snapshot` uses `ORDER BY task_id` / `worker_id` with SQLite BINARY (UTF-8 byte order). That differs from .NET UTF-16 ordinal only between supplementary characters and U+E000-U+FFFF. Use `COLLATE relay_ordinal` or reword the contract.
+- `WorkerQuery` in `EventReadTests.cs` parses the C# source text to get the SQL. It works, but it is brittle if the method layout changes.
+- The handoff head line still cites `6a8d20d` plus uncommitted changes. The committed head is `c2c8688`.
+
+### Verification (re-run by reviewer, PATH reloaded)
+
+| Leg | Result | Evidence |
+| --- | --- | --- |
+| `dotnet build` | PASS | exit 0, 0 warnings, 0 errors |
+| `dotnet test` | PASS | exit 0, 179 passed, 0 failed, 0 skipped |
+| `git diff --check main...HEAD` | PASS | exit 0, no output |
+| `git merge-tree --write-tree main HEAD` | PASS | exit 0, clean, tree `8689f13bab1a05b1bba624e175932b92827431d9` |
+| `gitleaks git --redact --no-banner --ignore-gitleaks-allow --log-opts=--all .` | PASS | exit 0, no leaks found |
+| `pwsh ./scripts/sync-skills.ps1 -Check` | NOT-RUN | Not requested for the re-review. The delta touches no skill files. |
