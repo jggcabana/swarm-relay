@@ -25,10 +25,13 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-018 deep review, head b28e29e (fleet recording 10/10 beats).
-- REL-010 (sol6.1) in C:/src/.worktrees/rel-010 on feat/rel-010-demo-docs, from the REL-018 head.
+- REL-018 rework (sol6.1, same session) in C:/src/.worktrees/rel-018.
+- REL-010 committed f9f872e; review held until REL-018 is re-recorded, because the docs quote the recording numbers.
 
 ## Decisions
+
+- 2026-11-27: REL-018 deep review Rework, with five P2s and no P1. The live run is genuine: real renewals before the loss, real exhaustion with queued work, and a real restart watermark. The test under-asserts the saved recording: beats 2, 3 and 6 are unasserted and 8 only partly; the late result is posted after the replacement completed, which does not show the live lost-update race; the QUESTION ack check passes on the runner's own probe; the loss check does not require renewal. All of this is fixed in the demo script and the test, followed by a fresh recording; no src change is needed. Reversible.
+- 2026-11-27: REL-010 clean-checkout re-run: build PASS. A fresh `git clone` under the deep scratchpad path failed the 4 Board tests with "SQLite Error 14: unable to open database file". The database path is about 213 characters before SQLite's sibling files, near the Windows 260-character MAX_PATH. A fresh checkout at a short path (C:/src/.worktrees/c010) passed 383 plus 4. This is environmental; REL-010 documents a short clone path. Deferred P3: put the Board test databases in a short temp root. Removed the merged worktrees and branches.
 
 - 2026-11-27: REL-018 live run by the orchestrator. The first run failed on a strict-mode missing `load` property, which the orchestrator fixed inline in the demo helper; a temporary env-gated debug line was removed before the final recording. Final recording from clean source ac32b74: 10/10 beats, 158 events, 29.7 s, gitleaks clean. Re-running the REL-009 demo overwrote its recordings, so those were restored to their committed state (out_of_scope). REL-010 starts from the REL-018 head while the deep review runs (disjoint paths). Reversible.
 
