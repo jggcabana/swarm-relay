@@ -38,7 +38,7 @@ function Put([string]$Path, [string]$Text) {
     [IO.File]::WriteAllText((Join-Path (Get-Location).Path $Path), $Text)
 }
 function Brief([string]$List = "`n  - allowed/**", [bool]$OutOfScope = $true) {
-    $text = "---`nwrite_paths: $List`n"
+    $text = "---`nid: TST-001`nwrite_paths: $List`n"
     if ($OutOfScope) { $text += "out_of_scope: []`n" }
     Put 'brief.md' ($text + "---`n")
 }
@@ -112,6 +112,32 @@ Case 'flow list with quoted comma and spaces' {
     Expect (Check @('-Paths', 'other path/item.txt')) 0
 }
 Case 'missing write_paths rejected' { Put 'brief.md' "---`nout_of_scope: []`n---`n"; Expect (Check) 2 }
+Case 'unindented block list' { Brief "`n- allowed/**"; Expect (Check @('-Paths', 'allowed/item.txt')) 0 }
+Case 'block list trailing comment' { Brief "`n  - allowed/** # synthetic comment"; Expect (Check @('-Paths', 'allowed/item.txt')) 0 }
+Case 'quoted hash preserved before trailing comment' {
+    Brief "`n  - 'allowed/hash # name.txt' # synthetic comment"
+    Expect (Check @('-Paths', 'allowed/hash # name.txt')) 0
+}
+Case 'empty flow list rejected' { Brief '[]'; Expect (Check @('-Paths', 'outside.txt')) 2 }
+Case 'empty block list rejected' { Brief ''; Expect (Check @('-Paths', 'outside.txt')) 2 }
+Case 'review artifact exempt' {
+    Put 'docs/handoffs/TST-001-review.md' 'synthetic review'
+    Expect (Check) 0 'exempt: docs/handoffs/TST-001-review\.md'
+}
+Case 'numbered review artifact exempt' {
+    Expect (Check @('-Paths', 'docs/handoffs/TST-001-review-2.md')) 0 'exempt: docs/handoffs/TST-001-review-2\.md'
+}
+foreach ($path in @('docs/handoffs/TST-002-review.md', 'docs/handoffs/TST-001-review-two.md',
+    'docs/handoffs/TST-001-review.md.extra', 'docs/handoffs/TST-001-review.md/child',
+    'docs/handoffs/tst-001-review.md', 'other/TST-001-review.md')) {
+    Case "nonmatching review path blocked: $path" { Expect (Check @('-Paths', $path)) 1 }
+}
+Case 'NUL path rejected' {
+    # OS argument vectors cannot contain NUL; construct the path inside the child.
+    $command = '& $args[0] -Brief brief.md -Paths @("allowed/a" + [char]0 + "b.txt")'
+    $command = $command.Replace('$args[0]', ("'" + $checker.Replace("'", "''") + "'"))
+    Expect (Run 'pwsh' @('-NoProfile', '-Command', $command)) 2
+}
 Case 'missing brief rejected' { Expect (Run 'pwsh' @('-NoProfile', '-File', $checker, '-Brief', 'absent.md')) 2 }
 Case 'omitted brief rejected' { Expect (Run 'pwsh' @('-NoProfile', '-File', $checker)) 2 }
 Case 'unknown base rejected' { Expect (Run 'pwsh' @('-NoProfile', '-File', $checker, '-Brief', 'brief.md', '-Base', 'scope-nonexistent-ref')) 2 }
@@ -122,6 +148,14 @@ function Hook([string]$Path, [string]$Key = 'file_path') {
     Run 'pwsh' @('-NoProfile', '-File', $hook) $json
 }
 Case 'hook env brief allow' { $script:hookBrief = 'brief.md'; Expect (Hook (Join-Path (Get-Location).Path 'allowed/item.txt')) 0 }
+Case 'hook lowercase drive letter allow' {
+    $script:hookBrief = 'brief.md'
+    $path = Join-Path (Get-Location).Path 'allowed/item.txt'
+    if ($path -notmatch '^[A-Z]:') { throw 'case requires a Windows drive-letter working directory' }
+    Expect (Hook ($path.Substring(0, 1).ToLowerInvariant() + $path.Substring(1))) 0
+}
+Case 'hook review artifact blocked' { $script:hookBrief = 'brief.md'; Expect (Hook 'docs/handoffs/TST-001-review.md') 2 }
+Case 'hook numbered review artifact blocked' { $script:hookBrief = 'brief.md'; Expect (Hook 'docs/handoffs/TST-001-review-2.md') 2 }
 Case 'hook block' { $script:hookBrief = 'brief.md'; $r = Hook 'outside.txt'; Expect $r 2; if (-not $r.Err) { throw 'missing stderr reason' } }
 Case 'hook outside repo block' { $script:hookBrief = 'brief.md'; Expect (Hook (Join-Path $temp 'outside.txt')) 2 }
 Case 'hook no brief allow' { Expect (Hook 'outside.txt') 0 }
@@ -134,6 +168,17 @@ Case 'hook NOW brief notebook allow' {
 }
 Case 'hook NOW none allow' { Put 'NOW.md' "assignment: none (orchestrator)`n"; Expect (Hook 'outside.txt') 0 }
 
-Write-Output "$cases cases; $failures failures. Synthetic repos retained at $temp"
-if ($failures) { exit 1 }
+if ($failures) {
+    Write-Output "$cases cases; $failures failures. Synthetic repos retained at $temp"
+    exit 1
+}
+# Delete only this run's generated directory after checking its resolved parent/name.
+$resolvedTemp = (Resolve-Path -LiteralPath $temp).Path
+$tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd([IO.Path]::DirectorySeparatorChar)
+if ((Split-Path $resolvedTemp -Parent) -ne $tempRoot -or
+    (Split-Path $resolvedTemp -Leaf) -cnotmatch '^scope-tests-[0-9a-f]{32}$') {
+    throw "refusing cleanup outside the generated test directory: $resolvedTemp"
+}
+Remove-Item -LiteralPath $resolvedTemp -Recurse -Force
+Write-Output "$cases cases; $failures failures. Synthetic repos deleted."
 exit 0
