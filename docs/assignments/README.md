@@ -22,5 +22,6 @@
 | [REL-017](REL-017.md) | Run the mock worker as a controller with sub-agents |
 | [REL-018](REL-018.md) | Record the commander and two-machine fleet demo |
 | [REL-019](REL-019.md) | Mechanical scope check and Claude scope hook |
+| [REL-020](REL-020.md) | Validate and journal the task boardRef |
 
 REL-002 through REL-009 are done. REL-019 (the plan 12 scope check) gates every later brief. The fleet recenter (ADR 0003) runs next: REL-013, then REL-014 and REL-016 in parallel, then REL-015, REL-017 and REL-018. REL-010 documents the result. The Compose tier (REL-011) and the real controller adapter (REL-012) are stretch work.

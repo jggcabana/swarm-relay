@@ -2,7 +2,7 @@
 updated: 2026-11-27T23:10+08:00   by: orchestrator
 assignment: none (orchestrator; workers on REL-019 and REL-013)
 branch: main
-state: plan 12 adopted (fields, agent rules, backfill at 2301a67); REL-019 and REL-013 in flight
+state: REL-019 merged (a79551e); REL-013 in rework
 
 ## Done this assignment
 
@@ -12,9 +12,9 @@ state: plan 12 adopted (fields, agent rules, backfill at 2301a67); REL-019 and R
 
 ## Next (in order)
 
-0. REL-019: scope-check script, tests and Claude PreToolUse hook (medium). Then port verbatim to swarm-deck and engineering-agent-skills.
-1. REL-013: the additive fleet contract (effort high).
-2. REL-014 (controller lease slate, reviewer-deep) and REL-016 (board adapter) in parallel. Their write paths are disjoint.
+1. REL-013: rework in the same worker session (review: 1 P1, 6 P2), then reviewer-deep re-review.
+2. REL-014 (lease slate, now also capacity narrowing and subagentId) and REL-020 (boardRef validation) in parallel; REL-016 (board) after REL-020. Write paths are disjoint.
+2b. DCK-007 and SKL-010 (scope-check ports) need a byte-identity review before merge.
 3. REL-015: the fleet inbox, after REL-014's migration.
 4. REL-017: the mock controller with sub-agent fan-out. It absorbs the worker CLI flags and the transient-retry follow-up.
 5. REL-018: the commander and two-machine fleet demo, re-recorded. Then REL-010 docs.
@@ -27,10 +27,13 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-019 (sol6.1) in the main checkout on feat/rel-019-scope-check, base 2301a67.
-- REL-013 (sol6.1) in C:/src/.worktrees/rel-013 on feat/rel-013-fleet-contract, base 2301a67.
+- REL-013 rework (sol6.1, same session) in C:/src/.worktrees/rel-013 on feat/rel-013-fleet-contract, base c07af81, head abd82f5.
 
 ## Decisions
+
+- 2026-11-27: REL-019 review Accept (no P1/P2; 38/38 cases; 394 lines vs 400). Merged at a79551e; main gates green (build, 182 tests, scope tests, mirror). Deferred P3s: the front-matter list parser is narrower than YAML (an unindented list, trailing comments and `write_paths: []` all exit 1 instead of 2, which fails closed); temp test repos are kept in %TEMP%; no tests for a NUL path or a lowercase-drive hook path; the handoff base and head are stale. Ported byte-identical to Deck (DCK-007, 9d7aa61) and Skills (SKL-010, 98b453f) on branches; local gates PASS there. Reversible.
+- 2026-11-27: REL-013 deep review Rework. P1-1: the controller deserializes the shared contract records, so the new optional fields now bind instead of 400. `boardRef` is stored with no validation, `leaseCapacity` is not narrowed, and `subagentId` is dropped; no brief owned this. Fix: the worker discloses this in the handoff. REL-014 gains the capacity narrowing (403 `capacity-not-granted`) and `subagentId` journaling. The new REL-020 (origin: review REL-013 P1-1) owns `boardRef` validation in Tasks/**, and REL-016 now depends on it. Rejected widening REL-013 into controller code because its out_of_scope forbids that. P2-1 to P2-5 and P3-1 to P3-4 are fixed in the REL-013 branch. Decision on P2-2: commander sends keep the envelope context, using reserved machine and agent id `commander` instead of omitting it, so older consumers (Deck) still accept them. P2-6: REL-015 gains concurrent same-key and concurrent-ack tests, and the REL-013 contract states that capacity narrowing runs in the acquire transaction. Scope expansions to REL-014, REL-015 and REL-016 and the new REL-020 brief have the reviewer's written concurrence (plan 12 §3.7). REL-014 budget is raised from 500 to 600. Reversible.
+- 2026-11-27: The REL-013 reviewer could not write its review file: the permission classifier denied it ("Undermining Oversight") and the reviewer asked the orchestrator to write it. Declined, because writing a file a subagent was denied would launder that permission; surfaced to the owner. The verdict and findings are recorded in this entry instead. The re-review will try to write its own file again. Open.
 
 - 2026-11-27: Applied plan 12 §5: manifest and handoff fields in plan 01; creep check in reviewer and reviewer-deep, propose-not-build and the 1.5x stop in implementers (Claude and Codex, setup, user-level and all three repos); the same rules in the sol6.1 launcher prompt, since that is what workers actually read; `out_of_scope`, `expected_diff` and `origin` backfilled into REL-010 to REL-018, DCK-005/006 and SKL-005 to SKL-009. Reversible.
 - 2026-11-27: Scope check is one brief (REL-019) built by a worker in Relay, then ported verbatim by the orchestrator to Deck and Skills as small inline briefs. Rejected three parallel builds of the same script because they would diverge. Tests are a dependency-free pwsh script (`scripts/tests/Test-CheckScope.ps1`) following the Skills precedent; the installed Pester is 3.4. Matching is ordinal case-sensitive and includes uncommitted and untracked changes, because workers cannot commit and the check runs before the orchestrator's commit. The hook finds the active brief from `SCOPE_BRIEF` or NOW.md's `assignment:` line and allows when none resolves. Reversible.
