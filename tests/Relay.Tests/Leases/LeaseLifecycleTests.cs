@@ -60,15 +60,6 @@ public sealed partial class LeaseLifecycleTests
             """));
         Assert.Equal(2067, taskConstraint.SqliteExtendedErrorCode);
 
-        var workerConstraint = Assert.Throws<SqliteException>(() => database.Query("""
-            INSERT INTO relay_leases
-                (lease_id, attempt_id, task_id, worker_id, fencing_token, acquired_at, expires_at, state)
-            SELECT 'duplicate-worker-lease', 'duplicate-worker-attempt', 'task-b', worker_id, 1,
-                acquired_at, expires_at, 'leased'
-            FROM relay_leases WHERE task_id = 'task-a';
-            """));
-        Assert.Equal(2067, workerConstraint.SqliteExtendedErrorCode);
-
         var secondClaim = await Claim(client, second);
         Assert.Equal("task-b", secondClaim.Task.TaskId);
         Assert.Equal(2L, database.Query("SELECT count(*) FROM relay_leases WHERE finished_at IS NULL;"));
@@ -475,19 +466,21 @@ public sealed partial class LeaseLifecycleTests
     }
 
     private static WebApplicationFactory<Program> CreateServer(
-        LeaseDatabase database, TimeProvider clock, int leaseSeconds = 10)
+        LeaseDatabase database, TimeProvider clock, int leaseSeconds = 10, int? capacity = null, int stallSeconds = 120)
     {
         var settings = new Dictionary<string, string?>
         {
             ["ConnectionStrings:Relay"] = database.ConnectionString,
             ["Relay:LeaseTtlSeconds"] = leaseSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["Relay:WorkerOfflineAfterSeconds"] = "60",
+            ["Relay:WorkerStallAfterSeconds"] = stallSeconds.ToString(),
             ["Relay:Operators:fixture:Bearer"] = Operator,
             ["Relay:Workspaces:fixture:WriteRoots:0"] = "src"
         };
         foreach (var worker in new[] { "worker-one", "worker-two" })
         {
             var prefix = "Relay:WorkerEnrollments:" + worker;
+            if (capacity.HasValue) settings[prefix + ":LeaseCapacity"] = capacity.Value.ToString();
             settings[prefix + ":BootstrapBearer"] = Bootstrap(worker);
             settings[prefix + ":MachineId"] = "fixture-machine";
             settings[prefix + ":AgentId"] = worker + "-agent";

@@ -14,6 +14,16 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
         using var connection = database.OpenReady();
         using var transaction = connection.BeginTransaction(deferred: false);
         var now = clock.GetUtcNow();
+        var capacity = request.LeaseCapacity ?? enrollment.LeaseCapacity;
+        using (var active = new SqliteCommand("""
+            SELECT count(*) FROM relay_leases
+            WHERE worker_id = $worker AND finished_at IS NULL AND expires_at > $now;
+            """, connection, transaction))
+        {
+            active.Parameters.AddWithValue("$worker", enrollment.WorkerId);
+            active.Parameters.AddWithValue("$now", now.UtcTicks);
+            if ((long)active.ExecuteScalar()! > capacity) throw new CapacityBelowActiveException();
+        }
         var expires = now.AddSeconds(lifetimeSeconds);
         var token = BearerCredentials.IssueWorkerToken();
         var tokenHash = BearerCredentials.Digest(token);
@@ -42,14 +52,16 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
         if (state is null)
         {
             using (var previous = new SqliteCommand("""
-                SELECT role, runtime, capabilities_json FROM relay_workers WHERE worker_id = $worker;
+                SELECT role, runtime, capabilities_json,
+                    coalesce((SELECT lease_capacity FROM relay_worker_capacity WHERE worker_id = $worker), 1)
+                FROM relay_workers WHERE worker_id = $worker;
                 """, connection, transaction))
             {
                 previous.Parameters.AddWithValue("$worker", enrollment.WorkerId);
                 using var reader = previous.ExecuteReader();
                 metadataChanged = reader.Read() &&
                     (reader.GetString(0) != request.Role || reader.GetString(1) != request.Runtime ||
-                     !new HashSet<string>(
+                     reader.GetInt32(3) != capacity || !new HashSet<string>(
                          JsonSerializer.Deserialize<string[]>(reader.GetString(2))!, StringComparer.Ordinal)
                          .SetEquals(request.Capabilities));
             }
@@ -70,6 +82,16 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
             return null;
         }
 
+        using (var saveCapacity = new SqliteCommand("""
+            INSERT INTO relay_worker_capacity (worker_id, lease_capacity) VALUES ($worker, $capacity)
+            ON CONFLICT (worker_id) DO UPDATE SET lease_capacity = excluded.lease_capacity;
+            """, connection, transaction))
+        {
+            saveCapacity.Parameters.AddWithValue("$worker", enrollment.WorkerId);
+            saveCapacity.Parameters.AddWithValue("$capacity", capacity);
+            saveCapacity.ExecuteNonQuery();
+        }
+
         if (firstMachine)
         {
             EventJournal.Append(transaction, "MachineRegistered", now,
@@ -79,7 +101,7 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
         if (metadataChanged)
         {
             EventJournal.Append(transaction, "AgentRegistered", now,
-                new { role = request.Role, runtime = request.Runtime, capabilities = request.Capabilities },
+                new { role = request.Role, runtime = request.Runtime, capabilities = request.Capabilities, leaseCapacity = capacity },
                 machineId: enrollment.MachineId, agentId: enrollment.AgentId);
         }
 
@@ -87,7 +109,7 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
             new WorkerIdentity(enrollment.WorkerId, enrollment.MachineId, enrollment.AgentId, request.Capabilities, state), state, now);
         transaction.Commit();
         return new WorkerRegistration(enrollment.WorkerId, enrollment.MachineId, enrollment.AgentId,
-            request.Capabilities, state, token, expires.UtcDateTime);
+            request.Capabilities, state, token, expires.UtcDateTime) { LeaseCapacity = capacity };
 
         void BindRegistration(SqliteCommand command)
         {
@@ -126,7 +148,9 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
         }
 
         using var command = new SqliteCommand("""
-            SELECT worker_id, machine_id, agent_id, capabilities_json, state, last_seen_at FROM relay_workers
+            SELECT worker_id, machine_id, agent_id, capabilities_json, state, last_seen_at,
+                coalesce((SELECT lease_capacity FROM relay_worker_capacity c WHERE c.worker_id = relay_workers.worker_id), 1)
+            FROM relay_workers
             WHERE token_hash = $hash AND token_expires_at > $now;
             """, connection, transaction);
         command.Parameters.AddWithValue("$hash", BearerCredentials.Digest(bearer));
@@ -145,12 +169,15 @@ public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clo
 
         return new(new WorkerIdentity(workerId, reader.GetString(1), reader.GetString(2),
             JsonSerializer.Deserialize<string[]>(reader.GetString(3))!, reader.GetString(4))
-            { LastSeenTicks = reader.GetInt64(5) }, null);
+            { LastSeenTicks = reader.GetInt64(5), LeaseCapacity = reader.GetInt32(6) }, null);
     }
 }
 
 public sealed record WorkerIdentity(string WorkerId, string MachineId, string AgentId, string[] Capabilities, string State)
 {
+    internal int LeaseCapacity { get; init; } = 1;
     internal long LastSeenTicks { get; init; }
 }
 public readonly record struct WorkerAuthentication(WorkerIdentity? Identity, string? ErrorCode);
+
+internal sealed class CapacityBelowActiveException : Exception { }

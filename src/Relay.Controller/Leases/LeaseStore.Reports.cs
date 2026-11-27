@@ -37,9 +37,9 @@ internal sealed partial class LeaseStore
                 AppendAttemptEvent(transaction, worker, attempt, now, "TaskStarted", new { leaseId });
             }
 
-            object payload = request.ProgressPercent is { } percent
-                ? new { request.Summary, progressPercent = percent }
-                : new { request.Summary };
+            var payload = new Dictionary<string, object?> { ["summary"] = request.Summary };
+            if (request.ProgressPercent is { } percent) payload["progressPercent"] = percent;
+            if (request.SubagentId is { } subagent) payload["subagentId"] = subagent;
             AppendAttemptEvent(transaction, worker, attempt, now, "TaskProgressReported", payload);
             return new StoredResponse(204, "");
         });

@@ -18,6 +18,7 @@ internal static partial class WorkerEndpoints
 
     public static void MapWorkerEndpoints(this WebApplication app)
     {
+        WorkerEnrollments.ValidateCapacities(app.Configuration);
         app.MapPost("/workers/register", RegisterAsync);
         app.MapPost("/workers/{id}/control", ControlAsync);
         // Prefer the telemetry-aware heartbeat over the earlier lease-only route.
@@ -42,8 +43,11 @@ internal static partial class WorkerEndpoints
         WorkerRegistrationRequest? registration;
         try
         {
-            registration = await JsonSerializer.DeserializeAsync<WorkerRegistrationRequest>(
-                request.Body, WireJson, request.HttpContext.RequestAborted);
+            using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: request.HttpContext.RequestAborted);
+            var capacityError = Relay.Contracts.FleetValidation.RegistrationCapacity(document.RootElement, enrollment.LeaseCapacity);
+            if (capacityError is not null)
+                return Error(capacityError == "capacity-not-granted" ? 403 : 400, capacityError, "Correct the requested lease capacity.");
+            registration = document.RootElement.Deserialize<WorkerRegistrationRequest>(WireJson);
         }
         catch (JsonException)
         {
@@ -82,6 +86,10 @@ internal static partial class WorkerEndpoints
 
             request.HttpContext.Response.Headers.CacheControl = "no-store";
             return Results.Json(response, WireJson);
+        }
+        catch (CapacityBelowActiveException)
+        {
+            return Error(409, "capacity-below-active", "Finish or expire active leases before narrowing capacity.");
         }
         catch (Exception error) when (error is SqliteException or ArgumentException or InvalidOperationException)
         {

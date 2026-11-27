@@ -3,11 +3,11 @@ using Relay.Contracts.Events;
 
 namespace Relay.Controller.Workers;
 
-internal sealed record WorkerTelemetry(JsonElement? Resources, JsonElement? Usage, bool? Exhausted, List<string> Diagnostics)
+internal sealed record WorkerTelemetry(JsonElement? Resources, JsonElement? Usage, bool? Exhausted, List<string> Diagnostics, JsonElement? Load = null)
 {
     private const long MaxInteger = 9007199254740991;
 
-    internal static WorkerTelemetry Parse(JsonElement resources, JsonElement usage, JsonElement exhausted)
+    internal static WorkerTelemetry Parse(JsonElement resources, JsonElement usage, JsonElement exhausted, JsonElement load = default)
     {
         var diagnostics = new List<string>();
         JsonElement? acceptedResources = null, acceptedUsage = null;
@@ -23,8 +23,17 @@ internal sealed record WorkerTelemetry(JsonElement? Resources, JsonElement? Usag
         }
         if (exhausted.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.True or JsonValueKind.False))
             diagnostics.Add("invalid-exhaustion-telemetry");
+        JsonElement? acceptedLoad = null;
+        if (load.ValueKind != JsonValueKind.Undefined)
+        {
+            if (Relay.Contracts.FleetValidation.Load(load))
+                acceptedLoad = JsonSerializer.SerializeToElement(
+                    load.Deserialize<Relay.Contracts.Workers.WorkerLoad>(new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            else diagnostics.Add("invalid-load-telemetry");
+        }
         return new(acceptedResources, acceptedUsage,
-            exhausted.ValueKind is JsonValueKind.True or JsonValueKind.False ? exhausted.GetBoolean() : null, diagnostics);
+            exhausted.ValueKind is JsonValueKind.True or JsonValueKind.False ? exhausted.GetBoolean() : null, diagnostics, acceptedLoad);
     }
 
     private static bool ResourcesValid(JsonElement value) =>

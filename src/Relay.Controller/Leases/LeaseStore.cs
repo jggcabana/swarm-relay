@@ -108,10 +108,11 @@ internal sealed partial class LeaseStore(RelayDatabase database, TimeProvider cl
             SELECT t.manifest_json, t.attempt_count, t.created_at
             FROM relay_tasks AS t
             WHERE t.state = 'queued'
+                AND (SELECT count(*) FROM relay_leases WHERE worker_id = $worker AND finished_at IS NULL) < $capacity
                 AND t.attempt_count < json_extract(t.manifest_json, '$.maxAttempts')
                 AND NOT EXISTS (
                     SELECT 1 FROM relay_leases AS l
-                    WHERE l.finished_at IS NULL AND (l.worker_id = $worker OR l.task_id = t.task_id)
+                    WHERE l.finished_at IS NULL AND l.task_id = t.task_id
                 )
                 AND NOT EXISTS (
                     SELECT 1 FROM relay_task_dependencies AS dep
@@ -128,6 +129,7 @@ internal sealed partial class LeaseStore(RelayDatabase database, TimeProvider cl
             LIMIT 1;
             """, connection, transaction);
         command.Parameters.AddWithValue("$worker", worker.WorkerId);
+        command.Parameters.AddWithValue("$capacity", worker.LeaseCapacity);
         command.Parameters.AddWithValue("$capabilities", JsonSerializer.Serialize(worker.Capabilities));
         using var reader = command.ExecuteReader();
         return reader.Read()

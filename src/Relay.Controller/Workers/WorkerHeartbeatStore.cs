@@ -9,7 +9,7 @@ namespace Relay.Controller.Leases;
 
 internal sealed partial class LeaseStore
 {
-    internal LeaseMutation<WorkerHeartbeat> Heartbeat(string bearer, string workerId, LeaseProof? proof,
+    internal LeaseMutation<WorkerHeartbeat> Heartbeat(string bearer, string workerId, LeaseProof[] proofs, bool plural,
         WorkerTelemetry telemetry, TimeSpan usageFreshness, TimeSpan stallAfter) =>
         Mutate(bearer, workerId, (transaction, worker, now) =>
         {
@@ -38,12 +38,23 @@ internal sealed partial class LeaseStore
                 touch.ExecuteNonQuery();
             }
 
-            var renewal = proof is null ? null : TryRenew(transaction, worker.WorkerId, proof, now, timing.Lifetime);
-            if (proof is not null && renewal is null) diagnostics.Add("stale-attempt");
+            var renewed = new List<RenewedLease>();
+            var rejected = new List<LeaseDiagnostic>();
+            foreach (var proof in proofs)
+            {
+                var result = TryRenew(transaction, worker.WorkerId, proof, now, timing.Lifetime);
+                if (result is not null) renewed.Add(result);
+                else rejected.Add(new("stale-attempt", proof.LeaseId));
+            }
+            var renewal = plural ? null : renewed.SingleOrDefault();
+            if (rejected.Count > 0) diagnostics.Add("stale-attempt");
             var payload = new Dictionary<string, object?> { ["simulated"] = false, ["exhausted"] = exhausted };
             if (telemetry.Resources is { } resources)
                 foreach (var field in resources.EnumerateObject()) payload[field.Name] = field.Value;
-            if (renewal is not null) payload["renewal"] = renewal.Response;
+            if (telemetry.Load is { } load) payload["load"] = load;
+            if (plural) payload["renewals"] = renewed.Select(r => new
+                { r.Response.LeaseId, r.TaskId, r.AttemptId, r.Response.ExpiresAt }).ToArray();
+            else if (renewal is not null) payload["renewal"] = renewal.Response;
             EventJournal.Append(transaction, "HeartbeatReceived", now, payload,
                 machineId: worker.MachineId, agentId: worker.AgentId, taskId: renewal?.TaskId,
                 attemptId: renewal?.AttemptId, correlationId: renewal?.CorrelationId);
@@ -53,6 +64,8 @@ internal sealed partial class LeaseStore
             WorkerState.JournalChange(transaction, worker, gate, now);
             return new WorkerHeartbeat(now.UtcDateTime, gate, renewal?.Response, diagnostics.ToArray())
             {
+                Renewals = plural ? renewed.Select(r => r.Response).ToArray() : null,
+                LeaseDiagnostics = plural ? rejected.ToArray() : null,
                 Usage = WorkerState.Usage(transaction, worker, now, usageFreshness),
                 ProgressState = WorkerState.Progress(transaction, worker, now, stallAfter)
             };

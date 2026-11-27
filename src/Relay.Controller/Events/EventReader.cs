@@ -4,6 +4,8 @@ using Microsoft.Data.Sqlite;
 using Relay.Contracts.Events;
 using Relay.Contracts.Tasks;
 using Relay.Controller.Persistence;
+using Relay.Controller.Workers;
+using Relay.Contracts.Workers;
 
 namespace Relay.Controller.Events;
 
@@ -60,18 +62,45 @@ public sealed class EventReader(RelayDatabase database, TimeProvider clock, ICon
             && (!int.TryParse(configuredOffline, NumberStyles.None, CultureInfo.InvariantCulture, out offlineSeconds) || offlineSeconds <= 0))
             throw new InvalidOperationException("Invalid worker freshness configuration.");
         var offlineAfter = TimeSpan.FromSeconds(offlineSeconds);
+        var configuredStall = configuration["Relay:WorkerStallAfterSeconds"];
+        var stallSeconds = 120;
+        if (configuredStall is not null
+            && (!int.TryParse(configuredStall, NumberStyles.None, CultureInfo.InvariantCulture, out stallSeconds) || stallSeconds <= 0))
+            throw new InvalidOperationException("Invalid worker stall configuration.");
         using (var command = new SqliteCommand("""
-            SELECT worker_id, machine_id, agent_id, role, runtime, capabilities_json, state, last_seen_at
-            FROM relay_workers ORDER BY worker_id;
+            SELECT worker_id, machine_id, agent_id, role, runtime, capabilities_json, state, last_seen_at,
+                coalesce((SELECT lease_capacity FROM relay_worker_capacity c WHERE c.worker_id = w.worker_id), 1),
+                (SELECT json_extract(event_json, '$.payload.load') FROM relay_events
+                 WHERE json_extract(event_json, '$.eventType') = 'HeartbeatReceived'
+                   AND json_extract(event_json, '$.machineId') = w.machine_id
+                   AND json_extract(event_json, '$.agentId') = w.agent_id
+                   AND json_type(event_json, '$.payload.load') = 'object' ORDER BY sequence DESC LIMIT 1),
+                EXISTS (SELECT 1 FROM relay_leases l WHERE l.worker_id = w.worker_id
+                    AND l.finished_at IS NULL AND l.expires_at > $now)
+            FROM relay_workers w ORDER BY worker_id;
             """, connection, transaction))
-        using (var reader = command.ExecuteReader())
+        {
+            command.Parameters.AddWithValue("$now", now.UtcTicks);
+            using var reader = command.ExecuteReader();
             while (reader.Read())
             {
                 var seen = new DateTime(reader.GetInt64(7), DateTimeKind.Utc);
+                var state = now.UtcDateTime - seen >= offlineAfter ? "offline" : reader.GetString(6);
+                var worker = new WorkerIdentity(reader.GetString(0), reader.GetString(1), reader.GetString(2), [], state);
+                var load = reader.IsDBNull(9) ? null : JsonSerializer.Deserialize<WorkerLoad>(reader.GetString(9), Wire);
+                var hasLiveLease = reader.GetBoolean(10);
                 workers.Add(new(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
                     reader.GetString(4), JsonSerializer.Deserialize<string[]>(reader.GetString(5), Wire)!,
-                    now.UtcDateTime - seen >= offlineAfter ? "offline" : reader.GetString(6), seen));
+                    state, seen)
+                {
+                    LeaseCapacity = reader.GetInt32(8), Load = load,
+                    // Observational heuristics only; neither value grants dispatch authority.
+                    Active = state == "online" && hasLiveLease
+                        && WorkerState.Progress(transaction, worker, now, TimeSpan.FromSeconds(stallSeconds)) == "active",
+                    IdleWithWork = hasLiveLease && load?.ActiveSubagents == 0
+                });
             }
+        }
         transaction.Commit();
         return new(stream, watermark, now.UtcDateTime, tasks.ToArray(), workers.ToArray());
     }
