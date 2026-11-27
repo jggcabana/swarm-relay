@@ -10,6 +10,12 @@ x-runtime: &runtime
 
 x-gateway: &gateway
   image: nginx:latest
+  # Unprivileged: the image's nginx user, no capabilities, read-only root, no entrypoint scripts.
+  user: "101:101"
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp"]
+  entrypoint: ["nginx", "-g", "daemon off;"]
   restart: "no"
   stop_grace_period: 1s
   networks: [fleet]
