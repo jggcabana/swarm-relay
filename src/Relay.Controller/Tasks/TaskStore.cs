@@ -89,7 +89,8 @@ internal sealed class TaskStore(RelayDatabase database, IConfiguration configura
         retry.Record(transaction, response);
 
         EventJournal.Append(transaction, "TaskCreated", now,
-            new TaskCreatedPayload(manifest.Title, manifest.DependsOn, manifest.RequiredCapabilities),
+            new TaskCreatedPayload(manifest.Title, manifest.DependsOn, manifest.RequiredCapabilities)
+                { BoardRef = manifest.BoardRef },
             taskId: manifest.TaskId, correlationId: manifest.CorrelationId);
 
         transaction.Commit();
