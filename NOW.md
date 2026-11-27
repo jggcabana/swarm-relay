@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T22:30+08:00   by: orchestrator
-assignment: REL-013 (docs/assignments/REL-013.md), not started
+updated: 2026-11-27T23:10+08:00   by: orchestrator
+assignment: none (orchestrator; workers on REL-019 and REL-013)
 branch: main
-state: plans recentered on the fleet model (ADR 0003); ready to start REL-013
+state: plan 12 adopted (fields, agent rules, backfill at 2301a67); REL-019 and REL-013 in flight
 
 ## Done this assignment
 
@@ -12,7 +12,7 @@ state: plans recentered on the fleet model (ADR 0003); ready to start REL-013
 
 ## Next (in order)
 
-0. Planning is closed (owner, 27 Nov); plans 11 and 12 are adopted as written. First, apply the plan 12 §5 checklist: add the template fields and agent-definition updates, backfill `out_of_scope`, `expected_diff` and `origin` into REL-010 to REL-018, and build the scope-check script and hook. Then launch REL-013.
+0. REL-019: scope-check script, tests and Claude PreToolUse hook (medium). Then port verbatim to swarm-deck and engineering-agent-skills.
 1. REL-013: the additive fleet contract (effort high).
 2. REL-014 (controller lease slate, reviewer-deep) and REL-016 (board adapter) in parallel. Their write paths are disjoint.
 3. REL-015: the fleet inbox, after REL-014's migration.
@@ -27,9 +27,14 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- none.
+- REL-019 (sol6.1) in the main checkout on feat/rel-019-scope-check, base 2301a67.
+- REL-013 (sol6.1) in C:/src/.worktrees/rel-013 on feat/rel-013-fleet-contract, base 2301a67.
 
 ## Decisions
+
+- 2026-11-27: Applied plan 12 §5: manifest and handoff fields in plan 01; creep check in reviewer and reviewer-deep, propose-not-build and the 1.5x stop in implementers (Claude and Codex, setup, user-level and all three repos); the same rules in the sol6.1 launcher prompt, since that is what workers actually read; `out_of_scope`, `expected_diff` and `origin` backfilled into REL-010 to REL-018, DCK-005/006 and SKL-005 to SKL-009. Reversible.
+- 2026-11-27: Scope check is one brief (REL-019) built by a worker in Relay, then ported verbatim by the orchestrator to Deck and Skills as small inline briefs. Rejected three parallel builds of the same script because they would diverge. Tests are a dependency-free pwsh script (`scripts/tests/Test-CheckScope.ps1`) following the Skills precedent; the installed Pester is 3.4. Matching is ordinal case-sensitive and includes uncommitted and untracked changes, because workers cannot commit and the check runs before the orchestrator's commit. The hook finds the active brief from `SCOPE_BRIEF` or NOW.md's `assignment:` line and allows when none resolves. Reversible.
+- 2026-11-27: Launched REL-013 in parallel with REL-019 in a separate worktree (disjoint paths). Rejected waiting because the gate applies at commit time: REL-013 is not committed until REL-019's script passes on it. Added a `-Worktree` option (under C:/src/.worktrees only) to the machine-local launcher. Reversible.
 
 - 2026-11-27: SwarmDeck starts now against the frozen v0.1 contract and fixtures, overriding plan 00's gate behind the Relay recovery demo. Rejected waiting because Monday's simulation needs both. Reversible: Deck switches to the REL-009 recording when it lands. ADR in swarm-deck/docs/adr/0001.
 - 2026-11-27: No Pages decision recorded, so Deck ships as a locally run, labeled replay; public Pages step parked until a decision is recorded. Reversible.
