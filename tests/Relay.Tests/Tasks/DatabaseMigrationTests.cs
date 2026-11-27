@@ -1,5 +1,5 @@
 using Microsoft.Data.Sqlite;
-using Relay.Controller.Persistence;
+using Relay.Server.Persistence;
 
 public sealed class DatabaseMigrationTests
 {

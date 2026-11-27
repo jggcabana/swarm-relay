@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Relay.Contracts;
-using Relay.Controller.Persistence;
+using Relay.Server.Persistence;
 
 public sealed class BoardRefTests
 {
@@ -97,14 +97,14 @@ public sealed class BoardRefTests
     [InlineData("", false)]
     [InlineData("  ", false)]
     [InlineData("x\ny", false)]
-    public void Controller_and_shared_pointer_path_rules_match(string input, bool expected)
+    public void Server_and_shared_pointer_path_rules_match(string input, bool expected)
     {
-        var validation = typeof(Program).Assembly.GetType("Relay.Controller.Tasks.TaskValidation")!;
+        var validation = typeof(Program).Assembly.GetType("Relay.Server.Tasks.TaskValidation")!;
         var method = validation.GetMethod("IsDisplayValue", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var controller = Assert.IsType<bool>(method.Invoke(null, [input]));
+        var server = Assert.IsType<bool>(method.Invoke(null, [input]));
         var shared = FleetValidation.Pointer(JsonSerializer.SerializeToElement(input));
-        Assert.Equal(expected, controller);
-        Assert.Equal(controller, shared);
+        Assert.Equal(expected, server);
+        Assert.Equal(server, shared);
     }
 
     private static void AssertReference(JsonElement value, string? expected)

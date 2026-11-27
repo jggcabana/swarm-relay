@@ -21,7 +21,7 @@ This contract is the interoperability baseline for SwarmRelay and SwarmDeck. The
 }
 ```
 
-The first six fields and `payload` are required. `payload` must be a JSON object. The five contextual IDs may be omitted or null unless required by the event type. IDs and event types are nonblank, case-sensitive, opaque strings. Treat an event's identity as the pair `(streamId, eventId)`. The controller persists one stream ID per database and reuses it across restarts. A stream reset assigns a new ID and starts sequence numbering at 1. Sequence is a positive, JavaScript-safe integer no greater than `9007199254740991`. A consumer's cursor may be zero before its first event.
+The first six fields and `payload` are required. `payload` must be a JSON object. The five contextual IDs may be omitted or null unless required by the event type. IDs and event types are nonblank, case-sensitive, opaque strings. Treat an event's identity as the pair `(streamId, eventId)`. The relay server persists one stream ID per database and reuses it across restarts. A stream reset assigns a new ID and starts sequence numbering at 1. Sequence is a positive, JavaScript-safe integer no greater than `9007199254740991`. A consumer's cursor may be zero before its first event.
 
 Timestamps are ISO 8601 date-times in UTC with a `Z` suffix. The authoritative ordering key is `sequence`. Context IDs and summaries may identify synthetic tasks or sanitized workloads. Exclude credentials, unredacted prompts, raw transcripts, arbitrary filesystem paths and production data.
 
@@ -93,4 +93,4 @@ The HTTP [fleet surface](task-lease-v0.1.md#additive-fleet-surface-adr-0003) def
 
 Legacy `AgentMessageSent` events containing only the original three payload fields remain accepted unchanged, including historical recipient types such as `agent`. Presence of any new fleet field selects the full fleet shape; do not mix an incomplete fleet shape into legacy traffic. Fleet sends never emit CONTROL. Message body byte limits apply to HTTP input, not to the larger journal envelope. Only `MessageAcknowledged` is a new event type. Consumers derive per-recipient receipt state from message and acknowledgement IDs; receipt never advances a task state.
 
-[Fleet cases](fixtures/fleet.json) cover additive event payloads and HTTP field shapes, independently of existing fixture files. HTTP classification cases test wire shape only; later controller assignments verify authentication, redaction, persistence and size enforcement against raw request bytes.
+[Fleet cases](fixtures/fleet.json) cover additive event payloads and HTTP field shapes, independently of existing fixture files. HTTP classification cases test wire shape only; later relay server assignments verify authentication, redaction, persistence and size enforcement against raw request bytes.

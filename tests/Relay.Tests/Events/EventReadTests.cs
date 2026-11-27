@@ -11,8 +11,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Relay.Contracts.Events;
 using Relay.Contracts.Tasks;
-using Relay.Controller.Events;
-using Relay.Controller.Persistence;
+using Relay.Server.Events;
+using Relay.Server.Persistence;
 
 public sealed partial class EventReadTests
 {
@@ -243,10 +243,10 @@ public sealed partial class EventReadTests
     private static string WorkerQuery(string method)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "Relay.Controller", "Workers", "WorkerState.cs")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "Relay.Server", "Workers", "WorkerState.cs")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        var source = File.ReadAllText(Path.Combine(directory.FullName, "src", "Relay.Controller", "Workers", "WorkerState.cs"));
+        var source = File.ReadAllText(Path.Combine(directory.FullName, "src", "Relay.Server", "Workers", "WorkerState.cs"));
         var methodStart = source.IndexOf(" " + method + "(SqliteTransaction", StringComparison.Ordinal);
         Assert.True(methodStart >= 0);
         var start = source.IndexOf("\"\"\"", methodStart, StringComparison.Ordinal) + 3;

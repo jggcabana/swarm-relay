@@ -13,7 +13,7 @@ using Microsoft.Extensions.Time.Testing;
 using Relay.Contracts.Leases;
 using Relay.Contracts.Tasks;
 using Relay.Contracts.Workers;
-using Relay.Controller.Persistence;
+using Relay.Server.Persistence;
 
 public sealed partial class LeaseLifecycleTests
 {

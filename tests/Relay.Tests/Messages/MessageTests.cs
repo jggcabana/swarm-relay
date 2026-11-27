@@ -11,7 +11,7 @@ using Microsoft.Extensions.Time.Testing;
 using Relay.Contracts.Events;
 using Relay.Contracts.Messages;
 using Relay.Contracts.Workers;
-using Relay.Controller;
+using Relay.Server;
 
 public sealed class MessageTests
 {

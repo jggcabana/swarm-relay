@@ -15,6 +15,6 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
     <ProjectReference Include="../../../src/Relay.Board/Relay.Board.csproj" />
-    <ProjectReference Include="../../../src/Relay.Controller/Relay.Controller.csproj" />
+    <ProjectReference Include="../../../src/Relay.Server/Relay.Server.csproj" />
   </ItemGroup>
 </Project>

@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Relay.Contracts.Workers;
-using Relay.Controller.Workers;
+using Relay.Server.Workers;
 
 public sealed partial class WorkerRegistrationTests
 {

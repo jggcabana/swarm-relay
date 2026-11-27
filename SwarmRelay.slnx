@@ -2,8 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/Relay.Board/Relay.Board.csproj" />
     <Project Path="src/Relay.Contracts/Relay.Contracts.csproj" />
-    <Project Path="src/Relay.Controller/Relay.Controller.csproj" />
-    <Project Path="src/Relay.Worker/Relay.Worker.csproj" />
+    <Project Path="src/Relay.Server/Relay.Server.csproj" />
+    <Project Path="src/Relay.Simulator/Relay.Simulator.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Relay.Tests/Board/Relay.Board.Tests.csproj" />
