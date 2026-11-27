@@ -1,22 +1,22 @@
 {
   "assignment": "REL-011",
-  "sourceCommit": "213563a07377c5050acd174499d486feb931d653",
-  "sourceWorktreeDirty": true,
-  "scriptSha256": "11a8a8620b67b37a456611dc518b73d8a2ee243a2697e706e2e9ae54d09cfef1",
+  "sourceCommit": "1b04cf04c54b383716d4cb739ff9a264203e8117",
+  "sourceWorktreeDirty": false,
+  "scriptSha256": "6c59cfe810f6c97062244064f4bc99a817bd2dbde26d6865b91886bc8d5cfd09",
   "composeSha256": "33bc3e614fa6d9e24c1c7bfa3e02feee7a5c5c6ca16ce192867db4aa40d9f12c",
-  "recordedAt": "2026-11-27T16:54:10.2239300Z",
-  "elapsedSeconds": 38.21,
+  "recordedAt": "2026-11-27T16:55:01.9985488Z",
+  "elapsedSeconds": 39.09,
   "synthetic": true,
-  "streamId": "f8d91161d5cf4d30ad03c4a0cffad322",
-  "eventCount": 97,
-  "eventsSha256": "524bdba58c2fa8caa4a9a47502cc1b16f6ca750416b2f991aaa9b33129d12cad",
+  "streamId": "1a0b3280b3624ef9880886e8cb221f9d",
+  "eventCount": 99,
+  "eventsSha256": "f63c4878616b2dcd7cdbe356e0c1093968d492c12d7c552ba814c8ab4ea3a976",
   "docker": {
     "server": "29.9.3",
     "cgroupVersion": "2"
   },
   "isolation": {
-    "partitionedAt": "2026-11-27T16:53:42.1120095+00:00",
-    "healedAt": "2026-11-27T16:53:52.0553381+00:00",
+    "partitionedAt": "2026-11-27T16:54:33.1743017+00:00",
+    "healedAt": "2026-11-27T16:54:43.8740152+00:00",
     "partitionMechanism": "docker network disconnect relay-compose-demo_fleet (machine-one network namespace)",
     "zombieMechanism": "docker pause (cgroup freezer) on machine-one"
   },
@@ -25,19 +25,19 @@
     "samples": [
       {
         "label": "machine-one holding a lease",
-        "at": "2026-11-27T16:53:41.9356065Z",
+        "at": "2026-11-27T16:54:32.9096143Z",
         "containers": [
           {
             "name": "relay-compose-demo-machine-one-1",
-            "cpuPercent": "2.51%",
-            "memoryUsage": "18.66MiB / 7.642GiB",
+            "cpuPercent": "2.23%",
+            "memoryUsage": "18.69MiB / 7.642GiB",
             "memoryPercent": "0.24%",
             "pids": "13"
           },
           {
             "name": "relay-compose-demo-relay-1",
-            "cpuPercent": "5.74%",
-            "memoryUsage": "38.23MiB / 7.642GiB",
+            "cpuPercent": "8.98%",
+            "memoryUsage": "38.55MiB / 7.642GiB",
             "memoryPercent": "0.49%",
             "pids": "26"
           }
@@ -45,48 +45,48 @@
       },
       {
         "label": "machine-one frozen",
-        "at": "2026-11-27T16:53:57.3692476Z",
+        "at": "2026-11-27T16:54:49.1473622Z",
         "containers": [
           {
             "name": "relay-compose-demo-machine-two-1",
-            "cpuPercent": "4.26%",
-            "memoryUsage": "23.17MiB / 7.642GiB",
+            "cpuPercent": "4.03%",
+            "memoryUsage": "23.25MiB / 7.642GiB",
             "memoryPercent": "0.30%",
             "pids": "13"
           },
           {
             "name": "relay-compose-demo-machine-one-1",
             "cpuPercent": "0.00%",
-            "memoryUsage": "21.01MiB / 7.642GiB",
-            "memoryPercent": "0.27%",
-            "pids": "13"
+            "memoryUsage": "21.52MiB / 7.642GiB",
+            "memoryPercent": "0.28%",
+            "pids": "14"
           },
           {
             "name": "relay-compose-demo-relay-1",
-            "cpuPercent": "2.32%",
-            "memoryUsage": "49.93MiB / 7.642GiB",
-            "memoryPercent": "0.64%",
+            "cpuPercent": "0.85%",
+            "memoryUsage": "51.45MiB / 7.642GiB",
+            "memoryPercent": "0.66%",
             "pids": "26"
           }
         ]
       },
       {
         "label": "after recovery",
-        "at": "2026-11-27T16:54:10.1565951Z",
+        "at": "2026-11-27T16:55:01.9626604Z",
         "containers": [
           {
             "name": "relay-compose-demo-machine-two-1",
-            "cpuPercent": "3.21%",
-            "memoryUsage": "24.88MiB / 7.642GiB",
+            "cpuPercent": "3.52%",
+            "memoryUsage": "25.18MiB / 7.642GiB",
             "memoryPercent": "0.32%",
             "pids": "12"
           },
           {
             "name": "relay-compose-demo-relay-1",
-            "cpuPercent": "1.08%",
-            "memoryUsage": "51.05MiB / 7.642GiB",
-            "memoryPercent": "0.65%",
-            "pids": "25"
+            "cpuPercent": "1.98%",
+            "memoryUsage": "52.23MiB / 7.642GiB",
+            "memoryPercent": "0.67%",
+            "pids": "26"
           }
         ]
       }
@@ -112,7 +112,7 @@
     "docker unpause relay-compose-demo-machine-one-1",
     "docker compose --project-directory C:\\src\\.worktrees\\r011 -p relay-compose-demo stop -t 2 machine-one",
     "docker exec relay-compose-demo-machine-one-gw-1 curl -X POST http://127.0.0.1:5080/workers/register [synthetic bearer, JSON body]",
-    "docker exec relay-compose-demo-machine-one-gw-1 curl -X POST http://127.0.0.1:5080/leases/d291be6befa44563ae2ba29fddaea983/complete [synthetic bearer, JSON body]",
+    "docker exec relay-compose-demo-machine-one-gw-1 curl -X POST http://127.0.0.1:5080/leases/09f84d50a9c543dc949aab58660acdaa/complete [synthetic bearer, JSON body]",
     "docker ps --filter label=com.docker.compose.project=relay-compose-demo --format {{.Names}}",
     "docker stats --no-stream --format {{json .}} relay-compose-demo-machine-two-1 relay-compose-demo-relay-1"
   ]
