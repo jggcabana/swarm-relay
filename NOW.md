@@ -1,5 +1,5 @@
 # NOW
-updated: 2026-11-27T04:10+08:00   by: codex
+updated: 2026-11-27T09:58+08:00   by: codex
 assignment: REL-005 (docs/assignments/REL-005.md)
 branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: 4fc2e9c0f88c44fbf51986bfec738f57bed0fb64
 state: in-progress
@@ -12,8 +12,9 @@ state: in-progress
 
 ## Next (in order)
 
-1. Independently review REL-005 (high effort), progress and fenced completion.
-2. Continue to REL-006 (medium effort), worker control and telemetry.
+1. Resume REL-005 (high effort) with the progress authority regression requested by the independent review.
+2. Reverify, obtain independent re-review, then integrate and publish the verified REL-005 checkpoint.
+3. Continue with REL-006 (medium effort), worker control and telemetry.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -75,4 +76,5 @@ state: in-progress
 - REL-004 implementation and renewal replay fix: build PASS with zero warnings, 38 tests PASS, and 63 JSON contract cases parsed. Independent re-review accepted.
 - REL-004 integrated: build PASS, 38 tests PASS. Loopback renewal, persisted expiry in replay, contention, and independent merge checks PASS.
 - REL-004 published checkpoint hosted CI, commit identity, and gitleaks: PASS.
-- REL-005 handoff: build PASS, 46 tests PASS, and redacted all-history scan PASS. A targeted expiry mutation failed at its intended assertion and the original source was restored. Independent review pending.
+- REL-005 handoff: build PASS, 46 tests PASS, and redacted all-history scan PASS. A targeted expiry mutation failed at its intended assertion and the original source was restored. Independent review recorded one P3 coverage finding.
+- Session paused at owner request. Worktree clean before this checkpoint. The committed rework verdict is d3cc2ecaef921cb06f73e3d3e02b313aa72a81c6. See docs/handoffs/SESSION-2026-11-27.md.
