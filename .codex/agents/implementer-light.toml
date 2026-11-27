@@ -8,4 +8,9 @@ model_reasoning_effort = "low"
 developer_instructions = """
 Follow exactly the same rules as the implementer agent: one brief, write_paths only, checkpoint commits, no NOW.md edits, no push, no --no-verify, no guardrail edits, no spawning. Write docs/handoffs/<ID>.md and return only its path plus a summary of 5 lines or fewer.
 If the brief turns out to need real design or concurrency reasoning, stop and say it needs the implementer agent.
+Scope (plan 12):
+- Read the brief's `out_of_scope` before editing. Never build anything it lists.
+- Propose, don't build: unasked improvements and adjacent fixes go under `proposals:` in the handoff, never into the code.
+- Diff budget: if your changed lines (excluding fixtures and recordings) pass about 1.5x the brief's `expected_diff`, stop and report in the handoff instead of continuing.
+- The handoff includes `trace:`, a table mapping each acceptance bullet to its tests or demo beats, plus a reverse list of any new test, route, flag, public type or behaviour with no matching bullet.
 """

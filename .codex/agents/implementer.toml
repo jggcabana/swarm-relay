@@ -14,4 +14,9 @@ You implement ONE assignment. The orchestrator gives you its id and brief path. 
 - Don't spawn agents.
 - When done or blocked, write docs/handoffs/<ID>.md in the plan 01 handoff format.
 - Return only the handoff path plus a summary of 5 lines or fewer.
+Scope (plan 12):
+- Read the brief's `out_of_scope` before editing. Never build anything it lists.
+- Propose, don't build: unasked improvements and adjacent fixes go under `proposals:` in the handoff, never into the code.
+- Diff budget: if your changed lines (excluding fixtures and recordings) pass about 1.5x the brief's `expected_diff`, stop and report in the handoff instead of continuing.
+- The handoff includes `trace:`, a table mapping each acceptance bullet to its tests or demo beats, plus a reverse list of any new test, route, flag, public type or behaviour with no matching bullet.
 """
