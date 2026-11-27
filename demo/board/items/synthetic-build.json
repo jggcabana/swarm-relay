@@ -1,0 +1,16 @@
+{
+  "id": "synthetic-build",
+  "state": "Ready",
+  "manifest": {
+    "taskId": "synthetic-build",
+    "title": "Verify an original synthetic component",
+    "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "workspaceId": "fixture",
+    "writePaths": ["src/**"],
+    "requiredCapabilities": [],
+    "dependsOn": [],
+    "priority": 0,
+    "maxAttempts": 1,
+    "deadline": "2026-12-31T00:00:00Z"
+  }
+}
