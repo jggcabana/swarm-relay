@@ -25,10 +25,11 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-015 (sol6.1) in C:/src/.worktrees/rel-015 on feat/rel-015-fleet-inbox, base 04236db.
 - REL-017 (sol6.1) in C:/src/.worktrees/rel-017 on feat/rel-017-mock-controller, base 2569a22.
 
 ## Decisions
+
+- 2026-11-27: REL-015 review Accept (365/365 plus 4; 518 lines against 550; real concurrent same-key and ack tests). Merged at f777334. The cut-rule gate is met: REL-014 and REL-015 are green before Sunday noon. Deferred P3s: the bootstrap credential is tested only on POST /messages; MessageStore opens the write transaction before authenticating; worker-to-commander and builder-role sends are untested.
 
 - 2026-11-27: REL-017 starts in parallel with REL-015 (owner: maximize throughput). It works only in src/Relay.Worker/** and tests/Relay.Tests/Worker/**, so the paths are disjoint, and it codes against the frozen REL-013 messages contract. REL-015 is merged into the REL-017 branch before its final gates, as was done for REL-016 with REL-020. Reversible.
 
