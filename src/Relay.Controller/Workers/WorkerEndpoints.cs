@@ -6,17 +6,23 @@ using Relay.Controller.Security;
 
 namespace Relay.Controller.Workers;
 
-internal static class WorkerEndpoints
+internal static partial class WorkerEndpoints
 {
     private static readonly JsonSerializerOptions WireJson = new(JsonSerializerDefaults.Web)
     {
         PropertyNameCaseInsensitive = false,
+        NumberHandling = JsonNumberHandling.Strict,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         AllowDuplicateProperties = false
     };
 
-    public static void MapWorkerEndpoints(this WebApplication app) =>
+    public static void MapWorkerEndpoints(this WebApplication app)
+    {
         app.MapPost("/workers/register", RegisterAsync);
+        app.MapPost("/workers/{id}/control", ControlAsync);
+        // Prefer the telemetry-aware heartbeat over the earlier lease-only route.
+        app.MapPost("/workers/{id}/heartbeat", TelemetryHeartbeatAsync).WithOrder(-1);
+    }
 
     private static async Task<IResult> RegisterAsync(HttpRequest request, WorkerEnrollments enrollments, WorkerStore workers)
     {

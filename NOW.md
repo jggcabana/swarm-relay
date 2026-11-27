@@ -12,8 +12,8 @@ state: REL-005 integrated
 
 ## Next (in order)
 
-1. REL-006 (medium effort), worker control and telemetry. Branch feat/rel-006-worker-control from main.
-2. REL-007 deterministic mock worker. Then REL-008 and REL-009 (recorded events.jsonl for Deck).
+1. REL-007 deterministic mock worker. Branch feat/rel-007-mock-worker.
+2. REL-008 ordered events and snapshots (revisit heartbeat json_extract scans). REL-009 two-worker failure and recovery with recorded events.jsonl for Deck.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -30,6 +30,9 @@ state: REL-005 integrated
 - 2026-11-27: The worker sandbox denies .git writes and PowerShell 7. The orchestrator creates assignment branches, runs the mirror check, and commits worker changes after verifying them. Workers edit files only. Rejected widening the sandbox's writable roots because that loosens a security control. Reversible. Cost: no intra-run wip checkpoints.
 - 2026-11-27: REL-005 rework (4 negative progress tests, test-only) verified locally: build 0 warnings, 50/50 tests. Committed f6e11b0. Re-review by reviewer-deep: Accept, with only a P3 to fix the stale handback header, now fixed. Merged to main.
 - 2026-11-27: The worker sandbox also denies user-level NuGet.Config and the Windows Event Log, so plain dotnet build and test fail inside it. Workers run `dotnet build --no-restore` and targeted tests; the orchestrator runs the full gates. Reversible.
+- 2026-11-27 (delegated shared-schema approval, flag in handoff): approved the additive REL-006 contract change, HeartbeatReceived `payload.exhausted` plus heartbeat response `progressState` and `usage` and the worker control route. Scope expansion: REL-006 may edit docs/contracts/event-v0.1.md and task-lease-v0.1.md to document it. Rejected a v0.2 bump because the change is additive and optional. Reversible by reviewed revision. The Deck contract copy is refreshed in a later Deck assignment.
+- 2026-11-27: REL-006 review Accept, with P2 rework required before merge. A malformed optional `exhausted` field or an unknown top-level heartbeat property must keep liveness and return a diagnostic, not a 400. Deferred the P2 unindexed json_extract journal scans per heartbeat, acceptable at demo scale; revisit in REL-008 snapshots. Reversible.
+- 2026-11-27: REL-006 P2 rework verified by orchestrator diff inspection (narrow: diagnostics replace 400 for bad exhausted/unknown fields; additive contract docs and fixture) plus 79/79 tests. Accepted without a second subagent review to keep the lane moving; the original independent review covered the rest. Merged.
 - 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
