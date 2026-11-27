@@ -2,7 +2,7 @@
 updated: 2026-11-27T23:10+08:00   by: orchestrator
 assignment: none (orchestrator; workers on REL-019 and REL-013)
 branch: main
-state: REL-019 (a79551e) and REL-013 (f5ff69f) merged; REL-014 and REL-020 in flight
+state: REL-013, 014, 016, 019, 020 and 021 merged (main 04236db, 357+4 tests); REL-015 in flight
 
 ## Done this assignment
 
@@ -25,11 +25,13 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-014 round-2 deep re-review, head 72a7b63 (rework: 357 tests, 0 warnings).
-- REL-021 review, head fa82df6 (55/55 scope cases).
-- Deck DCK-008 review, head d566bea (220 specs).
+- REL-015 (sol6.1) in C:/src/.worktrees/rel-015 on feat/rel-015-fleet-inbox, base 04236db.
 
 ## Decisions
+
+- 2026-11-27: REL-014 round-2 deep review Accept (357/357, 0 warnings, 1.10x). Merged at 04236db and pushed. Deferred P3s: the snapshot load lookup compares json_extract with a TEXT column and loses the full index, about 410 ms per snapshot at 160k heartbeats against single-digit ms at demo scale; use `= +w.machine_id` in a later brief. `Active` is `state == online`, so draining or paused workers show inactive, as the contract words it, but the draining case is untested. Reversible.
+- 2026-11-27: REL-021 review Accept (55/55; exemption exact; the hook gets no exemption). Merged at b7bc32d. Re-ported byte-identical to Deck (2fed8ef) and Skills (e40c7ed) on main, 55/55 in each; the upstream review covers the copy. Deferred P3: `[Environment]::Exit(2)` ends a host that dot-sources the script. Reversible.
+- 2026-11-27: Deck DCK-008 review Accept (220/220; contract copy SHA1-identical to Relay c2ea7a2). Merged and pushed to Deck main (2fed8ef includes it). Deferred P3s: the hardcoded skipped-count 53 in a spec log line, and the unbounded acknowledgement array (fine at replay scale).
 
 - 2026-11-27: REL-016 review Accept (Board 4/4 and 333/333 after merging REL-020; 607 lines vs 500, 1.21x). The nested test project at tests/Relay.Tests/Board/, which uses `.cs.source` and a `.build/` output, is accepted as is. The reviewer concurred with an optional later move to tests/Relay.Board.Tests/**; deferred. Accepted P2 as a documented limitation: Failed board items carry no headCommit or legs, because TaskFailed has only reason and retryable. A contract/controller follow-up is needed if Deck or the demo needs them. Deferred P3: a retryable failure briefly marks the item Failed until the next assignment, and the console path is untested. Merged and pushed at c065db4. Reversible.
 - 2026-11-27: Deck DCK-005 review Accept (140 tests, smoke PASS twice, 1.33x of budget). Merged and pushed to Deck main d92bcd3. Deferred P3s: the smoke checks the label in index.html, not per-view, which app.spec covers; the unguarded cleanup in finally.
