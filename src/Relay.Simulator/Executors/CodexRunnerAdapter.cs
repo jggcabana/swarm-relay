@@ -165,7 +165,7 @@ public sealed partial class CodexRunnerAdapter(IProcessRunner processes, CodexRu
 
 public sealed record CodexRunnerOptions
 {
-    public string CodexPath { get; init; } = OperatingSystem.IsWindows() ? "codex.cmd" : "codex";
+    public string CodexPath { get; init; } = "codex";
     public string Model { get; init; } = "gpt-6.1-sol";
     public string PythonPath { get; init; } = "python";
     public string VerifyCommandDisplay => "python -I -m unittest discover -s tests -t .";
