@@ -17,11 +17,11 @@ try {
             foreach ($message in $page.messages) {
                 $ack = Invoke-RestMethod "$BaseUrl/messages/$($message.messageId)/ack" -Method Post -Headers $headers -TimeoutSec 2
                 if ($ack.recipientId -ne 'commander') { throw 'Wrong recipient.' }
-                $acks[$message.messageId] = @{ messageId = $message.messageId; type = $message.type }
+                $acks[$message.messageId] = @{ messageId = $message.messageId; type = $message.type; senderId = $message.senderId; acknowledgement = $ack }
             }
             $after = $page.nextAfter
             $temporary = $Receipt + '.tmp'
-            @{ streamId = $stream; after = $after; acknowledgements = @($acks.Values) } |
+            @{ principal = 'fleetReader'; processId = $PID; streamId = $stream; after = $after; acknowledgements = @($acks.Values) } |
                 ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $temporary -Encoding utf8NoBOM
             Move-Item -LiteralPath $temporary -Destination $Receipt -Force
         } catch { Start-Sleep -Milliseconds 200 } # Relay restart is expected; never print HTTP bodies.
