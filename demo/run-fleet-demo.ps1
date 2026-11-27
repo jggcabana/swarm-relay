@@ -14,9 +14,12 @@ $run = Join-Path $PSScriptRoot ('.runs/fleet-' + [guid]::NewGuid().ToString('N')
 $processes = [Collections.Generic.List[object]]::new()
 $beats = [Collections.Generic.List[string]]::new()
 $commands = [Collections.Generic.List[string]]::new()
+$imports = [Collections.Generic.List[int]]::new()
 $operator = 'synthetic-fleet-operator-only'
+$readerOperator = 'synthetic-fleet-reader-only'
 $secrets = [Collections.Generic.List[string]]::new()
 $secrets.Add($operator)
+$secrets.Add($readerOperator)
 $dllRoot = Join-Path $root 'src'
 $relayDll = Join-Path $dllRoot 'Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll'
 $workerDll = Join-Path $dllRoot 'Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll'
@@ -26,6 +29,7 @@ $receipt = Join-Path $run 'commander.json'
 $config = @{
     ConnectionStrings__Relay = "Data Source=$(Join-Path $run 'relay.db')"
     Relay__Operators__fleet__Bearer = $operator
+    Relay__Operators__fleetReader__Bearer = $readerOperator
     Relay__Workspaces__synthetic__WriteRoots__0 = 'src'
     Relay__LeaseTtlSeconds = '12'; Relay__WorkerOfflineAfterSeconds = '30'
     Relay__WorkerTokenTtlSeconds = '600'
@@ -90,10 +94,10 @@ function Start-Relay {
     } 'relay ready' 10
     return $owned
 }
-function Start-Machine([string]$Id, [string]$Behavior) {
+function Start-Machine([string]$Id, [string]$Behavior, [int]$TickMs = 1000) {
     $arguments = @($workerDll, $baseUrl, $Id, $Behavior, '7', '--controller', '--capacity', '3', '--budget', '100000',
-        '--task-timeout-seconds', '100', '--run-timeout-seconds', '140', '--tick-ms', '1000')
-    $commands.Add("dotnet Relay.Worker.dll $Id $Behavior --controller --capacity 3 [bounded synthetic execution]")
+        '--task-timeout-seconds', '100', '--run-timeout-seconds', '140', '--tick-ms', "$TickMs")
+    $commands.Add("dotnet Relay.Worker.dll $Id $Behavior --controller --capacity 3 --tick-ms $TickMs [bounded synthetic execution]")
     return Start-Owned dotnet $arguments
 }
 function Sync-Board([int]$Expected) {
@@ -102,6 +106,7 @@ function Sync-Board([int]$Expected) {
     Assert-Fleet ($owned.Process.WaitForExit(10000)) 'board adapter bounded'
     Assert-Fleet ($owned.Process.ExitCode -eq 0) 'board adapter exit'
     Assert-Fleet ($owned.Out.GetAwaiter().GetResult().Trim() -eq "Imported $Expected item(s).") 'board import count'
+    $imports.Add($Expected) # Actual stdout was checked above; preserve the observed count.
 }
 function Add-Items([string]$Prefix, [int]$Count) {
     foreach ($n in 1..$Count) {
@@ -142,7 +147,7 @@ try {
     $initialize = Start-Owned dotnet @($relayDll, '--initialize-db') $config
     Assert-Fleet ($initialize.Process.WaitForExit(10000) -and $initialize.Process.ExitCode -eq 0) 'database initialized'
     $relay = Start-Relay
-    $commander = Start-Owned pwsh @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'fleet-commander.ps1'), '-BaseUrl', $baseUrl, '-Receipt', $receipt) @{ RELAY_FLEET_OPERATOR = $operator }
+    $commander = Start-Owned pwsh @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'fleet-commander.ps1'), '-BaseUrl', $baseUrl, '-Receipt', $receipt) @{ RELAY_FLEET_OPERATOR = $readerOperator }
     $commands.Add('pwsh demo/fleet-commander.ps1 [operator inbox reader, synthetic environment]')
     Record 'simulated machines on one host: relay, board adapter, commander reader and two capacity-3 controllers.'
     Add-Items work 6
@@ -154,7 +159,7 @@ try {
     Wait-Until { $w = Worker fleet-one; $null -ne $w.load -and $w.load.activeSubagents -eq 3 } 'first full slate'
     $lost = @(1..3 | ForEach-Object { Inspect "work-$_" })
     Assert-Fleet (@($lost | Where-Object { $_.attempts[0].workerId -eq 'fleet-one' }).Count -eq 3) 'lost slate has three leases'
-    $two = Start-Machine fleet-two Success
+    $two = Start-Machine fleet-two Success 3000
     Wait-Until { $w = Worker fleet-two; $null -ne $w.load -and $w.load.activeSubagents -eq 3 } 'second full slate'
     $loads = @((Worker fleet-one), (Worker fleet-two))
     foreach ($worker in $loads) {
@@ -162,9 +167,17 @@ try {
     }
     Record 'Both slates filled: three assigned tasks and three visible sub-agents per controller.'
     $renewed = @(1..3 | ForEach-Object { (Inspect "work-$_").attempts[0] })
+    foreach ($n in 0..2) { Assert-Fleet ([DateTimeOffset]$renewed[$n].expiresAt -gt [DateTimeOffset]$lost[$n].attempts[0].expiresAt) 'lost slate renewed before kill' }
     Stop-Owned $one
     $exitedAt = [DateTimeOffset]::UtcNow
     foreach ($attempt in $renewed) { Assert-Fleet ([DateTimeOffset]$attempt.expiresAt -gt $exitedAt) 'lost machine held live leases at exit' }
+    $token = Register fleet-one
+    Wait-Until { $t = Inspect work-1; $t.attempts.Count -eq 2 -and $t.attempts[1].state -eq 'leased' } 'live replacement'
+    $old = $lost[0].attempts[0]
+    $result = @{ fencingToken = $old.fencingToken; baseCommit = ('a' * 40); headCommit = ('a' * 40); outcome = 'succeeded'
+        summary = 'Synthetic late outcome'; verification = @(@{ command = 'synthetic execution'; status = 'PASS' }) }
+    $rejected = Request POST "/leases/$($old.leaseId)/complete" $token $result 'fleet-late-result' 409
+    Assert-Fleet ($rejected.code -eq 'stale-attempt' -and (Inspect work-1).attempts[1].state -eq 'leased') 'late result fenced while replacement live'
     Wait-Until { @((Request GET /snapshot).tasks | Where-Object state -ne 'completed').Count -eq 0 } 'whole slate recovery'
     $recoveries = @()
     foreach ($task in $lost) {
@@ -174,12 +187,6 @@ try {
         $recoveries += $current.attempts[1]
     }
     Stop-Owned $two
-    $token = Register fleet-one
-    $old = $lost[0].attempts[0]
-    $result = @{ fencingToken = $old.fencingToken; baseCommit = ('a' * 40); headCommit = ('a' * 40); outcome = 'succeeded'
-        summary = 'Synthetic late outcome'; verification = @(@{ command = 'synthetic execution'; status = 'PASS' }) }
-    $rejected = Request POST "/leases/$($old.leaseId)/complete" $token $result 'fleet-late-result' 409
-    Assert-Fleet ($rejected.code -eq 'stale-attempt') 'late result fenced'
     Record 'Killed machine with three live leases; whole slate requeued to survivor with higher fences; harness late result rejected.'
     Sync-Board 0
     foreach ($n in 1..6) {
@@ -213,7 +220,9 @@ try {
     Assert-Fleet ($idle.load.activeSubagents -eq 0 -and $idle.load.subagents.Count -eq 0) 'idle load is explicitly empty'
     Record 'idle-with-work flagged for a live three-lease slate reporting zero active sub-agents.'
     Stop-Owned $two
+    Sync-Board 0
     Stop-Owned $commander
+    $readerReceipt = Get-Content $receipt -Raw | ConvertFrom-Json
     $pending = Request POST /messages $operator @{ type = 'QUESTION'; recipientType = 'commander'; recipientId = 'commander'; summary = 'Synthetic restart persistence probe' } 'restart-message' 201
     $before = Request GET /snapshot
     $leasesBefore = @(1..3 | ForEach-Object { (Inspect "idle-$_").attempts[0] })
@@ -222,8 +231,10 @@ try {
     $after = Request GET /snapshot
     Assert-Fleet ($after.streamId -eq $before.streamId -and $after.lastSequence -eq $before.lastSequence) 'restart stream and watermark'
     Assert-Fleet ((ConvertTo-Json $after.tasks -Depth 15 -Compress) -ceq (ConvertTo-Json $before.tasks -Depth 15 -Compress)) 'restart tasks unchanged'
+    $leasesAfter = @()
     foreach ($n in 1..3) {
         $attempt = (Inspect "idle-$n").attempts[0]
+        $leasesAfter += $attempt
         Assert-Fleet ($attempt.leaseId -eq $leasesBefore[$n - 1].leaseId -and $attempt.state -eq 'leased' -and [DateTimeOffset]$attempt.expiresAt -gt [DateTimeOffset]::UtcNow) 'restart retains live lease'
     }
     $inbox = Request GET /messages/inbox
@@ -242,7 +253,9 @@ try {
         commanderSha256 = (Get-FileHash (Join-Path $PSScriptRoot 'fleet-commander.ps1') -Algorithm SHA256).Hash.ToLowerInvariant()
         eventsSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($export))).ToLowerInvariant()
         commands = @($commands); fullLoads = $loads; idleLoad = $idle; lostAttempts = $renewed; recoveredAttempts = $recoveries; processExitedAt = $exitedAt.ToString('O')
-        restart = @{ before = $before; after = $after; leases = $leasesBefore; pendingMessageId = $pending.messageId }
+        importCounts = @($imports); boardItems = @(Get-ChildItem (Join-Path $board 'items/*.json') | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json })
+        reader = $readerReceipt; readerProcessId = $commander.Process.Id
+        restart = @{ before = $before; after = $after; leases = $leasesBefore; leasesAfter = $leasesAfter; pendingMessageId = $pending.messageId }
     }
     $metadata = ConvertTo-Json $provenance -Depth 25
     $transcript = "# REL-018 fleet demonstration`n`nSimulated machines on one host. Source: $source; clean worktree.`n`n" + ($beats -join "`n") + "`n"
