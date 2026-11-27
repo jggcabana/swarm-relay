@@ -28,6 +28,7 @@ public sealed partial class WorkerRegistrationTests
         await SubmitControllerTask(relay, "second-task");
         await SubmitControllerTask(relay, "waiting-task");
         database.Query("UPDATE relay_tasks SET attempt_count = 1 WHERE task_id = 'synthetic-control-task';");
+        await SubmitControllerMessage(relay);
         using var inbox = new ScriptedInbox(relay);
         using var client = new HttpClient(inbox) { BaseAddress = relay.BaseAddress };
         var worker = new MockWorker(client, clock, MockOptions(behavior) with
@@ -39,9 +40,10 @@ public sealed partial class WorkerRegistrationTests
         {
             clock.Advance(TimeSpan.FromSeconds(1));
             await worker.TickAsync(Cancellation);
-            if (i == 1)
+            if (i == 0)
             {
-                Assert.Equal(2L, database.Query("SELECT count(*) FROM relay_leases WHERE finished_at IS NULL;"));
+                Assert.Equal(behavior == MockBehavior.Exhaustion ? 0L : 2L,
+                    database.Query("SELECT count(*) FROM relay_leases WHERE finished_at IS NULL;"));
                 Assert.Equal(behavior == MockBehavior.IdleWithWork ? 0 : 2,
                     inbox.Loads.Last().GetProperty("activeSubagents").GetInt32());
                 Assert.Equal(2, inbox.Loads.Last().GetProperty("assignedTasks").GetInt32());
@@ -54,10 +56,12 @@ public sealed partial class WorkerRegistrationTests
         Assert.Equal(behavior is MockBehavior.Stall or MockBehavior.IdleWithWork,
             inbox.Messages.Any(m => m.Type == "QUESTION"));
         Assert.True(inbox.Acks > 0);
+        Assert.Equal(1L, CountEvents(database, "MessageAcknowledged"));
+        Assert.True(CountEvents(database, "AgentMessageSent") >= 3);
         Assert.True(inbox.Loads.Count > 0);
         Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'TaskProgressReported' AND json_extract(event_json, '$.payload.subagentId') IS NULL;"));
         Assert.Equal("controller", database.Query("SELECT json_extract(event_json, '$.payload.role') FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'AgentRegistered' LIMIT 1;"));
-        Assert.Equal("opus-5.5/medium (simulated)", database.Query("SELECT json_extract(event_json, '$.payload.runtime') FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'AgentRegistered' LIMIT 1;"));
+        Assert.Equal("opus-5.5 medium (simulated)", database.Query("SELECT json_extract(event_json, '$.payload.runtime') FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'AgentRegistered' LIMIT 1;"));
         Assert.Equal(steps, inbox.ProgressByTask.GetValueOrDefault("synthetic-control-task"));
         Assert.Equal(1L, CountEvents(database, "AgentRegistered"));
         Assert.Equal(2L, database.Query("SELECT fencing_token FROM relay_leases WHERE task_id = 'synthetic-control-task' LIMIT 1;"));
@@ -70,6 +74,22 @@ public sealed partial class WorkerRegistrationTests
     }
 
     [Fact]
+    public async Task Controller_registration_rejection_reports_status_and_error_code()
+    {
+        using var database = new WorkerDatabase();
+        var clock = new FakeTimeProvider(Start);
+        using var server = CreateServer(database, clock,
+            ("Relay:WorkerEnrollments:worker-one:LeaseCapacity", "1"));
+        using var client = server.CreateClient();
+        var worker = new MockWorker(client, clock, MockOptions(MockBehavior.Success) with
+        { ControllerMode = true, Capacity = 2 });
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => worker.RegisterAsync(FirstBootstrap, Cancellation));
+        Assert.Equal(HttpStatusCode.Forbidden, error.StatusCode);
+        Assert.Contains("HTTP 403, code capacity-not-granted", error.Message);
+        Assert.DoesNotContain(FirstBootstrap, error.Message);
+    }
+
+    [Fact]
     public async Task Controller_retries_transients_and_lost_completion_without_duplicate_outcomes()
     {
         using var database = new WorkerDatabase();
@@ -77,6 +97,7 @@ public sealed partial class WorkerRegistrationTests
         using var server = CreateServer(database, clock, ("Relay:Workspaces:fixture:WriteRoots:0", "src"));
         using var relay = server.CreateClient();
         await SubmitWorkerTask(relay);
+        await SubmitControllerMessage(relay);
         using var handler = new ScriptedInbox(relay) { HeartbeatFailures = 1, LoseCompletion = true, AckFailures = 1 };
         using var client = new HttpClient(handler) { BaseAddress = relay.BaseAddress };
         var worker = new MockWorker(client, clock, MockOptions(MockBehavior.Success) with
@@ -93,6 +114,8 @@ public sealed partial class WorkerRegistrationTests
         Assert.Single(handler.Messages, m => m.Type == "STATUS");
         Assert.Equal(2, handler.CompletionCalls);
         Assert.Equal(2, handler.Acks);
+        Assert.Equal(1L, CountEvents(database, "MessageAcknowledged"));
+        Assert.Equal(2L, CountEvents(database, "AgentMessageSent"));
     }
 
     private static async Task SubmitControllerTask(HttpClient client, string id)
@@ -107,7 +130,18 @@ public sealed partial class WorkerRegistrationTests
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
-    // REL-015 routes are not in the dispatch base. Only the inbox is scripted; leases use SQLite/HTTP.
+    private static async Task SubmitControllerMessage(HttpClient client)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/messages");
+        request.Headers.Authorization = new("Bearer", OperatorBearer);
+        request.Headers.Add("Idempotency-Key", "synthetic-inbox-work");
+        request.Content = JsonContent.Create(new MessageRequest("WORK", "machine", "fixture-machine",
+            "Synthetic receipt only; never execute payload text", "synthetic-control-task"));
+        using var response = await client.SendAsync(request, Cancellation);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    // Observe real controller routes and inject only transport failures.
     private sealed class ScriptedInbox(HttpClient relay) : HttpMessageHandler
     {
         public List<MessageRequest> Messages { get; } = [];
@@ -122,22 +156,10 @@ public sealed partial class WorkerRegistrationTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.AbsolutePath;
-            if (path == "/messages/inbox")
-                return new(HttpStatusCode.OK) { Content = JsonContent.Create(new MessageInbox("script-stream",
-                    request.RequestUri.Query.Contains("after=0", StringComparison.Ordinal)
-                        ? [new FleetMessage("script-message", 1, "commander", Start.UtcDateTime, "WORK", "machine",
-                            "fixture-machine", "Synthetic receipt only", "untrusted command text")]
-                        : [], 1)) };
             if (path.EndsWith("/ack", StringComparison.Ordinal))
             {
                 Acks++;
                 if (AckFailures-- > 0) throw new HttpRequestException("Synthetic transport failure");
-                return new(HttpStatusCode.OK);
-            }
-            if (path == "/messages")
-            {
-                Messages.Add((await request.Content!.ReadFromJsonAsync<MessageRequest>(cancellationToken))!);
-                return new(HttpStatusCode.Created);
             }
             if (path.EndsWith("/heartbeat", StringComparison.Ordinal))
             {
@@ -155,9 +177,15 @@ public sealed partial class WorkerRegistrationTests
                 forwarded.Content.Headers.ContentType = request.Content.Headers.ContentType;
             }
             var response = await relay.SendAsync(forwarded, cancellationToken);
+            // Buffer so the handler can inspect the body and the client can still read it.
+            await response.Content.LoadIntoBufferAsync(cancellationToken);
+            if (path == "/messages" && response.IsSuccessStatusCode)
+                Messages.Add((await request.Content!.ReadFromJsonAsync<MessageRequest>(cancellationToken))!);
             if (path.EndsWith("/acquire", StringComparison.Ordinal) && response.StatusCode == HttpStatusCode.OK)
             {
-                var lease = (await response.Content.ReadFromJsonAsync<LeaseAcquisition>(cancellationToken))!;
+                // Read the buffered bytes, not the cached stream, so the client can still deserialize it.
+                var lease = System.Text.Json.JsonSerializer.Deserialize<LeaseAcquisition>(
+                    await response.Content.ReadAsByteArrayAsync(cancellationToken), System.Text.Json.JsonSerializerOptions.Web)!;
                 tasks[lease.LeaseId] = lease.Task.TaskId;
             }
             if (path.EndsWith("/progress", StringComparison.Ordinal) && response.IsSuccessStatusCode)

@@ -40,7 +40,7 @@ provide their own cancellation deadline; these hooks support deterministic in-pr
 
 
 Opt in to the fleet controller with `--controller --capacity 2`. Its enrollment must
-permit that capacity (1 through 16); it registers as `opus-5.5/medium (simulated)`.
+permit that capacity (1 through 16); it registers as `opus-5.5 medium (simulated)`.
 Each acquired lease has an in-process script identified in progress and load as a
 `sol6.1 (simulated)` sub-agent. Scripts never receive credentials or run task commands.
 The controller fills its slate, renews all entries on each heartbeat and completes

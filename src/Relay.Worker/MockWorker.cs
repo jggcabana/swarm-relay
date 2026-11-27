@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Relay.Contracts.Leases;
 using Relay.Contracts.Workers;
 
@@ -49,7 +50,7 @@ public sealed partial class MockWorker(HttpClient client, TimeProvider clock, Wo
         enrollment = bootstrap;
         using var response = await Send("/workers/register", bootstrap,
             new WorkerRegistrationRequest(options.Capabilities, options.ControllerMode ? "controller" : "mock",
-                options.ControllerMode ? "opus-5.5/medium (simulated)" : "deterministic-mock-v1")
+                options.ControllerMode ? "opus-5.5 medium (simulated)" : "deterministic-mock-v1")
             { LeaseCapacity = options.ControllerMode ? options.Capacity : null }, cancellation);
         registration = await response.Content.ReadFromJsonAsync<WorkerRegistration>(cancellation)
             ?? throw new InvalidOperationException("Missing registration.");
@@ -148,8 +149,21 @@ public sealed partial class MockWorker(HttpClient client, TimeProvider clock, Wo
         if (!response.IsSuccessStatusCode)
         {
             var status = response.StatusCode;
-            response.Dispose();
-            throw new HttpRequestException("Mock worker request rejected.", null, status);
+            var code = "unknown-error";
+            using (response)
+            {
+                try
+                {
+                    using var error = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellation),
+                        cancellationToken: cancellation);
+                    if (error.RootElement.ValueKind == JsonValueKind.Object
+                        && error.RootElement.TryGetProperty("code", out var field) && field.ValueKind == JsonValueKind.String
+                        && field.GetString() is { Length: > 0 and <= 64 } value
+                        && value.All(c => c is >= 'a' and <= 'z' or '-')) code = value;
+                }
+                catch (JsonException) { } // Empty/non-JSON errors still retain the HTTP status.
+            }
+            throw new HttpRequestException($"Mock worker request rejected: HTTP {(int)status}, code {code}.", null, status);
         }
         return response;
     }
