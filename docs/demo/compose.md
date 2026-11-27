@@ -17,7 +17,7 @@ always tears the project down (`docker compose -p relay-compose-demo down -v`).
 
 | Service | Role | Networks |
 |---|---|---|
-| `relay-gw` | nginx TCP forwarder: `fleet:5081` → `127.0.0.1:5080` | `fleet` (internal), `operator` (host loopback `127.0.0.1:5181` only) |
+| `relay-gw` | nginx TCP forwarder (all gateways run as uid 101, no capabilities, read-only root): `fleet:5081` → `127.0.0.1:5080` | `fleet` (internal), `operator` (host loopback `127.0.0.1:5181` only) |
 | `relay` | `Relay.Server.dll`, shares `relay-gw`'s network namespace | — |
 | `relay-init` | one-shot `--initialize-db` into the `relay-data` volume | none |
 | `machine-{one,two}-gw` | nginx TCP forwarder: `127.0.0.1:5080` → `relay-gw:5081` | `fleet` |
@@ -42,7 +42,8 @@ containing `-` (the enrollment keys).
    expires and machine-two completes the task with a higher fence.
 4. Heal: machine-one reconnects, its stale proof is answered `stale-attempt` (observed as it
    going idle) and the completed task is unchanged.
-5. **Zombie:** `docker pause` freezes machine-one (cgroup freezer) while it holds `zombie`.
+5. **Zombie:** machine-two is paused briefly so machine-one wins the `zombie` lease, then unpaused;
+   `docker pause` freezes machine-one (cgroup freezer) while it holds `zombie`.
 6. The frozen lease expires; machine-two completes with a higher fence.
 7. The zombie's late result, sent from its own network namespace with its original lease
    and fence, is rejected 409; the task stays completed by machine-two.
