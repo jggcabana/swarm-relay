@@ -27,8 +27,21 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 - REL-014 (sol6.1) in C:/src/.worktrees/rel-014 on feat/rel-014-lease-slate.
 - REL-020 (sol6.1) in C:/src/.worktrees/rel-020 on feat/rel-020-boardref.
+- REL-016 (sol6.1) in C:/src/.worktrees/rel-016 on feat/rel-016-board.
+- REL-021 (sol6.1) in C:/src/.worktrees/rel-021 on feat/rel-021-scope-gaps.
+- Deck DCK-005 (sol6.1) in C:/src/swarm-deck on feat/dck-005-static-build.
+- Deck DCK-008 (sol6.1) in C:/src/.worktrees/dck-008 on feat/dck-008-fleet-contract.
 
 ## Decisions
+
+- 2026-11-27: REL-014 deep review Rework. The concurrency core is sound: BEGIN IMMEDIATE acquire and narrowing, per-lease fencing, an idempotent v5 migration, and real concurrent tests. P1: snapshot worker records still report capacity 1 and lack load, active and idleWithWork. The reviewer concurred in writing (plan 12 §3.7) with adding `src/Relay.Controller/Events/EventReader.cs` and `tests/Relay.Tests/Events/**`, inside the existing snapshot read, with no new table or migration, for an estimated 80-120 more lines within 1.5x. P2: a test for credential-bearing load. P3: a FakeTimeProvider test for narrowing with an expired but not-yet-swept lease, fix CS8604, a stale handoff. The removed unique-index assertion is legitimate. Note: a rejected narrowing is 409 `capacity-below-active`; only `capacity-not-granted` is 403. Main was merged into the branch (REL-020) before the rework. Reversible.
+
+- 2026-11-27: REL-020 review Accept (333/333 tests; 18 production lines, a 1.44x diff mostly tests). The orchestrator fixed the stale handoff status inline. Merged and pushed at c2ea7a2. Deferred P3: the 2048-byte boardRef cap is an inline constant that the contract does not state. Reversible.
+- 2026-11-27 (owner: another sol agent on the Deck): added DCK-008, a verbatim contract-copy refresh from Relay c2ea7a2 (done by the orchestrator, 6d9a7c7) plus reducer support for the fleet events. It runs in parallel with DCK-005 (paths disjoint). There are now 5 workers: REL-014, REL-016, REL-021, DCK-005 and DCK-008. The DCK entries are logged here until the Deck checkout is back on main. Reversible.
+
+- 2026-11-27 (owner: usage allows more sol6.1 workers): raised the worker cap from 3 to 4. Added REL-021 (origin: the REL-019 review P3s and the REL-013 round-2 review-file decision); it touches only the scope scripts. Started Deck DCK-005 in parallel, since it is on the Monday path with no Relay dependency. Rejected REL-011 (stretch; its live Docker demo needs the orchestrator) and REL-015/017 (blocked on REL-014/015). Reversible.
+
+- 2026-11-27 (owner asked for more throughput): REL-016 starts now in the third worker slot, ahead of REL-020's merge. Paths are disjoint. Its only dependency is `boardRef` on `TaskCreated`, so REL-020 is merged into the REL-016 branch before its final gates and review. Rejected starting REL-015 or REL-017, because they need REL-014's migration and REL-015's inbox. Reversible.
 
 - 2026-11-27: REL-013 round-2 deep re-review Accept, written by the reviewer itself (894ee9f). All round-1 findings are fixed; build passes, 313/313 tests pass, existing fixtures and tests are unchanged. The orchestrator set the handoff head inline (P3-A). Merged at f5ff69f; main gates green. P2-A (no concurrency test for capacity narrowing) and P3-C (missing Contracts read path) are added to REL-014 before dispatch. P3-B (duplicated path regex) is added to REL-020 as a parity test. Deferred P3s: P3-D, commander acks carry no machine/agent context while commander sends carry the reserved ids; P3-E, the plural-renewal heartbeat does not forbid envelope task/attempt ids. Fold both into REL-015, which emits those events. Reversible.
 - 2026-11-27: Reviewer artifacts (`docs/handoffs/<ID>-review*.md`) are exempt from the scope check. The check gates worker output at the worker commit, and review files come after it. Rejected adding review paths to every brief's write_paths, because that would let workers write them. A mechanical exemption in check-scope.ps1 would change scope tooling, so it is only proposed. Reversible.
