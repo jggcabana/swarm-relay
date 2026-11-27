@@ -1554,8 +1554,11 @@
         "summary": "Synthetic pointer",
         "taskId": "task-one",
         "messageId": "message-one",
-        "senderId": "commander"
-      }
+        "senderId": "commander",
+        "senderMachineId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
     },
     "expected": "accept"
   },
@@ -1765,5 +1768,594 @@
       }
     },
     "expected": "invalid-request"
+  },
+  {
+    "name": "existing-path-rule-0",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Done 3 / 4 legs"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "existing-pointer-rule-0",
+    "kind": "pointer",
+    "value": "Done 3 / 4 legs",
+    "expected": "accept"
+  },
+  {
+    "name": "existing-event-path-rule-0",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "Done 3 / 4 legs"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "existing-path-rule-1",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "(C:\\tmp)"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-pointer-rule-1",
+    "kind": "pointer",
+    "value": "(C:\\tmp)",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-event-path-rule-1",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "(C:\\tmp)"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "existing-path-rule-2",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "\\foo"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-pointer-rule-2",
+    "kind": "pointer",
+    "value": "\\foo",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-event-path-rule-2",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "\\foo"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "existing-path-rule-3",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "./x"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-pointer-rule-3",
+    "kind": "pointer",
+    "value": "./x",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-event-path-rule-3",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "./x"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "unknown-message-field",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic status",
+      "unexpected": "synthetic"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "spoofed-sender",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic status",
+      "senderId": "commander"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-workerId-commander",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "commander",
+      "machineId": "machine-one"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-workerId-broadcast",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "broadcast",
+      "machineId": "machine-one"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-machineId-commander",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "worker-one",
+      "machineId": "commander"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-machineId-broadcast",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "worker-one",
+      "machineId": "broadcast"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "enrolled-identities-valid",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "worker-one",
+      "machineId": "machine-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "commander-send-missing-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "commander"
+      }
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "commander-send-wrong-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "commander"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "reply-sender-machine",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one",
+        "senderMachineId": "machine-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "reply-sender-machine-mismatch",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one",
+        "senderMachineId": "machine-other"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "load-int-boundary-2147483647",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 2147483647,
+          "assignedTasks": 2147483647,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "load-int-boundary-2147483648",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 2147483648,
+          "assignedTasks": 2147483648,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "plural-renewals-two",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          },
+          {
+            "leaseId": "lease-two",
+            "taskId": "task-two",
+            "attemptId": "attempt-two",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ]
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "plural-renewals-empty",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": []
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "plural-renewals-duplicate",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          },
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ]
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "plural-renewals-missing-attempt",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ]
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "mixed-renewal-forms",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          },
+          {
+            "leaseId": "lease-two",
+            "taskId": "task-two",
+            "attemptId": "attempt-two",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ],
+        "renewal": {
+          "leaseId": "lease-one",
+          "expiresAt": "2026-11-27T00:01:00Z"
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
   }
 ]

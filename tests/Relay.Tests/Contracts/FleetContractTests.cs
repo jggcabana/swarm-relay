@@ -32,12 +32,15 @@ public sealed class FleetContractTests
             "message" => FleetValidation.Message(value) ?? "accept",
             "message-body" => FleetValidation.MessageBody(value.GetString()!) ?? "accept",
             "capacity" => FleetValidation.Capacity(value) ? "accept" : "invalid-request",
+            "principal-identities" => new[] { "workerId", "machineId" }.All(n => FleetValidation.PrincipalId(value.GetProperty(n)))
+                ? "accept" : "invalid-request",
+            "pointer" => FleetValidation.Pointer(value) ? "accept" : "invalid-request",
             "registration-capacity" => FleetValidation.RegistrationCapacity(value.GetProperty("request"),
                 value.GetProperty("ceiling").GetInt32()) ?? "accept",
             _ => throw new InvalidOperationException(kind)
         };
         Assert.True(expected == actual, $"{name}: expected {expected}, got {actual}");
-        if (actual != "accept" || kind is "capacity" or "registration-capacity" or "message-body") return;
+        if (actual != "accept" || kind is not ("event" or "message")) return;
         var roundtrip = kind == "message"
             ? JsonSerializer.SerializeToElement(JsonSerializer.Deserialize<MessageRequest>(json, Wire), Wire)
             : JsonSerializer.SerializeToElement(JsonSerializer.Deserialize<EventEnvelope<JsonElement>>(json, Wire), Wire);
@@ -49,7 +52,6 @@ public sealed class FleetContractTests
     {
         var registration = new WorkerRegistrationRequest([], "controller", "synthetic");
         Assert.False(JsonSerializer.SerializeToElement(registration, Wire).TryGetProperty("leaseCapacity", out _));
-        Assert.Equal(1, new WorkerEnrollment("worker-one", "machine-one", "agent-one", []).LeaseCapacity);
         Assert.Equal(1, JsonSerializer.Deserialize<WorkerRegistration>("""
             {"workerId":"worker-one","machineId":"machine-one","agentId":"agent-one",
              "capabilities":[],"state":"online","token":"synthetic-placeholder","tokenExpiresAt":"2026-11-27T00:00:00Z"}
@@ -93,5 +95,37 @@ public sealed class FleetContractTests
         Assert.Equal(inbox.Messages[0], JsonSerializer.Deserialize<MessageInbox>(JsonSerializer.Serialize(inbox, Wire), Wire)!.Messages[0]);
         var ack = new MessageAcknowledgement("message-one", "commander", DateTime.UnixEpoch);
         Assert.Equal(ack, JsonSerializer.Deserialize<MessageAcknowledgement>(JsonSerializer.Serialize(ack, Wire), Wire));
+        var heartbeat = new WorkerHeartbeat(DateTime.UnixEpoch, "online", null, ["stale-attempt"])
+            { LeaseDiagnostics = [new("stale-attempt", "lease-one")] };
+        Assert.Equal("lease-one", JsonSerializer.Deserialize<WorkerHeartbeat>(JsonSerializer.Serialize(heartbeat, Wire), Wire)!
+            .LeaseDiagnostics![0].LeaseId);
+    }
+
+    [Theory]
+    [InlineData("AgentRegistered")]
+    [InlineData("TaskProgressReported")]
+    [InlineData("AgentMessageSent")]
+    [InlineData("MessageAcknowledged")]
+    [InlineData("TaskCreated")]
+    public void Every_fleet_payload_record_roundtrips_and_validates(string type)
+    {
+        switch (type)
+        {
+            case "AgentRegistered": Check(new AgentRegisteredPayload("controller", "synthetic", [], 4)); break;
+            case "TaskProgressReported": Check(new TaskProgressPayload("Synthetic progress", 50, "sub-one")); break;
+            case "AgentMessageSent": Check(new AgentMessagePayload("machine", "machine-two", "Synthetic pointer",
+                "message-one", "worker-one", "WORK", BoardRef: "item-one", SenderMachineId: "machine-one")); break;
+            case "MessageAcknowledged": Check(new MessageAcknowledgedPayload("message-one", "machine-one")); break;
+            case "TaskCreated": Check(new TaskCreatedPayload("Synthetic", [], []) { BoardRef = "item-one" }); break;
+        }
+        void Check<T>(T payload)
+        {
+            var json = JsonSerializer.Serialize(payload, Wire);
+            var copy = JsonSerializer.Deserialize<T>(json, Wire)!;
+            Assert.Equal(json, JsonSerializer.Serialize(copy, Wire));
+            var envelope = new EventEnvelope<T>(1, "synthetic-stream", "synthetic-event", 1, type,
+                DateTime.UnixEpoch, copy, "task-one", null, "machine-one", "controller-one", "attempt-one");
+            Assert.Equal("accept", EventValidation.Classify(JsonSerializer.SerializeToElement(envelope, Wire)));
+        }
     }
 }

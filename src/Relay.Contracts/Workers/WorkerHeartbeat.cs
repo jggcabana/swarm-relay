@@ -14,7 +14,11 @@ public sealed record WorkerHeartbeat(
     public WorkerUsage Usage { get; init; } = new("missing", "unknown", null, null, null, null);
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LeaseRenewal[]? Renewals { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LeaseDiagnostic[]? LeaseDiagnostics { get; init; }
 }
+
+public sealed record LeaseDiagnostic(string Code, string LeaseId);
 
 // Raw optional telemetry lets a host diagnose bad input without rejecting liveness.
 public sealed record WorkerHeartbeatRequest(
