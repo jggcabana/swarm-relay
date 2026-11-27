@@ -33,7 +33,7 @@ The ID names in the table are abbreviations for the corresponding envelope field
 | --- | --- | --- |
 | `MachineRegistered` | machine | `name`, `capabilities[]` |
 | `AgentRegistered` | machine, agent | `role`, `runtime`, `capabilities[]` |
-| `HeartbeatReceived` | machine. Renewal also requires agent, task and attempt. | `cpuPercent?`, `ramPercent?`, `simulated` (boolean), `renewal?: { leaseId, expiresAt }` |
+| `HeartbeatReceived` | machine. Renewal also requires agent, task and attempt. | `cpuPercent?`, `ramPercent?`, `simulated` (boolean), `exhausted?` (boolean), `renewal?: { leaseId, expiresAt }` |
 | `MachineDisconnected` | machine | `reason` |
 | `AgentStatusChanged` | machine, agent | `status`, `reason?` |
 | `TaskCreated` | task | `title`, `dependsOn[]`, `requiredCapabilities[]` |
@@ -63,6 +63,8 @@ A usage interval has `intervalStart < intervalEnd`. Intervals are half-open and 
 `AgentRegistered` upserts role, runtime and capability metadata for the same machine and agent. Preserve existing worker state and active lease when applying an update. Relay emits it on first registration and when that metadata changes.
 
 A successful fenced renewal includes `renewal` with the authoritative expiry. Apply it to the matching live attempt and lease. A heartbeat with an absent or rejected proof omits renewal and leaves projected lease state unchanged.
+
+`HeartbeatReceived.payload.exhausted` is an optional boolean reporting worker availability; Relay includes `agentId` for this worker-specific fact. `true` reports exhaustion and `false` clears it. Omission preserves the prior availability and is compatible with earlier producers. Relay journals the retained availability when the heartbeat request omits or supplies an invalid exhaustion value. Operator control takes precedence over exhaustion, and offline state is derived from heartbeat age; neither clears the stored exhaustion fact. This additive field keeps `schemaVersion: 1`.
 
 ## Producer consistency and consumer replay
 

@@ -207,6 +207,41 @@ public sealed partial class WorkerRegistrationTests
         Assert.Equal(2L, database.Query("SELECT last_sequence FROM relay_stream;"));
     }
 
+    [Theory]
+    [InlineData("\"exhausted\":\"false\"", "invalid-exhaustion-telemetry")]
+    [InlineData("\"exhausted\":null", "invalid-exhaustion-telemetry")]
+    [InlineData("\"exhausted\":0", "invalid-exhaustion-telemetry")]
+    [InlineData("\"exhausted\":{}", "invalid-exhaustion-telemetry")]
+    [InlineData("\"exhausted\":[]", "invalid-exhaustion-telemetry")]
+    [InlineData("\"futureMetric\":{\"value\":7}", "unknown-heartbeat-field")]
+    [InlineData("\"futureMetric\":null,\"anotherMetric\":true", "unknown-heartbeat-field")]
+    public async Task Invalid_exhaustion_and_unknown_fields_preserve_liveness_renewal_and_availability(string fields, string diagnostic)
+    {
+        using var database = new WorkerDatabase();
+        var clock = new FakeTimeProvider(Start);
+        using var server = CreateServer(database, clock, ("Relay:Workspaces:fixture:WriteRoots:0", "src"));
+        using var client = server.CreateClient();
+        var worker = await Register(client, FirstBootstrap, []);
+        await SubmitWorkerTask(client);
+        using var claimResponse = await WorkerSend(client, "/workers/worker-one/leases/acquire", worker.Token);
+        Assert.Equal(HttpStatusCode.OK, claimResponse.StatusCode);
+        var claim = (await claimResponse.Content.ReadFromJsonAsync<LeaseAcquisition>(Cancellation))!;
+        await Heartbeat(client, worker, new { exhausted = true });
+        clock.Advance(TimeSpan.FromSeconds(5));
+        var json = $$"""{"activeLease":{"leaseId":"{{claim.LeaseId}}","fencingToken":{{claim.FencingToken}}},{{fields}}} """;
+        using var response = await WorkerSend(client, "/workers/worker-one/heartbeat", worker.Token, json: json);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var heartbeat = (await response.Content.ReadFromJsonAsync<WorkerHeartbeat>(Cancellation))!;
+        Assert.Equal([diagnostic], heartbeat.Diagnostics);
+        Assert.Equal("exhausted", heartbeat.State);
+        Assert.NotNull(heartbeat.Renewal);
+        Assert.Equal(Start.AddSeconds(35).UtcDateTime, heartbeat.Renewal.ExpiresAt);
+        Assert.Equal(Start.AddSeconds(5).UtcTicks, database.Query("SELECT last_seen_at FROM relay_workers;"));
+        Assert.Equal(2L, CountEvents(database, "HeartbeatReceived"));
+        Assert.Equal(1L, database.Query("SELECT json_extract(event_json, '$.payload.exhausted') FROM relay_events WHERE json_extract(event_json, '$.eventType') = 'HeartbeatReceived' ORDER BY sequence DESC LIMIT 1;"));
+        Assert.Equal(0L, database.Query("SELECT count(*) FROM relay_events WHERE json_extract(event_json, '$.payload.futureMetric') IS NOT NULL;"));
+    }
+
     private static object UsageSample(DateTimeOffset start, DateTimeOffset end, string source, long? count) =>
         new { intervalStart = start.UtcDateTime, intervalEnd = end.UtcDateTime, source, inputTokens = count };
 

@@ -64,7 +64,8 @@
       "payload": {
         "cpuPercent": 12.5,
         "ramPercent": 42,
-        "simulated": true
+        "simulated": true,
+        "exhausted": true
       }
     }
   },
@@ -86,7 +87,8 @@
       "payload": {
         "cpuPercent": 0,
         "ramPercent": null,
-        "simulated": false
+        "simulated": false,
+        "exhausted": false
       }
     }
   },

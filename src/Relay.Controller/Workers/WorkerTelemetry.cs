@@ -20,6 +20,8 @@ internal sealed record WorkerTelemetry(JsonElement? Resources, JsonElement? Usag
             if (UsageValid(usage)) acceptedUsage = usage;
             else diagnostics.Add("invalid-usage-telemetry");
         }
+        if (exhausted.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.True or JsonValueKind.False))
+            diagnostics.Add("invalid-exhaustion-telemetry");
         return new(acceptedResources, acceptedUsage,
             exhausted.ValueKind is JsonValueKind.True or JsonValueKind.False ? exhausted.GetBoolean() : null, diagnostics);
     }

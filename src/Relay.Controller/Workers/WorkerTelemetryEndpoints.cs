@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Relay.Contracts.Leases;
 using Relay.Contracts.Workers;
@@ -47,9 +48,9 @@ internal static partial class WorkerEndpoints
                 if (proof is null || string.IsNullOrWhiteSpace(proof.LeaseId) || proof.LeaseId.Any(char.IsControl) || proof.FencingToken <= 0)
                     return Error(400, "invalid-request", "Supply a valid lease proof.");
             }
-            if (input.Exhausted.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.True or JsonValueKind.False))
-                return Error(400, "invalid-request", "Supply boolean exhaustion.");
             var telemetry = WorkerTelemetry.Parse(input.Resources, input.Usage, input.Exhausted);
+            if (input.AdditionalFields is { Count: > 0 })
+                telemetry.Diagnostics.Add("unknown-heartbeat-field");
             var result = leases.Heartbeat(bearer, id, proof, telemetry,
                 Duration(configuration, "WorkerUsageFreshnessSeconds", 120), Duration(configuration, "WorkerStallAfterSeconds", 120));
             return result.ErrorCode switch
@@ -79,5 +80,9 @@ internal static partial class WorkerEndpoints
         return Error(401, "unauthorized", "Supply the required current bearer credential.");
     }
 
-    private sealed record TelemetryHeartbeatRequest(JsonElement ActiveLease, JsonElement Resources, JsonElement Usage, JsonElement Exhausted);
+    private sealed record TelemetryHeartbeatRequest(JsonElement ActiveLease, JsonElement Resources, JsonElement Usage, JsonElement Exhausted)
+    {
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? AdditionalFields { get; init; }
+    }
 }
