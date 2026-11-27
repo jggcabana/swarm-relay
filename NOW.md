@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T04:02+08:00   by: codex
-assignment: REL-004 (docs/assignments/REL-004.md)
-branch: main   base: 02c768e70d91901d2d03a5af023b144a4742d002   last green: 076e3a9ae81cb9761efaf4b0daf56cd49dea7f71
-state: in-progress
+updated: 2026-11-27T11:20+08:00   by: orchestrator
+assignment: REL-005 (docs/assignments/REL-005.md)
+branch: feat/rel-005-fenced-completion   base: b9a270fd62acc682b413919d4d49686914c5e517   last green: 4fc2e9c0f88c44fbf51986bfec738f57bed0fb64
+state: REL-005 integrated
 
 ## Done this assignment
 
@@ -12,14 +12,25 @@ state: in-progress
 
 ## Next (in order)
 
-1. Start REL-005 (high effort), progress and fenced completion.
-2. Continue to REL-006 (medium effort), worker control and telemetry.
+1. REL-006 (medium effort), worker control and telemetry. Branch feat/rel-006-worker-control from main.
+2. REL-007 deterministic mock worker. Then REL-008 and REL-009 (recorded events.jsonl for Deck).
 
 ## Open questions / decisions (recommended default in brackets)
 
 - Preserve plan 07 field names and the plan 04 HTTP route shapes.
 
+## Workers in flight
+
+- none in Relay. REL-005 implementer session 01a21adc-68d5-7b72-bb93-9597c3680c66 closed.
+
 ## Decisions
+
+- 2026-11-27: SwarmDeck starts now against the frozen v0.1 contract and fixtures, overriding plan 00's gate behind the Relay recovery demo. Rejected waiting because Monday's simulation needs both. Reversible: Deck switches to the REL-009 recording when it lands. ADR in swarm-deck/docs/adr/0001.
+- 2026-11-27: No Pages decision recorded, so Deck ships as a locally run, labeled replay; public Pages step parked until a decision is recorded. Reversible.
+- 2026-11-27: The worker sandbox denies .git writes and PowerShell 7. The orchestrator creates assignment branches, runs the mirror check, and commits worker changes after verifying them. Workers edit files only. Rejected widening the sandbox's writable roots because that loosens a security control. Reversible. Cost: no intra-run wip checkpoints.
+- 2026-11-27: REL-005 rework (4 negative progress tests, test-only) verified locally: build 0 warnings, 50/50 tests. Committed f6e11b0. Re-review by reviewer-deep: Accept, with only a P3 to fix the stale handback header, now fixed. Merged to main.
+- 2026-11-27: The worker sandbox also denies user-level NuGet.Config and the Windows Event Log, so plain dotnet build and test fail inside it. Workers run `dotnet build --no-restore` and targeted tests; the orchestrator runs the full gates. Reversible.
+- 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
 - Use per-worker operator-configured enrollment and derive runtime identity from the token. Reject machine-wide bootstrap identity because co-located workers need independent credentials. Reversible by reviewed API revision.
@@ -51,6 +62,10 @@ state: in-progress
 
 - Accepted the reviewer recommendation to include optional authoritative renewal metadata on HeartbeatReceived with task and attempt identity. Rejected a separate event because one transaction and one liveness event can update the current attempt without changing v0.1 envelope semantics. Reversible through reviewed contract evolution.
 
+- Approved shared idempotency actor scope for worker completion and existing operator submission, preserving stored keys through a versioned migration. Rejected duplicating durable retry storage. Reversible by a reviewed migration before release.
+
+- Reused the existing generic principal_id idempotency key and operation rather than migrating the schema. Existing submission keys stay valid, and the worker operation remains distinct. Reversible within the existing API contract.
+
 ## Verification
 
 - Scaffold guardrails and skill mirror: PASS at af8d74af8c7d99f154a8f9b6d20389fc53796863.
@@ -70,3 +85,6 @@ state: in-progress
 - REL-003 integrated: build PASS, 29 tests PASS, independent review and merge PASS. Registration, token rotation, expiry, and metadata replay are verified.
 - REL-004 implementation and renewal replay fix: build PASS with zero warnings, 38 tests PASS, and 63 JSON contract cases parsed. Independent re-review accepted.
 - REL-004 integrated: build PASS, 38 tests PASS. Loopback renewal, persisted expiry in replay, contention, and independent merge checks PASS.
+- REL-004 published checkpoint hosted CI, commit identity, and gitleaks: PASS.
+- REL-005 handoff: build PASS, 46 tests PASS, and redacted all-history scan PASS. A targeted expiry mutation failed at its intended assertion and the original source was restored. Independent review recorded one P3 coverage finding.
+- Session paused at owner request. Worktree clean before this checkpoint. The committed rework verdict is d3cc2ecaef921cb06f73e3d3e02b313aa72a81c6. See docs/handoffs/SESSION-2026-11-27.md.

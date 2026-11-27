@@ -27,20 +27,10 @@ internal sealed class TaskStore(RelayDatabase database, IConfiguration configura
         manifest = manifest with { Deadline = deadline.UtcDateTime.ToString("O", CultureInfo.InvariantCulture) };
         var requestJson = JsonSerializer.Serialize(manifest, WireJson);
 
-        using (var storedRequest = new SqliteCommand("""
-            SELECT request_json, response_status, response_json FROM relay_idempotency
-            WHERE principal_id = $operatorId AND operation = 'submit' AND request_key = $key;
-            """, connection, transaction))
+        var retry = new IdempotentRequest(operatorId, "submit", key, requestJson);
+        if (retry.Replay(transaction) is { } recorded)
         {
-            storedRequest.Parameters.AddWithValue("$operatorId", operatorId);
-            storedRequest.Parameters.AddWithValue("$key", key);
-            using var reader = storedRequest.ExecuteReader();
-            if (reader.Read())
-            {
-                return string.Equals(reader.GetString(0), requestJson, StringComparison.Ordinal)
-                    ? new StoredResponse(reader.GetInt32(1), reader.GetString(2))
-                    : Error(409, "idempotency-conflict", "Use the original request or a fresh idempotency key.");
-            }
+            return recorded;
         }
 
         if (TaskExists(transaction, manifest.TaskId))
@@ -95,25 +85,15 @@ internal sealed class TaskStore(RelayDatabase database, IConfiguration configura
 
         var view = TaskView.FromManifest(manifest, "queued", 0, createdAt);
         var responseJson = JsonSerializer.Serialize(view, WireJson);
-        using (var recordResponse = new SqliteCommand("""
-            INSERT INTO relay_idempotency
-                (principal_id, operation, request_key, request_json, response_status, response_json)
-            VALUES ($operatorId, 'submit', $key, $request, 201, $response);
-            """, connection, transaction))
-        {
-            recordResponse.Parameters.AddWithValue("$operatorId", operatorId);
-            recordResponse.Parameters.AddWithValue("$key", key);
-            recordResponse.Parameters.AddWithValue("$request", requestJson);
-            recordResponse.Parameters.AddWithValue("$response", responseJson);
-            recordResponse.ExecuteNonQuery();
-        }
+        var response = new StoredResponse(201, responseJson);
+        retry.Record(transaction, response);
 
         EventJournal.Append(transaction, "TaskCreated", now,
             new TaskCreatedPayload(manifest.Title, manifest.DependsOn, manifest.RequiredCapabilities),
             taskId: manifest.TaskId, correlationId: manifest.CorrelationId);
 
         transaction.Commit();
-        return new StoredResponse(201, responseJson);
+        return response;
     }
 
     public TaskView? Find(string taskId)

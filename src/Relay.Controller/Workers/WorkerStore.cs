@@ -116,7 +116,7 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
     // Future mutation endpoints can authenticate against the same transaction used to authorize the change.
     public static WorkerAuthentication Authenticate(
         SqliteConnection connection, SqliteTransaction? transaction, string bearer,
-        string routeWorkerId, DateTimeOffset now)
+        string? routeWorkerId, DateTimeOffset now)
     {
         if (!BearerCredentials.IsWorkerToken(bearer))
         {
@@ -136,7 +136,7 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
         }
 
         var workerId = reader.GetString(0);
-        if (!string.Equals(workerId, routeWorkerId, StringComparison.Ordinal))
+        if (routeWorkerId is not null && !string.Equals(workerId, routeWorkerId, StringComparison.Ordinal))
         {
             return new(null, "worker-mismatch");
         }

@@ -14,10 +14,10 @@ internal static partial class TaskValidation
     {
         deadline = default;
         return IsTransportableId(manifest.TaskId)
-            && IsDisplayValue(manifest.Title) && !PosixTitlePathPattern().IsMatch(manifest.Title)
+            && IsSafeDisplayText(manifest.Title)
             && !string.IsNullOrWhiteSpace(manifest.WorkspaceId)
             && (manifest.CorrelationId is null || IsDisplayValue(manifest.CorrelationId))
-            && manifest.BaseCommit is not null && CommitIdPattern().IsMatch(manifest.BaseCommit)
+            && IsCommitId(manifest.BaseCommit)
             && manifest.WritePaths is not null && manifest.WritePaths.All(IsWritePath)
             && manifest.RequiredCapabilities is not null && manifest.RequiredCapabilities.All(IsDisplayValue)
             && manifest.DependsOn is not null && manifest.DependsOn.All(IsTransportableId)
@@ -48,6 +48,11 @@ internal static partial class TaskValidation
                 || path.StartsWith(root + "/", StringComparison.Ordinal));
         });
     }
+
+    internal static bool IsSafeDisplayText(string? value) =>
+        IsDisplayValue(value) && !PosixTitlePathPattern().IsMatch(value!);
+
+    internal static bool IsCommitId(string? value) => value is not null && CommitIdPattern().IsMatch(value);
 
     private static bool IsTransportableId(string? value) =>
         value is not ("." or "..") && IsDisplayValue(value);
