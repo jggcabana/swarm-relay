@@ -1,0 +1,29 @@
+{
+  "assignment": "REL-009",
+  "sourceCommit": "f6740e20f66b5845af6c33a39da6075d33624309",
+  "sourceWorktreeDirty": false,
+  "scriptSha256": "b80a8960d0c0560da84ef0744e1ff007c8d189180209fb902ec8c3ca3836c6f3",
+  "recordedAt": "2026-11-27T03:46:32.8187612Z",
+  "elapsedSeconds": 20.6,
+  "synthetic": true,
+  "streamId": "71c193469de04691a25967673e96939d",
+  "eventCount": 89,
+  "eventsSha256": "2838ea16f2ca01d3a2fefbb519881c91302fb33578651dd9ecca4fb68f585acc",
+  "commands": [
+    "dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll --initialize-db [isolated synthetic configuration]",
+    "dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll [environment: isolated synthetic configuration]",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-one Hang 7",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-two Success 7",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-one Exhaustion 7",
+    "dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll [environment: isolated synthetic configuration]",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-one Success 7"
+  ],
+  "configuration": {
+    "workerIds": [
+      "mock-one",
+      "mock-two"
+    ],
+    "tokenTtlSeconds": 600,
+    "leaseTtlSeconds": 6
+  }
+}
