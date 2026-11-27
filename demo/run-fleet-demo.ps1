@@ -117,7 +117,14 @@ function Add-Items([string]$Prefix, [int]$Count) {
 function Inspect([string]$Id) { return Request GET "/tasks/$Id" }
 function Worker([string]$Id) {
     $found = @((Request GET /snapshot).workers | Where-Object workerId -eq $Id)
-    if ($found.Count) { return $found[0] }
+    if ($found.Count) {
+        # Optional snapshot fields are omitted until reported; normalize them so strict-mode checks can poll.
+        $w = $found[0]
+        foreach ($name in 'load', 'idleWithWork', 'leaseCapacity', 'active') {
+            if (-not $w.PSObject.Properties[$name]) { $w | Add-Member -NotePropertyName $name -NotePropertyValue $null }
+        }
+        return $w
+    }
     return [pscustomobject]@{ state = 'unregistered'; idleWithWork = $false; load = @{ activeSubagents = 0; assignedTasks = 0 } }
 }
 function Register([string]$Id) {
