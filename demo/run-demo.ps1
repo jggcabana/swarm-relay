@@ -19,8 +19,8 @@ $dirty = @(& git -C $root status --porcelain).Count -gt 0
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect source worktree.' }
 $run = Join-Path $PSScriptRoot ('.runs/' + [guid]::NewGuid().ToString('N'))
 $null = New-Item -ItemType Directory -Path $run -Force
-$controllerDll = Join-Path $root 'src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll'
-$workerDll = Join-Path $root 'src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll'
+$serverDll = Join-Path $root 'src/Relay.Server/bin/Debug/net11.0/Relay.Server.dll'
+$simulatorDll = Join-Path $root 'src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll'
 $configuration = @{
     ConnectionStrings__Relay = "Data Source=$(Join-Path $run 'relay.db')"
     Relay__Operators__demo__Bearer = $operatorBearer
@@ -50,7 +50,7 @@ function Record([string]$Message) {
     $beats.Add("- PASS $([DateTime]::UtcNow.ToString('O')) $Message")
     Write-Host "PASS $Message"
 }
-function Start-Owned([string]$Dll, [string[]]$Arguments, [bool]$Controller = $false) {
+function Start-Owned([string]$Dll, [string[]]$Arguments, [bool]$Server = $false) {
     Check-Time
     $info = [Diagnostics.ProcessStartInfo]::new('dotnet')
     $info.UseShellExecute = $false
@@ -60,7 +60,7 @@ function Start-Owned([string]$Dll, [string[]]$Arguments, [bool]$Controller = $fa
     $info.RedirectStandardError = $true
     $info.ArgumentList.Add($Dll)
     foreach ($argument in $Arguments) { $info.ArgumentList.Add($argument) }
-    if ($Controller) {
+    if ($Server) {
         foreach ($entry in $configuration.GetEnumerator()) { $info.Environment[$entry.Key] = $entry.Value }
     }
     $process = [Diagnostics.Process]::Start($info)
@@ -99,18 +99,18 @@ function Wait-Until([scriptblock]$Predicate, [string]$Description, [int]$Seconds
     } while ([DateTime]::UtcNow -lt $until)
     throw "Timed out: $Description"
 }
-function Start-Controller {
-    $commands.Add('dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll [environment: isolated synthetic configuration]')
-    $owned = Start-Owned $controllerDll @() $true
+function Start-Server {
+    $commands.Add('dotnet src/Relay.Server/bin/Debug/net11.0/Relay.Server.dll [environment: isolated synthetic configuration]')
+    $owned = Start-Owned $serverDll @() $true
     Wait-Until {
-        Assert-Demo (-not $owned.Process.HasExited) 'controller remains alive'
+        Assert-Demo (-not $owned.Process.HasExited) 'relay server remains alive'
         try { (Request GET /ready).Data.status -eq 'ready' } catch { $false }
-    } 'controller readiness'
+    } 'relay server readiness'
     return $owned
 }
 function Start-Worker([string]$Id, [string]$Behavior) {
-    $commands.Add("dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll $baseUrl $Id $Behavior 7")
-    return Start-Owned $workerDll @($baseUrl, $Id, $Behavior, '7')
+    $commands.Add("dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll $baseUrl $Id $Behavior 7")
+    return Start-Owned $simulatorDll @($baseUrl, $Id, $Behavior, '7')
 }
 function Submit([string]$Id, [int]$Priority = 0) {
     $manifest = @{
@@ -131,19 +131,19 @@ function Control([string]$Id, [string]$Action) {
 }
 
 try {
-    Assert-Demo ((Test-Path $controllerDll) -and (Test-Path $workerDll)) 'build Debug binaries before running'
-    # Refuse to interact with a controller belonging to another run or user.
+    Assert-Demo ((Test-Path $serverDll) -and (Test-Path $simulatorDll)) 'build Debug binaries before running'
+    # Refuse to interact with a relay server belonging to another run or user.
     $probe = [Net.Sockets.TcpClient]::new()
     try {
         $connection = $probe.ConnectAsync('127.0.0.1', 5080)
         $occupied = $connection.Wait(500) -and $probe.Connected
     } catch { $occupied = $false } finally { $probe.Dispose() }
     Assert-Demo (-not $occupied) 'loopback port 5080 is free'
-    $commands.Add('dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll --initialize-db [isolated synthetic configuration]')
-    $initialize = Start-Owned $controllerDll @('--initialize-db') $true
+    $commands.Add('dotnet src/Relay.Server/bin/Debug/net11.0/Relay.Server.dll --initialize-db [isolated synthetic configuration]')
+    $initialize = Start-Owned $serverDll @('--initialize-db') $true
     Assert-Demo ($initialize.Process.WaitForExit(10000)) 'database initialization bounded'
     Assert-Demo ($initialize.Process.ExitCode -eq 0) 'fresh database initialized'
-    $controller = Start-Controller
+    $server = Start-Server
     $null = Request GET /snapshot '' $null '' 401
     $null = Request GET /events '' $null '' 401
     $null = Request GET /events/export '' $null '' 401
@@ -269,8 +269,8 @@ try {
 
     Stop-Owned $two
     $beforeRestart = (Request GET /snapshot $operatorBearer).Data
-    Stop-Owned $controller
-    $controller = Start-Controller
+    Stop-Owned $server
+    $server = Start-Server
     $afterRestart = (Request GET /snapshot $operatorBearer).Data
     Assert-Demo ($beforeRestart.streamId -eq $afterRestart.streamId -and $beforeRestart.lastSequence -eq $afterRestart.lastSequence) 'restart preserves journal watermark'
     Assert-Demo ((Inspect loss).state -eq 'completed') 'restart preserves completed tasks'
@@ -280,7 +280,7 @@ try {
     $one = Start-Worker mock-one Success
     Wait-Until { (Inspect after-restart).state -eq 'completed' } 'restarted worker completion'
     Stop-Owned $one
-    Record 'Restarted controller retained stream, tasks, and idempotency; restarted worker completed queued work.'
+    Record 'Restarted relay server retained stream, tasks, and idempotency; restarted worker completed queued work.'
 
     $export = (Request GET /events/export $operatorBearer).Content
     $lines = @($export -split "`n" | Where-Object { $_.Trim() })

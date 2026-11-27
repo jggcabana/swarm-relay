@@ -8,7 +8,7 @@ using Relay.Contracts.Events;
 using Relay.Contracts.Leases;
 using Relay.Contracts.Tasks;
 using Relay.Contracts.Workers;
-using Relay.Controller.Events;
+using Relay.Server.Events;
 
 public sealed partial class EventReadTests
 {

@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
-using Relay.Controller.Persistence;
+using Relay.Server.Persistence;
 
 public sealed class ProbeTests
 {

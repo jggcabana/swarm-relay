@@ -21,8 +21,8 @@ $secrets = [Collections.Generic.List[string]]::new()
 $secrets.Add($operator)
 $secrets.Add($readerOperator)
 $dllRoot = Join-Path $root 'src'
-$relayDll = Join-Path $dllRoot 'Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll'
-$workerDll = Join-Path $dllRoot 'Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll'
+$relayDll = Join-Path $dllRoot 'Relay.Server/bin/Debug/net11.0/Relay.Server.dll'
+$simulatorDll = Join-Path $dllRoot 'Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll'
 $boardDll = Join-Path $dllRoot 'Relay.Board/bin/Debug/net11.0/Relay.Board.dll'
 $board = Join-Path $run 'board'
 $receipt = Join-Path $run 'commander.json'
@@ -86,7 +86,7 @@ function Stop-Owned($Owned) {
     Assert-Fleet ($Owned.Process.WaitForExit(5000)) 'owned process exited'
 }
 function Start-Relay {
-    $commands.Add('dotnet Relay.Controller.dll [isolated synthetic environment]')
+    $commands.Add('dotnet Relay.Server.dll [isolated synthetic environment]')
     $owned = Start-Owned dotnet @($relayDll) $config
     Wait-Until {
         Assert-Fleet (-not $owned.Process.HasExited) 'relay alive'
@@ -95,9 +95,9 @@ function Start-Relay {
     return $owned
 }
 function Start-Machine([string]$Id, [string]$Behavior, [int]$TickMs = 1000) {
-    $arguments = @($workerDll, $baseUrl, $Id, $Behavior, '7', '--controller', '--capacity', '3', '--budget', '100000',
+    $arguments = @($simulatorDll, $baseUrl, $Id, $Behavior, '7', '--controller', '--capacity', '3', '--budget', '100000',
         '--task-timeout-seconds', '100', '--run-timeout-seconds', '140', '--tick-ms', "$TickMs")
-    $commands.Add("dotnet Relay.Worker.dll $Id $Behavior --controller --capacity 3 --tick-ms $TickMs [bounded synthetic execution]")
+    $commands.Add("dotnet Relay.Simulator.dll $Id $Behavior --controller --capacity 3 --tick-ms $TickMs [bounded synthetic execution]")
     return Start-Owned dotnet $arguments
 }
 function Sync-Board([int]$Expected) {
@@ -138,7 +138,7 @@ function Register([string]$Id) {
     return $registration.token
 }
 try {
-    foreach ($dll in @($relayDll, $workerDll, $boardDll)) { Assert-Fleet (Test-Path $dll) 'build Debug binaries first' }
+    foreach ($dll in @($relayDll, $simulatorDll, $boardDll)) { Assert-Fleet (Test-Path $dll) 'build Debug binaries first' }
     $probe = [Net.Sockets.TcpClient]::new()
     try { $occupied = $probe.ConnectAsync('127.0.0.1', 5080).Wait(300) -and $probe.Connected }
     catch { $occupied = $false } finally { $probe.Dispose() }

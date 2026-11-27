@@ -1,8 +1,8 @@
 ﻿# SwarmRelay
 
-SwarmRelay coordinates engineering machines through durable SQLite leases and fenced results. A commander draws work from a board; each fleet machine runs one controller that assigns its slate to sub-agents and reports through a fleet inbox. The relay owns lease authority, and the board records outcomes.
+SwarmRelay coordinates engineering machines through durable SQLite leases and fenced results. A commander draws work from a board; each machine runs one controller that assigns its slate to sub-agents and reports through a fleet inbox. The relay owns lease authority, and the board records outcomes.
 
-The recorded demo uses **simulated machines on one host**: two mock controllers, each with three simulated sub-agents. It exercises real local HTTP, SQLite, board-adapter and inbox processes. It runs no models or manifest commands. See [results and boundaries](docs/demo/process-demo.md).
+The recorded demo uses **simulated machines on one host**: two simulated controllers, each with three simulated sub-agents. It exercises real local HTTP, SQLite, board-adapter and inbox processes. It runs no models or manifest commands. See [results and boundaries](docs/demo/process-demo.md).
 
 ## Quick start
 
@@ -27,29 +27,29 @@ The runner requires a clean worktree, supplies synthetic configuration and creat
 Commander (operator + board adapter + inbox reader)
     | imports Ready work / records outcomes    | WORK / QUESTION / STATUS
     v                                          v
-Relay.Controller HTTP -> SQLite tasks, leases, events, inbox
+Relay.Server HTTP -> SQLite tasks, leases, events, inbox
     ^                               ^
-Fleet machine A controller          Fleet machine B controller
+Machine A controller                Machine B controller
     -> simulated sub-agents             -> simulated sub-agents
 ```
 
-- `Relay.Controller` commits task state, fencing, idempotent results and ordered events transactionally. Acquisition and heartbeat process due leases and deadlines; passive reads do not sweep.
-- `Relay.Worker` is the mock executor. Each machine's controller principal holds an operator-granted slate (1–16 leases, default 1). Sub-agents are telemetry, with no relay credentials or independent lease authority.
+- `Relay.Server` commits task state, fencing, idempotent results and ordered events transactionally. Acquisition and heartbeat process due leases and deadlines; passive reads do not sweep.
+- `Relay.Simulator` is the simulator: a mock worker that executes nothing. Each machine's controller principal holds an operator-granted slate (1–16 leases, default 1). Sub-agents are telemetry, with no relay credentials or independent lease authority.
 - `Relay.Board` is a separate file-board adapter: Ready items become tasks with `boardRef`; assignment and outcome events update only confirmed imports. Keep its receipts and cursor with the board, and use one adapter writer per board.
 - The commander uses the board adapter and an inbox reader; the recorded reader has its own synthetic operator principal, `fleetReader`, for attributable acknowledgements. Messages are durable; acknowledgement records receipt. Operator control uses a separate attributed route.
 - Snapshots, paged events and JSONL export support inspection and replay. `active` and `idleWithWork` are labeled heuristics; they do not change dispatch.
 
-See [ADR 0003](docs/adr/0003-fleet-hierarchy.md), [lease authority](docs/adr/0001-lease-authority.md), [simulation tiers](docs/adr/0002-simulation-tiers.md), the [HTTP contract](docs/contracts/task-lease-v0.1.md) and [event contract](docs/contracts/event-v0.1.md).
+See the [glossary](docs/GLOSSARY.md), [ADR 0003](docs/adr/0003-fleet-hierarchy.md), [lease authority](docs/adr/0001-lease-authority.md), [simulation tiers](docs/adr/0002-simulation-tiers.md), the [HTTP contract](docs/contracts/task-lease-v0.1.md) and [event contract](docs/contracts/event-v0.1.md).
 
 ## Run the relay manually
 
 For API exploration outside the automated demo, initialize a fresh database:
 
 ```powershell
-dotnet run --project src/Relay.Controller -- --initialize-db
+dotnet run --project src/Relay.Server -- --initialize-db
 ```
 
-This creates schema version 6 in `relay.db` and refuses to overwrite an existing database. Stop the relay before upgrading an older supported database with `dotnet run --project src/Relay.Controller -- --migrate-db`. To choose another file, set `ConnectionStrings__Relay` before initialization, migration and startup. Preserve the database across restarts.
+This creates schema version 6 in `relay.db` and refuses to overwrite an existing database. Stop the relay before upgrading an older supported database with `dotnet run --project src/Relay.Server -- --migrate-db`. To choose another file, set `ConnectionStrings__Relay` before initialization, migration and startup. Preserve the database across restarts.
 
 Configure synthetic local inputs before startup:
 
@@ -61,7 +61,7 @@ $env:Relay__WorkerEnrollments__fixture-worker__MachineId = 'fixture-machine'
 $env:Relay__WorkerEnrollments__fixture-worker__AgentId = 'fixture-controller'
 $env:Relay__WorkerEnrollments__fixture-worker__Capabilities__0 = 'mock'
 $env:Relay__WorkerEnrollments__fixture-worker__LeaseCapacity = '3'
-dotnet run --project src/Relay.Controller
+dotnet run --project src/Relay.Server
 ```
 
 The default address is `http://127.0.0.1:5080`. In a second terminal:

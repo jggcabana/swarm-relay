@@ -75,7 +75,7 @@ public sealed class RecordingTests
             && item.GetProperty("sequence").GetInt64() > queuedForExhausted.GetProperty("sequence").GetInt64()
             && item.GetProperty("sequence").GetInt64() < claimedAfterClearing.GetProperty("sequence").GetInt64());
         var transcript = File.ReadAllText(Path.Combine(directory, "transcript.md"));
-        Assert.Contains("Restarted controller retained stream", transcript);
+        Assert.Contains("Restarted relay server retained stream", transcript);
         Assert.Contains("Stale base rejected", transcript);
         Assert.Contains("Drain preserved active renewal", transcript);
         Assert.Contains("Observed loss lease expiry extension", transcript);

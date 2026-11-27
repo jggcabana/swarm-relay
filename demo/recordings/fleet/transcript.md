@@ -1,6 +1,6 @@
 # REL-018 fleet demonstration
 
-Simulated machines on one host. Source: ddc9d696f9ba288a6d93e81e2269d7f0a7cbd07f; clean worktree.
+Simulated machines on one host. Source: af38821df1ea0a2fa0fe69902eda98690217f5eb; clean worktree.
 
 - PASS simulated machines on one host: relay, board adapter, commander reader and two capacity-3 controllers.
 - PASS Board imported six items once; immediate re-run imported zero.

@@ -11,8 +11,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
-    <ProjectReference Include="../../src/Relay.Controller/Relay.Controller.csproj" />
-    <ProjectReference Include="../../src/Relay.Worker/Relay.Worker.csproj" />
+    <ProjectReference Include="../../src/Relay.Server/Relay.Server.csproj" />
+    <ProjectReference Include="../../src/Relay.Simulator/Relay.Simulator.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

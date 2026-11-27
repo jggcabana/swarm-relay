@@ -1,6 +1,6 @@
 # Synthetic REL-007 scenario recipe; this file is documentation, not worker input.
-# Configure the controller using its normal enrollment/workspace configuration.
-controller: http://localhost:5050
+# Configure the relay server using its normal enrollment/workspace configuration.
+relay: http://localhost:5050
 worker:
   workerId: mock-one
   machineId: synthetic-machine
@@ -10,7 +10,7 @@ worker:
   role: mock
   runtime: deterministic-mock-v1
 execution:
-  command: dotnet run --no-restore --project src/Relay.Worker -- http://localhost:5050 mock-one Seeded 7
+  command: dotnet run --no-restore --project src/Relay.Simulator -- http://localhost:5050 mock-one Seeded 7
   seed: 7
   tickSeconds: 1
   taskTimeoutSeconds: 30
