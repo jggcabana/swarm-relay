@@ -7,7 +7,7 @@ using Relay.Controller.Security;
 
 namespace Relay.Controller.Workers;
 
-public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
+public sealed partial class WorkerStore(RelayDatabase database, TimeProvider clock)
 {
     internal WorkerRegistration? Register(WorkerEnrollment enrollment, WorkerRegistrationRequest request, int lifetimeSeconds)
     {
@@ -83,6 +83,8 @@ public sealed class WorkerStore(RelayDatabase database, TimeProvider clock)
                 machineId: enrollment.MachineId, agentId: enrollment.AgentId);
         }
 
+        WorkerState.JournalChange(transaction,
+            new WorkerIdentity(enrollment.WorkerId, enrollment.MachineId, enrollment.AgentId, request.Capabilities, state), state, now);
         transaction.Commit();
         return new WorkerRegistration(enrollment.WorkerId, enrollment.MachineId, enrollment.AgentId,
             request.Capabilities, state, token, expires.UtcDateTime);

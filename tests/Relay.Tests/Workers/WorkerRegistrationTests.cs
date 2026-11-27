@@ -15,7 +15,7 @@ using Microsoft.Extensions.Time.Testing;
 using Relay.Contracts.Workers;
 using Relay.Controller.Workers;
 
-public sealed class WorkerRegistrationTests
+public sealed partial class WorkerRegistrationTests
 {
     private const string FirstBootstrap = "fixture-enrollment-first";
     private const string SecondBootstrap = "fixture-enrollment-second";
