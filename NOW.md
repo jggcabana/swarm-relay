@@ -12,7 +12,7 @@ state: REL-005 integrated
 
 ## Next (in order)
 
-1. REL-007 deterministic mock worker. Branch feat/rel-007-mock-worker.
+1. REL-007 deterministic mock worker. Branch feat/rel-007-mock-worker (already checked out). Pre-approved scope expansion: the solution file and tests/Relay.Tests/Relay.Tests.csproj may change only to add the Relay.Worker project and its reference. Integration tests should run the worker in-process against the test host with a fake clock; no real network.
 2. REL-008 ordered events and snapshots (revisit heartbeat json_extract scans). REL-009 two-worker failure and recovery with recorded events.jsonl for Deck.
 
 ## Open questions / decisions (recommended default in brackets)
