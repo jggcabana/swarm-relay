@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T12:05+08:00   by: orchestrator
-assignment: REL-010 (docs/assignments/REL-010.md), not started
+updated: 2026-11-27T22:30+08:00   by: orchestrator
+assignment: REL-013 (docs/assignments/REL-013.md), not started
 branch: main
-state: paused after milestone
+state: plans recentered on the fleet model (ADR 0003); ready to start REL-013
 
 ## Done this assignment
 
@@ -12,10 +12,13 @@ state: paused after milestone
 
 ## Next (in order)
 
-1. Session paused at the owner's request after the Saturday-evening milestone. See docs/handoffs/SESSION-2026-11-27-b.md.
-2. REL-010 demo docs and README (plan 00 recipe), using demo/recordings.
-3. Follow-up brief (optional): worker CLI flags and transient HTTP retry; REL-009 P3s.
-4. Stretch: REL-011 Compose tier, REL-012 runner adapter.
+1. REL-013: the additive fleet contract (effort high).
+2. REL-014 (controller lease slate, reviewer-deep) and REL-016 (board adapter) in parallel. Their write paths are disjoint.
+3. REL-015: the fleet inbox, after REL-014's migration.
+4. REL-017: the mock controller with sub-agent fan-out. It absorbs the worker CLI flags and the transient-retry follow-up.
+5. REL-018: the commander and two-machine fleet demo, re-recorded. Then REL-010 docs.
+6. Stretch: REL-011 Compose tier, REL-012 real controller adapter. Open REL-009 P3s ride along where touched.
+Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents the REL-009 recording and states the fleet tier as designed.
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -43,6 +46,8 @@ state: paused after milestone
 - 2026-11-27: REL-009 rework re-recorded: 13 beats PASS, 97 events, 23.4 s, source 326b354 with a clean worktree, recordings gitleaks-clean, 182/182 tests. The orchestrator fixed inline an over-strict equality in the runner and the recording test: TaskLeaseExpired and finishedAt carry the sweep time, which must be at or after the renewed expiry and within the 3 s allowance. Reversible.
 - 2026-11-27: REL-009 re-review Accept (182 tests). Merged. Saturday-evening milestone met on Friday. Open non-blocking P3s: hash the DLLs in provenance, the port-check race, a negative test for renewal after process exit.
 - 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
+- 2026-11-27 (owner restated intent): SwarmRelay targets organization deployment, with spare desktops as a code factory. A commander and fleet machines pull work from a board, and each machine's controller (Opus 5.5 medium) orchestrates cheap sub-agents (DeepSeek), reporting through a fleet inbox. Drift check against the owner's reference fleet (plans/11-fleet-model.md): core leases and fencing are on course, but the fleet tier drifted (flat one-agent-one-lease pool, no inbox, no board). Recentered with ADR 0003 and briefs REL-013 to REL-018, sequenced before REL-010. Chosen: the relay keeps lease authority and the board is the work source and record; one controller principal per machine with an operator-granted lease capacity; sub-agents are never relay principals; the inbox lives on the relay (SQLite plus events), with CONTROL kept on the control route; the board adapter is a separate process. Rejected: sub-agents as workers, a courier with board claims, the relay as backlog, a broker. Deferred to the org-deployment track: org-identity self-registration, capability classes, usage bands, TLS, real board adapters. Clean-room: concepts only, with no names, codes or code from the reference. Reversible.
+- 2026-11-27 (delegated shared-contract approval, flag in handoff): REL-013 may extend v0.1 additively: `leaseCapacity`, role `controller`, heartbeat `load`, `subagentId`, `boardRef`, the messages routes and `MessageAcknowledged`. Rejected a v0.2 bump because every field is optional and the default capacity of 1 preserves current behaviour.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
 - Use per-worker operator-configured enrollment and derive runtime identity from the token. Reject machine-wide bootstrap identity because co-located workers need independent credentials. Reversible by reviewed API revision.
