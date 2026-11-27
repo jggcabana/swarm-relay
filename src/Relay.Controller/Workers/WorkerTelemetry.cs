@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Relay.Contracts.Events;
 
 namespace Relay.Controller.Workers;
 
@@ -58,7 +59,6 @@ internal sealed record WorkerTelemetry(JsonElement? Resources, JsonElement? Usag
     private static bool Timestamp(JsonElement value, string name, out DateTimeOffset timestamp)
     {
         timestamp = default;
-        return value.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.String
-            && field.GetString()!.EndsWith('Z') && field.TryGetDateTimeOffset(out timestamp) && timestamp.Offset == TimeSpan.Zero;
+        return value.TryGetProperty(name, out var field) && UtcTimestamp.TryRead(field, out timestamp);
     }
 }

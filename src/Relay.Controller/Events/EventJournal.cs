@@ -22,16 +22,13 @@ public static class EventJournal
         var connection = transaction.Connection
             ?? throw new InvalidOperationException("Appending an event requires an active transaction.");
 
-        using var allocate = new SqliteCommand("""
-            UPDATE relay_stream
-            SET last_sequence = last_sequence + 1
-            WHERE singleton = 1
-            RETURNING stream_id, last_sequence;
+        using var next = new SqliteCommand("""
+            SELECT stream_id, last_sequence + 1 FROM relay_stream WHERE singleton = 1;
             """, connection, transaction);
 
         string streamId;
         long sequence;
-        using (var reader = allocate.ExecuteReader())
+        using (var reader = next.ExecuteReader())
         {
             if (!reader.Read())
             {
@@ -46,6 +43,19 @@ public static class EventJournal
         var envelope = new EventEnvelope<TPayload>(
             1, streamId, eventId, sequence, eventType, timestamp.UtcDateTime, payload,
             taskId, correlationId, machineId, agentId, attemptId);
+        var serialized = JsonSerializer.SerializeToElement(envelope, WireJson);
+        if (EventValidation.Classify(serialized) != "accept")
+            throw new InvalidOperationException("The event does not satisfy the v0.1 producer contract.");
+
+        // Check before consuming a sequence, even if a caller catches a validation
+        // failure and continues its transaction. All mutations still share its lock.
+        using var allocate = new SqliteCommand("""
+            UPDATE relay_stream SET last_sequence = $sequence
+            WHERE singleton = 1 AND last_sequence = $sequence - 1;
+            """, connection, transaction);
+        allocate.Parameters.AddWithValue("$sequence", sequence);
+        if (allocate.ExecuteNonQuery() != 1)
+            throw new InvalidOperationException("The Relay event sequence changed unexpectedly.");
 
         using var insert = new SqliteCommand("""
             INSERT INTO relay_events (sequence, event_id, event_json)
@@ -53,7 +63,7 @@ public static class EventJournal
             """, connection, transaction);
         insert.Parameters.AddWithValue("$sequence", sequence);
         insert.Parameters.AddWithValue("$eventId", eventId);
-        insert.Parameters.AddWithValue("$eventJson", JsonSerializer.Serialize(envelope, WireJson));
+        insert.Parameters.AddWithValue("$eventJson", serialized.GetRawText());
         insert.ExecuteNonQuery();
     }
 }

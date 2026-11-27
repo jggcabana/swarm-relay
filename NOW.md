@@ -12,8 +12,7 @@ state: REL-005 integrated
 
 ## Next (in order)
 
-1. REL-008 ordered events and snapshots (revisit heartbeat json_extract scans).
-2. REL-009 two-worker failure and recovery with recorded events.jsonl for Deck. Use the in-process MockWorker with FakeTimeProvider, or add CLI timeout and budget flags plus token-refresh handling (REL-007 review P2s).
+1. REL-009 two-worker failure and recovery with recorded events.jsonl for Deck. Use the in-process MockWorker with FakeTimeProvider, or add CLI timeout and budget flags plus token-refresh handling (REL-007 review P2s).
 
 ## Open questions / decisions (recommended default in brackets)
 
@@ -34,6 +33,8 @@ state: REL-005 integrated
 - 2026-11-27: REL-006 review Accept, with P2 rework required before merge. A malformed optional `exhausted` field or an unknown top-level heartbeat property must keep liveness and return a diagnostic, not a 400. Deferred the P2 unindexed json_extract journal scans per heartbeat, acceptable at demo scale; revisit in REL-008 snapshots. Reversible.
 - 2026-11-27: REL-006 P2 rework verified by orchestrator diff inspection (narrow: diagnostics replace 400 for bad exhausted/unknown fields; additive contract docs and fixture) plus 79/79 tests. Accepted without a second subagent review to keep the lane moving; the original independent review covered the rest. Merged.
 - 2026-11-27: REL-007 review Rework (minor). The only defect was a trailing blank line at EOF, fixed inline by the orchestrator. Accepted. REL-009 risks folded into its brief: drive MockWorker in-process with FakeTimeProvider, or add CLI flags for timeouts and budget, and handle token refresh or retryable HTTP errors instead of exiting. Reversible.
+- 2026-11-27: REL-008 deep review Rework. P1: a heartbeat accepted by WorkerTelemetry's laxer timestamp check poisons /events and /events/export with a permanent 503. Chose to validate before write, with one shared strict UTC timestamp check used by both writer and reader. Kept the reader fail-closed, rejecting a returned-prefix design because silent partial pages hide corruption. Scope expansion approved: src/Relay.Controller/Workers/WorkerTelemetry.cs and tests/Relay.Tests/Workers/** for the shared check. P2s required: an in-repo concurrent writers-versus-pagers test, and a full-lifecycle export test checking v0.1 envelopes and credential absence. P3 contract docs: scope expansion approved to document the additive error codes, the 401 WWW-Authenticate response and the snapshot shapes in docs/contracts/task-lease-v0.1.md (public-contract-change, additive; flagged). Index migration via --migrate-db is acceptable; document it in the handoff. Reversible.
+- 2026-11-27: REL-008 re-review Accept at c2c8688 (179 tests). Accepted the deliberate narrowing: heartbeat usage timestamps without seconds now get a diagnostic instead of being accepted, a contract tightening that protects replay. Deferred two non-blocking P3s: snapshot ordinal ordering vs SQLite collation, and the brittle query-plan test that reads SQL from source. Merged. Reversible.
 - 2026-11-27: Skills repo parked after SKL-004 until Relay and Deck are green.
 
 - Freeze the task and lease HTTP API with the event contract so later slices share one baseline. Reject implementing routes opportunistically because that would entangle sequence with interface design. Reversible by reviewed contract revision.
