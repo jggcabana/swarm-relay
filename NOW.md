@@ -2,7 +2,7 @@
 updated: 2026-11-27T23:10+08:00   by: orchestrator
 assignment: none (orchestrator; workers on REL-019 and REL-013)
 branch: main
-state: REL-019 merged (a79551e); REL-013 in rework
+state: REL-019 (a79551e) and REL-013 (f5ff69f) merged; REL-014 and REL-020 in flight
 
 ## Done this assignment
 
@@ -12,7 +12,6 @@ state: REL-019 merged (a79551e); REL-013 in rework
 
 ## Next (in order)
 
-1. REL-013: rework in the same worker session (review: 1 P1, 6 P2), then reviewer-deep re-review.
 2. REL-014 (lease slate, now also capacity narrowing and subagentId) and REL-020 (boardRef validation) in parallel; REL-016 (board) after REL-020. Write paths are disjoint.
 3. REL-015: the fleet inbox, after REL-014's migration.
 4. REL-017: the mock controller with sub-agent fan-out. It absorbs the worker CLI flags and the transient-retry follow-up.
@@ -26,9 +25,14 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Workers in flight
 
-- REL-013 round-2 re-review (reviewer-deep) in C:/src/.worktrees/rel-013, head 7a9f5ca.
+- REL-014 (sol6.1) in C:/src/.worktrees/rel-014 on feat/rel-014-lease-slate.
+- REL-020 (sol6.1) in C:/src/.worktrees/rel-020 on feat/rel-020-boardref.
 
 ## Decisions
+
+- 2026-11-27: REL-013 round-2 deep re-review Accept, written by the reviewer itself (894ee9f). All round-1 findings are fixed; build passes, 313/313 tests pass, existing fixtures and tests are unchanged. The orchestrator set the handoff head inline (P3-A). Merged at f5ff69f; main gates green. P2-A (no concurrency test for capacity narrowing) and P3-C (missing Contracts read path) are added to REL-014 before dispatch. P3-B (duplicated path regex) is added to REL-020 as a parity test. Deferred P3s: P3-D, commander acks carry no machine/agent context while commander sends carry the reserved ids; P3-E, the plural-renewal heartbeat does not forbid envelope task/attempt ids. Fold both into REL-015, which emits those events. Reversible.
+- 2026-11-27: Reviewer artifacts (`docs/handoffs/<ID>-review*.md`) are exempt from the scope check. The check gates worker output at the worker commit, and review files come after it. Rejected adding review paths to every brief's write_paths, because that would let workers write them. A mechanical exemption in check-scope.ps1 would change scope tooling, so it is only proposed. Reversible.
+- 2026-11-27: `git worktree remove` for rel-013 deregistered the worktree but could not delete the folder (a build-server lock). An empty `C:/src/.worktrees/rel-013` is left. It is outside a repo working tree, so the orchestrator does not delete it (hard gate); the owner may remove it.
 
 - 2026-11-27: REL-019 review Accept (no P1/P2; 38/38 cases; 394 lines vs 400). Merged at a79551e; main gates green (build, 182 tests, scope tests, mirror). Deferred P3s: the front-matter list parser is narrower than YAML (an unindented list, trailing comments and `write_paths: []` all exit 1 instead of 2, which fails closed); temp test repos are kept in %TEMP%; no tests for a NUL path or a lowercase-drive hook path; the handoff base and head are stale. Ported byte-identical to Deck (DCK-007, 9d7aa61) and Skills (SKL-010, 98b453f) on branches; local gates PASS there. Reversible.
 - 2026-11-27: REL-013 deep review Rework. P1-1: the controller deserializes the shared contract records, so the new optional fields now bind instead of 400. `boardRef` is stored with no validation, `leaseCapacity` is not narrowed, and `subagentId` is dropped; no brief owned this. Fix: the worker discloses this in the handoff. REL-014 gains the capacity narrowing (403 `capacity-not-granted`) and `subagentId` journaling. The new REL-020 (origin: review REL-013 P1-1) owns `boardRef` validation in Tasks/**, and REL-016 now depends on it. Rejected widening REL-013 into controller code because its out_of_scope forbids that. P2-1 to P2-5 and P3-1 to P3-4 are fixed in the REL-013 branch. Decision on P2-2: commander sends keep the envelope context, using reserved machine and agent id `commander` instead of omitting it, so older consumers (Deck) still accept them. P2-6: REL-015 gains concurrent same-key and concurrent-ack tests, and the REL-013 contract states that capacity narrowing runs in the acquire transaction. Scope expansions to REL-014, REL-015 and REL-016 and the new REL-020 brief have the reviewer's written concurrence (plan 12 §3.7). REL-014 budget is raised from 500 to 600. Reversible.
