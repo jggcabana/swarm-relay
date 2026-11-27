@@ -2,7 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace Relay.Contracts.Leases;
 
-public sealed record LeaseProgressRequest(long FencingToken, string Summary, decimal? ProgressPercent);
+public sealed record LeaseProgressRequest(long FencingToken, string Summary, decimal? ProgressPercent)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SubagentId { get; init; }
+}
 
 public sealed record LeaseCompletionRequest(
     long FencingToken,

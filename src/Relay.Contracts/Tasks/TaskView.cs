@@ -19,6 +19,9 @@ public sealed record TaskView(
     DateTime CreatedAt,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TaskAttemptView[]? Attempts)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BoardRef { get; init; }
+
     public static TaskView FromManifest(
         TaskManifest manifest,
         string state,
@@ -28,7 +31,7 @@ public sealed record TaskView(
         new(manifest.TaskId, manifest.Title, manifest.BaseCommit, manifest.WorkspaceId,
             manifest.WritePaths, manifest.RequiredCapabilities, manifest.DependsOn, manifest.Priority,
             manifest.MaxAttempts, manifest.Deadline, manifest.CorrelationId, state, attemptCount,
-            createdAt, attempts);
+            createdAt, attempts) { BoardRef = manifest.BoardRef };
 }
 
 public sealed record TaskAttemptView(

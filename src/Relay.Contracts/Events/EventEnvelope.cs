@@ -16,4 +16,8 @@ public sealed record EventEnvelope<TPayload>(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AgentId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AttemptId);
 
-public sealed record TaskCreatedPayload(string Title, string[] DependsOn, string[] RequiredCapabilities);
+public sealed record TaskCreatedPayload(string Title, string[] DependsOn, string[] RequiredCapabilities)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BoardRef { get; init; }
+}

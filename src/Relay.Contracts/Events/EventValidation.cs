@@ -22,6 +22,10 @@ public static class EventValidation
         string[] ids = type switch
         {
             "MachineRegistered" or "MachineDisconnected" or "HeartbeatReceived" or "ControlIssued" => ["machineId"],
+            "AgentMessageSent" when payload.TryGetProperty("messageId", out _) && Text(payload, "senderId")
+                && payload.GetProperty("senderId").GetString() == "commander" => [],
+            "MessageAcknowledged" when Text(payload, "recipientId") && payload.GetProperty("recipientId").GetString() == "commander" => [],
+            "MessageAcknowledged" => ["machineId", "agentId"],
             "AgentRegistered" or "AgentStatusChanged" or "WorkerStateChanged" or "AgentMessageSent" or "UsageReported" => ["machineId", "agentId"],
             "TaskAssigned" or "TaskStarted" or "TaskProgressReported" or "TaskCompleted" or "TaskFailed" or "ResultRejected" or "TaskLeaseExpired" => ["machineId", "agentId", "taskId", "attemptId"],
             _ => ["taskId"]
@@ -29,18 +33,22 @@ public static class EventValidation
         bool? valid = type switch
         {
             "MachineRegistered" => Text(payload, "name") && Strings(payload, "capabilities"),
-            "AgentRegistered" => Text(payload, "role") && Text(payload, "runtime") && Strings(payload, "capabilities"),
+            "AgentRegistered" => Text(payload, "role") && Text(payload, "runtime") && Strings(payload, "capabilities")
+                && (!payload.TryGetProperty("leaseCapacity", out var capacity) || FleetValidation.Capacity(capacity)),
             "HeartbeatReceived" => Boolean(payload, "simulated") && Optional(payload, "exhausted", Boolean)
                 && Measurement(payload, "cpuPercent", 100) && Measurement(payload, "ramPercent", 100)
+                && (!payload.TryGetProperty("load", out var load) || FleetValidation.Load(load))
                 && (!payload.TryGetProperty("renewal", out var renewal)
                     || renewal.ValueKind == JsonValueKind.Object && Text(renewal, "leaseId") && Utc(renewal, "expiresAt")
                     && new[] { "agentId", "taskId", "attemptId" }.All(name => Text(item, name))),
             "MachineDisconnected" or "TaskRequeued" or "TaskCancelled" => Text(payload, "reason"),
             "AgentStatusChanged" => Text(payload, "status") && Optional(payload, "reason", Text),
-            "TaskCreated" => Text(payload, "title") && Strings(payload, "dependsOn") && Strings(payload, "requiredCapabilities"),
+            "TaskCreated" => Text(payload, "title") && Strings(payload, "dependsOn") && Strings(payload, "requiredCapabilities")
+                && FleetValidation.OptionalPointer(payload, "boardRef"),
             "TaskAssigned" => Text(payload, "leaseId") && Utc(payload, "expiresAt"),
             "TaskStarted" => Text(payload, "leaseId"),
-            "TaskProgressReported" => Text(payload, "summary") && Measurement(payload, "progressPercent", 100),
+            "TaskProgressReported" => Text(payload, "summary") && Measurement(payload, "progressPercent", 100)
+                && FleetValidation.OptionalPointer(payload, "subagentId"),
             "TaskCompleted" => Text(payload, "summary") && Optional(payload, "headCommit", Commit) && Verification(payload),
             "TaskFailed" => Text(payload, "reason") && Boolean(payload, "retryable"),
             "TaskPoisoned" => Integer(payload, "attempts", 1, MaxSequence) && Text(payload, "lastReason"),
@@ -49,7 +57,10 @@ public static class EventValidation
             "WorkerStateChanged" => Choice(payload, "state", "online", "paused", "draining", "exhausted", "offline") && Optional(payload, "reason", Text),
             "ControlIssued" => Choice(payload, "action", "pause", "drain", "resume") && Text(payload, "operatorId"),
             "TaskLeaseExpired" => Text(payload, "leaseId") && Boolean(payload, "willRetry"),
-            "AgentMessageSent" => Text(payload, "recipientType") && Text(payload, "recipientId") && Text(payload, "summary"),
+            "AgentMessageSent" => Text(payload, "recipientType") && Text(payload, "recipientId") && Text(payload, "summary")
+                && (!new[] { "messageId", "senderId", "type", "taskId", "boardRef" }.Any(n => payload.TryGetProperty(n, out _))
+                    || Text(payload, "messageId") && Text(payload, "senderId") && FleetValidation.Message(payload) is null),
+            "MessageAcknowledged" => Text(payload, "messageId") && Text(payload, "recipientId"),
             "ApprovalRequested" => Text(payload, "approvalId") && Text(payload, "category") && Text(payload, "summary")
                 && Text(payload, "impact") && Optional(payload, "simulated", Boolean),
             "ApprovalResolved" => Text(payload, "approvalId") && Text(payload, "decision") && Text(payload, "operatorId") && Optional(payload, "simulated", Boolean),

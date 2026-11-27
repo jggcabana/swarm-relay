@@ -18,6 +18,9 @@ Operator calls use an independently configured operator bearer credential. Regis
 | `GET /events?after={sequence}` | Operator | `200`, ascending event page |
 | `GET /snapshot` | Operator | `200`, consistent state and stream watermark |
 | `POST /workers/{id}/control` | Operator | `200`, worker state |
+| `POST /messages` | Worker or operator | `201`, message or identical stored response on retry |
+| `GET /messages/inbox?after={sequence}` | Worker or operator | `200`, addressed messages and cursor |
+| `POST /messages/{id}/ack` | Addressed worker or operator | `200`, stable acknowledgement |
 | `GET /health` | Any | `200`, `{"status":"live"}` |
 | `GET /ready` | Any | `200`, `{"status":"ready"}` when the DB is reachable and required migrations are applied, otherwise `503` with `not-ready` |
 | `GET /events/export` | Operator | `200`, ascending UTF-8 JSON Lines with `application/x-ndjson` |
@@ -63,7 +66,7 @@ The acquisition request has no body. Acquisition, renewal, progress, completion 
 
 The controller processes due leases and task deadlines on authenticated acquisition and heartbeat requests. Passive inspections report the persisted state and expiry timestamps without running a sweep. Heartbeat telemetry, liveness, exhaustion and any valid renewal are processed in the same write transaction.
 
-1. Take an atomic claim under the controller's SQLite write transaction. Use a fresh server UTC time for the transaction. A worker in the effective `online` state and without a live lease can acquire an eligible `queued` task. Match all required capabilities and ensure directly listed dependencies are completed. This version has direct eligibility checks and no graph scheduling service. Choose highest `priority`, then earliest `createdAt`, then ordinal `taskId` ascending. Return `204` when the worker or task is ineligible.
+1. Take an atomic claim under the controller's SQLite write transaction. Use a fresh server UTC time for the transaction. A worker in the effective `online` state and with fewer live leases than its effective `leaseCapacity` can acquire an eligible `queued` task. Match all required capabilities and ensure directly listed dependencies are completed. This version has direct eligibility checks and no graph scheduling service. Choose highest `priority`, then earliest `createdAt`, then ordinal `taskId` ascending. Return `204` when the worker or task is ineligible.
 2. Persist a new `leaseId` and `attemptId`, increment `attemptCount`, and use the new attempt count as a positive, task-local monotonic `fencingToken`. The opaque lease ID is independent of the fence. Store owner and expiry, then transition the task to `leased` and append `TaskAssigned` in the same transaction. Return `{ leaseId, attemptId, workerId, fencingToken, expiresAt, task }`, with the same task shape as submission.
 3. An attempt is live only when it is current, owned by the authenticated worker, matches the fence, and `serverTime < expiresAt` and `serverTime < deadline`. Initial and renewed expiry are capped by the deadline. Renew only a live claim, using the larger of the existing expiry and the current time plus configured TTL, capped by the deadline. A superseded or expired lease never becomes live again.
 4. `POST /leases/{id}/progress` accepts `{ fencingToken, summary, progressPercent? }` for a live claim. The first accepted report moves the task to `running` and appends `TaskStarted`. Persist `TaskProgressReported` for accepted updates. Success or failure can also follow directly from `leased`.
@@ -99,3 +102,50 @@ Snapshot `tasks[]` uses the task record shape returned by submission: `taskId`, 
 | 503 | `not-ready` | Check controller persistence and migrations. |
 
 Heartbeat diagnostics include `invalid-resource-telemetry`, `invalid-usage-telemetry`, `invalid-exhaustion-telemetry`, `unknown-heartbeat-field` and `stale-attempt`. A successful heartbeat may carry any of these without changing the HTTP status. A non-boolean exhaustion value yields `invalid-exhaustion-telemetry` and leaves availability unchanged.
+
+## Additive fleet surface (ADR 0003)
+
+These fields retain schema v0.1. Omission preserves existing clients. Records describe the wire contract; implementing services must enforce authorization, limits, redaction and transactions.
+
+### Controller enrollment and slate
+
+An operator enrollment includes optional integer `leaseCapacity`, 1 through 16 inclusive, default 1. This is a ceiling bound to the bootstrap identity, alongside its capability ceiling. Registration accepts optional `leaseCapacity`: omission uses the enrolled ceiling, otherwise an integer in the same range no larger than that ceiling. Return the effective `leaseCapacity` in registration and snapshot worker records; include it in `AgentRegistered` metadata. Role `controller` is accepted alongside existing role strings. A sub-agent never registers or receives a relay credential. Capacity is a lease limit, independent of the declared role.
+
+Re-registration preserves live leases. Reject narrowing below the current live lease count with `capacity-below-active`; do not rotate the token or change metadata on rejection. Emit `AgentRegistered` when effective capacity changes. Acquisitions serialize the capacity check and claim in the same transaction; capacity 1 retains existing eligibility. Every slate entry has independent task, attempt, lease and fence identity.
+
+For multiple leases, heartbeat accepts optional `activeLeases: [{ leaseId, fencingToken }]` and returns optional `renewals: [{ leaseId, expiresAt }]`. Omit both for legacy clients, retaining `activeLease` and `renewal` unchanged. Supplying both proof forms, duplicate lease IDs, or malformed proofs is `invalid-request`. Each supplied live owned proof renews independently; stale proofs yield `stale-attempt` without preventing other valid renewals or liveness. Omitted proofs do not renew. The singular response `renewal` is null for the plural form. Return accepted renewals in request order; journal one `HeartbeatReceived` per accepted renewal with its task and attempt identity, and otherwise one liveness event. Expiry and process loss apply to every due slate entry independently.
+
+### Load, progress and board references
+
+Optional heartbeat `load` is `{ activeSubagents, assignedTasks, subagents: [{ subagentId, runtime, taskId, state }] }`. Counts are nonnegative JavaScript-safe integers. The array may be empty; each entry has nonblank, sanitized single-line strings and a unique `subagentId`. State is descriptive text, not a routing or authorization vocabulary. Counts are reported aggregate measurements; they need not equal the detailed array length. Missing load is unknown, not zero. Invalid load (including null) yields `invalid-load-telemetry`, preserves the previous valid sample and never fails liveness or valid renewals. Journal only accepted load on `HeartbeatReceived`; do not copy malformed input into events.
+
+Progress accepts optional `subagentId`; it annotates `TaskProgressReported` without changing the controller's ownership or fence checks. Task submission, acquisition task records, inspection, snapshot tasks and `TaskCreated` payload accept/retain optional `boardRef`, an opaque board item ID, not a URL or filesystem path. Include it in submission idempotency comparison. Both optional strings must be nonblank sanitized single-line values when supplied; explicit null is invalid. Apply existing event-visible path and credential rejection.
+
+Worker views may add `load`, plus boolean `active` and `idleWithWork`, explicitly labeled heuristics. `active` means online, at least one live lease and fresh progress on at least one current attempt; `idleWithWork` means holding live leases and a last valid load reporting zero active sub-agents. Unknown load does not imply idle. Neither heuristic changes dispatch or lease authority. Existing `progressState` remains idle without leases, active if any current attempt has fresh progress, otherwise stalled, using the existing acquisition fallback and threshold.
+
+### Fleet inbox
+
+`POST /messages` accepts `{ type, recipientType, recipientId, summary, taskId?, boardRef? }`. No sender field is accepted: worker sender identity is its authenticated `workerId`; operator identity is `commander`. Worker sends carry the token's machine and agent IDs in events; commander sends omit those contextual IDs. Message types are exactly `WORK`, `QUESTION`, `STATUS`. `WORK` requires at least one nonblank `taskId` or `boardRef`; these are pointers, not embedded work specifications. `CONTROL` yields `control-not-allowed`; other unknown types yield `unsupported-message-type`.
+
+Targets are exactly `machine` with an enrolled machine ID, `commander` with `recipientId: "commander"`, or `broadcast` with `recipientId: "broadcast"`. Reject unknown machines and invalid target combinations with `invalid-message-target`. A machine inbox belongs to that machine's authenticated controllers; acknowledgements use the machine ID, so co-located controllers share recipient state. The operator reads and acknowledges as `commander`. Broadcast recipients are the distinct enrolled machine IDs plus commander at send time; later enrollment does not expand that audience. Senders can receive their own addressed or broadcast messages.
+
+Require a nonblank `Idempotency-Key`, scoped to `(senderId, message-send, key)`. Structurally valid exact semantic retries return the original `201` body, even after acknowledgement; changed fields yield `idempotency-conflict`. Compare recognized fields independent of property order. Atomically persist the message, audience, retry response and `AgentMessageSent`. Return `{ messageId, sequence, senderId, createdAt, type, recipientType, recipientId, summary, taskId?, boardRef? }`; sequence is that send event's stream sequence.
+
+The complete UTF-8 request body is at most 2048 bytes, including JSON syntax and whitespace; larger bodies yield `413 message-too-large`. Summary is one sanitized nonblank line. Reject unknown fields, explicit null pointers, credential-shaped text, active configured credential values and filesystem-path-shaped text using existing redaction rules, with `invalid-request` and no input echo. Pointers carry only synthetic opaque IDs; inbox content never carries files, transcripts or commands. `FleetValidation.MessageBody` checks the complete UTF-8 body cap and JSON shape; `Message` checks a parsed shape and summary size. Hosts must enforce the cap before parsing unbounded input and apply configured credential redaction.
+
+`GET /messages/inbox` accepts exclusive `after` (default 0) and `limit` (default 100, maximum 1000), with the same numeric parsing as `/events`. Return `{ streamId, messages, nextAfter }`, ascending by send sequence, including acknowledged messages. Only the caller's addressed audience is visible. Set `nextAfter` to the last returned send sequence, or retain `after` on an empty page. Global sequence gaps are expected after filtering; inbox readers do not apply event-stream contiguity checks. Scope cursors to streamId and restart on stream replacement.
+
+`POST /messages/{id}/ack` takes no body. An addressed recipient gets `{ messageId, recipientId, acknowledgedAt }`. Persist one acknowledgement per recipient and emit `MessageAcknowledged` atomically. Repeated acknowledgement returns the original `200` response and timestamp without another event; no idempotency header is needed. Other recipients get `403 message-not-addressed`; missing IDs get `404 not-found`. Acknowledgement records receipt, not task completion. Both send and acknowledgement survive restart and appear in event reads/export. Worker and operator bearers may use these routes; bootstrap credentials may not.
+
+| HTTP | Additional code | Cause and operator action |
+| --- | --- | --- |
+| 403 | `capacity-not-granted` | Registration exceeds enrollment. Narrow it or have the operator revise enrollment. |
+| 409 | `capacity-below-active` | Finish or expire leases before narrowing capacity. |
+| 400 | `control-not-allowed` | Use the attributed worker control route for CONTROL. |
+| 400 | `unsupported-message-type` | Use WORK, QUESTION or STATUS. |
+| 400 | `invalid-message-target` | Correct the target kind/ID or enroll the destination machine. |
+| 400 | `message-reference-required` | Supply a taskId or boardRef for WORK. |
+| 403 | `message-not-addressed` | Read and acknowledge only the authenticated recipient's inbox. |
+| 413 | `message-too-large` | Shorten the complete UTF-8 JSON body to at most 2048 bytes. |
+
+Out-of-range or noninteger capacities use `400 invalid-request`. Heartbeat diagnostic `invalid-load-telemetry` asks the producer to correct load shape while continuing liveness and renewals. These are additive codes; all existing codes and their actions remain valid.
