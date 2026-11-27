@@ -1,0 +1,115 @@
+# REL-008 review
+
+Verdict: **Rework**
+
+Reviewer: independent reviewer (not the author). Every result below comes from my own re-runs. I did not rely on claims in the handoff.
+
+## Base / head
+
+- Base: `main` = `82beb837dcabea516028d94f21a7c7ee948486c6`
+- Head: `feat/rel-008-ordered-events` = `6a8d20d9cc414ff9a9aad25257af3023b0295b03` (`wip(REL-008): ordered event replay, snapshot watermark and JSONL export`)
+- `git merge-tree --write-tree main HEAD`: clean, tree `aebeb2720f176ca594d7ac6cb27909c52a967dd5`, exit 0.
+- The handoff still names head as `82beb83` plus uncommitted changes. That was accurate when the worker wrote it. The orchestrator committed afterwards.
+
+## Scope (`git diff --name-status main...HEAD`)
+
+Every path is inside `write_paths`. There are no renames or deletes.
+
+- A `docs/handoffs/REL-008.md`
+- A `src/Relay.Contracts/Events/{EventCursor,EventReads,EventValidation}.cs`
+- A `src/Relay.Controller/Events/{EventEndpoints,EventReader}.cs`
+- M `src/Relay.Controller/Persistence/RelayDatabase.cs`, M `src/Relay.Controller/Program.cs`
+- A `tests/Relay.Tests/Events/{EventContractTests,EventReadTests}.cs`
+
+The changed lines at head match the description in the handoff.
+
+## Verification (re-run by reviewer, PATH reloaded)
+
+| Leg | Result | Evidence |
+| --- | --- | --- |
+| `dotnet build` | PASS | exit 0, 0 warnings, 0 errors |
+| `dotnet test` | PASS | exit 0, 163 passed, 0 failed, 0 skipped. This includes the Kestrel test the sandbox could not run. |
+| `git diff --check main...HEAD` | PASS | exit 0, no output |
+| `git diff --name-only main...HEAD` | PASS | 10 paths, all inside write_paths |
+| `git merge-tree --write-tree main HEAD` | PASS | exit 0, no conflicts |
+| `pwsh ./scripts/sync-skills.ps1 -Check` | PASS | "Skill copies match.", exit 0 |
+| `gitleaks git --redact --no-banner --ignore-gitleaks-allow --log-opts=--all .` | PASS | 64 commits scanned, no leaks, exit 0 |
+
+### Reviewer probes (scratch copy of the tests, outside the repo, not committed)
+
+1. **Concurrency.** 8 writers made 200 committed `TaskCreated` appends using BEGIN IMMEDIATE. At the same time, 4 pagers ran `Read(after, 7)` and `Snapshot()` in a loop and fed every event through `EventCursor`. I ran this in both the production rollback-journal mode and WAL. Results: every pager saw exactly 1..200 in order with no gaps or duplicates, and every snapshot had `lastSequence == tasks.Length`. The export had 200 lines. **PASS** at runtime, but the repo has no equivalent test (see P2-1).
+2. **Producer/validator agreement.** I wrapped the disposal of every existing test database and classified each journal row with `EventValidation.Classify`. All events produced through the real lifecycle classified `accept`: TaskCreated/Assigned/Started/Progress/Completed/Failed/LeaseExpired/Requeued/Poisoned/Expired, ResultRejected, Heartbeat, Usage, Machine/AgentRegistered, WorkerStateChanged and ControlIssued. The only non-accepts were rows the tests corrupt on purpose.
+3. **Poison event.** This probe passed through HTTP (P1-1). A worker heartbeat with `usage.intervalStart = "2026-11-27T03:59Z"` returned 200 and journaled one `UsageReported`. After that, both `GET /events` and `GET /events/export` returned **503**.
+
+## Findings
+
+### P1-1 One worker heartbeat can permanently brick `/events` and `/events/export`
+
+- `src/Relay.Controller/Events/EventReader.cs:105-111` re-validates every journal row with the strict `EventValidation.Classify`. If any row is not `accept`/`skip-unknown-event`, it throws, and the endpoint maps that to 503 (`EventEndpoints.cs:36`).
+- The producer accepts more than this validator does. `src/Relay.Controller/Workers/WorkerTelemetry.cs:62` accepts any UTC string ending in `Z` that STJ can parse, such as `HH:mmZ` or more than 7 fractional digits. `WorkerHeartbeatStore.cs:50-52` then journals the raw usage element verbatim. `EventValidation.cs:79-81` (`Utc`) only allows `HH:mm:ss(.f{1,7})?Z`, so the same event is classified `invalid-payload`.
+- Result: a single authenticated worker heartbeat makes every page that covers that sequence fail. That includes `after=0` and every export, and it lasts forever. The event cannot be skipped or repaired. This breaks the REL-009 recording and SwarmDeck replay, and lets a worker deny the operator stream.
+- Fix options:
+  - (a) Validate on write: run `EventValidation.Classify` in `EventJournal.Append` and reject or diagnose before commit. Also align `WorkerTelemetry.Timestamp` with the contract regex.
+  - (b) In addition, have the read path return the valid prefix with `nextAfter` set before the bad event instead of failing the whole page.
+- Add a regression test that drives this through HTTP.
+
+### P2-1 The concurrent-writer replay ordering property has no test
+
+- The brief and handoff claim strictly ordered, gap-free, duplicate-free replay. The only concurrency test is `tests/Relay.Tests/Events/EventReadTests.cs:81-95`. It is one deterministic interleaving (an injected clock callback), in WAL mode, while production runs in the default rollback journal (no `journal_mode` pragma anywhere in `src/`).
+- It does prove that the snapshot and watermark come from one transaction. Nothing exercises parallel writers against parallel `/events` pagers, or checks contiguity through `EventCursor`.
+- My probe shows the property holds, but it must be proven in-repo.
+- Add a test with concurrent writers and concurrent readers in the production journal mode, ideally through HTTP clients.
+
+### P2-2 Export sanitization and v0.1-envelope tests are close to vacuous
+
+- `EventReadTests.cs:182-196` exports only two `TaskCreated` events. No test exports a journal from the full lifecycle (worker registration, heartbeat with renewal, usage, lease, completion, rejection) and asserts that each line is a v0.1 envelope that classifies `accept`, that each line is byte-identical to the corresponding `/events` items, and that no worker bearer (`BearerCredentials` worker token prefix), bootstrap enrollment value, operator bearer or `fencingToken` appears.
+- The case-insensitive `DoesNotContain` check for "token" (line 196, and line 220 for the snapshot) would break as soon as any `UsageReported` (`inputTokens`) is exported, so it is not a scalable assertion.
+- By code reading the producer payloads contain no credentials, and heartbeat resources and usage are allowlisted. Export is the REL-009 recording, so this property needs a real test.
+
+### P3-1 The public contract surface grew, and `docs/contracts` was not updated
+
+The routes and top-level shapes `GET /events` `{streamId, events, nextAfter}`, `GET /snapshot` `{streamId, lastSequence, asOf, tasks, workers}` and `GET /events/export` (`application/x-ndjson`) already exist in `docs/contracts/task-lease-v0.1.md:18-23,73`, and the implementation matches them. The following wire details are new and undocumented, and the orchestrator needs to decide on them:
+
+- `400 invalid-request` for malformed, repeated, signed or out-of-range `after`/`limit`
+- `503 not-ready` for an unreadable or unsupported journal
+- `401` plus `WWW-Authenticate: Bearer` on these routes
+- the snapshot worker field set `workerId, machineId, agentId, role, runtime, capabilities, state, lastSeenAt` (`src/Relay.Contracts/Events/EventReads.cs:9-10`); `lastSeenAt` goes beyond "identity, capability and state"
+- snapshot tasks use the `TaskView` shape without `attempts`
+- a cursor past the watermark is echoed back
+
+`docs/contracts` is outside write_paths and was not changed.
+
+### P3-2 The unsupported schema version fails the whole page
+
+At `EventReader.cs:105-111`, a supported prefix that comes before an unsupported event is also withheld. The contract (`event-v0.1.md:73`) only forbids applying or advancing past the unsupported event itself. Safe, but coarse. See the P1 fix (b).
+
+### P3-3 Derived indexes: the json_extract scan NOW item is addressed, but only partly proven
+
+- `src/Relay.Controller/Persistence/RelayDatabase.cs:99-111` adds `relay_events_worker_type` and `relay_events_attempt_type` in `CreateSchema` and `Upgrade` without a version bump.
+- They are transactional and idempotent, and the existing v1-to-v4 upgrade pattern is preserved. `EnsureCurrentSchema` does not reject extra indexes, and `DatabaseMigrationTests` still pass.
+- Existing v4 databases only get the indexes after `--migrate-db`. Until then the per-heartbeat scans stay unindexed, which needs an operator note.
+- The query-plan test (`EventReadTests.cs:108-116`) runs hand-written SQL, not the production `WorkerState.Latest` and correlated `WorkerState.Progress` queries (`src/Relay.Controller/Workers/WorkerState.cs:17-22,84-90`). The expressions match textually, but the plan of the correlated subquery is not asserted.
+- Not worse than before; improved for new and migrated databases.
+
+### P3-4 Smaller items
+
+- The restart test (`EventReadTests.cs:36-38`) builds a new `EventReader` over the same file rather than a new host. The stream ID still comes from the durable singleton, so this is acceptable, but it is weaker than a real restart.
+- The rollback test (`EventReadTests.cs:47-63`) uses the `AppendTask` helper in the test, not `TaskStore`. Production atomicity of state and events is covered elsewhere, for example `LeaseLifecycleTests.Journal_failure_rolls_back_sweep_assignment_attempt_and_sequence`.
+- In rollback-journal mode, the fully materialized `Export()` (`EventReader.cs:29-37`) holds a SHARED lock for the whole journal read and stalls writers. It is fine at demo scale, and the handoff discloses it.
+- `EventEndpoints.cs:36` maps any `InvalidOperationException` or `ArgumentException` to 503 `not-ready`, which also hides programming errors.
+- `EventCursor` (`src/Relay.Contracts/Events/EventCursor.cs:10-11`) keeps every observed identity until reset, so memory grows without bound. This is disclosed.
+
+### Positive checks
+
+- Event append still allocates the sequence with `UPDATE ... RETURNING` inside the write transaction of the caller (`EventJournal.cs:25-57`, unchanged). Task state and events commit together.
+- `Read`, `Snapshot` and `Export` each read the watermark first inside one deferred transaction and bound the query with `sequence <= watermark`. In rollback mode the SHARED lock, and in WAL mode the snapshot, keeps state and watermark consistent.
+- The cursor tests are not vacuous. `EventContractTests.cs:37-56` asserts that duplicate, conflicting identity, gap, unsupported and invalid events do not advance (`LastSequence == 1`), that unknown types do advance, and covers stream change and snapshot reset. The server-side corruption tests (`EventReadTests.cs:119-139`) cover sequence mismatch, a deleted row, `schemaVersion: 2` and an invalid payload, each giving 503 with no partial export.
+- All 63 frozen fixtures classify as expected and round-trip.
+- Not affected: lease expiry and stale-fence logic did not change in REL-008. The existing `FakeTimeProvider` expiry and stale-fence tests in `LeaseLifecycleTests` still pass.
+
+## Required for Accept
+
+1. Fix P1-1, preferably by validating on write and aligning the timestamp check. Add an HTTP regression test showing that a non-canonical worker timestamp cannot make `/events` or export unreadable.
+2. Add the in-repo concurrent writers and pagers test (P2-1).
+3. Add a full-lifecycle export test that asserts every line is a v0.1 envelope, that lines match `/events`, and that no credentials appear (P2-2).
+4. The orchestrator records a decision on the P3-1 contract additions.
