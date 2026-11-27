@@ -258,7 +258,6 @@ try {
 } catch {
     # Never expose raw child output, request bodies or authenticated error details.
     $message = $_.Exception.Message
-    if ($env:FLEET_DEBUG) { Write-Host ($_.Exception.Message + ' @ ' + $_.InvocationInfo.PositionMessage) }
     if (-not $message.StartsWith('Fleet assertion failed:')) { $message = 'Fleet demo failed; no verified recording produced.' }
     Write-Error $message -ErrorAction Continue
     exit 1
