@@ -14,6 +14,12 @@
 | [REL-009](REL-009.md) | Record two-worker failure and recovery |
 | [REL-010](REL-010.md) | Document the reproducible process demo |
 | [REL-011](REL-011.md) | Add the Compose simulation tier |
-| [REL-012](REL-012.md) | Verify one bounded local runner adapter |
+| [REL-012](REL-012.md) | Verify one bounded real controller adapter |
+| [REL-013](REL-013.md) | Freeze the additive fleet contract |
+| [REL-014](REL-014.md) | Give controllers a fenced lease slate |
+| [REL-015](REL-015.md) | Add the fleet inbox |
+| [REL-016](REL-016.md) | Source tasks from a board |
+| [REL-017](REL-017.md) | Run the mock worker as a controller with sub-agents |
+| [REL-018](REL-018.md) | Record the commander and two-machine fleet demo |
 
-Run REL-002 through REL-010 in order. The Compose tier and local runner adapter are stretch work behind the recorded process demo.
+REL-002 through REL-009 are done. The fleet recenter (ADR 0003) runs next: REL-013, then REL-014 and REL-016 in parallel, then REL-015, REL-017 and REL-018. REL-010 documents the result. The Compose tier (REL-011) and the real controller adapter (REL-012) are stretch work.
