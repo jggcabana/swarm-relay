@@ -7,4 +7,5 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup><ProjectReference Include="../Relay.Contracts/Relay.Contracts.csproj" /></ItemGroup>
 </Project>

@@ -1,0 +1,35 @@
+# Synthetic REL-007 scenario recipe; this file is documentation, not worker input.
+# Configure the controller using its normal enrollment/workspace configuration.
+controller: http://localhost:5050
+worker:
+  workerId: mock-one
+  machineId: synthetic-machine
+  agentId: synthetic-agent
+  capabilities: [mock]
+  bootstrapBearer: synthetic-enrollment-mock-one
+  role: mock
+  runtime: deterministic-mock-v1
+execution:
+  command: dotnet run --no-restore --project src/Relay.Worker -- http://localhost:5050 mock-one Seeded 7
+  seed: 7
+  tickSeconds: 1
+  taskTimeoutSeconds: 30
+  unattendedTimeoutSeconds: 120
+  fakeUsageBudget: 1000
+  behaviors: [Success, Failure, Stall, Hang, Exhaustion]
+  # Replace Seeded in the command with a behavior to force that scenario.
+task:
+  taskId: synthetic-mock-task
+  title: Synthetic no-op worker demonstration
+  baseCommit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  workspaceId: synthetic
+  writePaths: [src/**]
+  requiredCapabilities: [mock]
+  dependsOn: []
+  priority: 0
+  maxAttempts: 2
+  # Supply a future UTC deadline when submitting through POST /tasks.
+  deadline: replace-with-future-UTC-timestamp
+telemetry:
+  resourcesSimulated: true
+  usageSource: simulated
