@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Data.Sqlite;
+using Relay.Contracts;
 using Relay.Contracts.Tasks;
 using Relay.Controller.Security;
 
@@ -37,8 +38,16 @@ internal static class TaskEndpoints
         TaskManifest? manifest;
         try
         {
-            manifest = await JsonSerializer.DeserializeAsync<TaskManifest>(
-                request.Body, TaskStore.WireJson, request.HttpContext.RequestAborted);
+            using var document = await JsonDocument.ParseAsync(request.Body,
+                cancellationToken: request.HttpContext.RequestAborted);
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !FleetValidation.OptionalPointer(document.RootElement, "boardRef")
+                || (document.RootElement.TryGetProperty("boardRef", out var boardRef)
+                    && Encoding.UTF8.GetByteCount(boardRef.GetString()!) > 2048))
+            {
+                return Error(400, "invalid-request", "Correct the task manifest fields.");
+            }
+            manifest = document.RootElement.Deserialize<TaskManifest>(TaskStore.WireJson);
         }
         catch (JsonException)
         {
@@ -52,7 +61,7 @@ internal static class TaskEndpoints
 
         if (operators.ContainsCredential(request, [
             operatorId, keys[0], manifest.TaskId, manifest.Title, manifest.BaseCommit,
-            manifest.WorkspaceId, manifest.Deadline, manifest.CorrelationId,
+            manifest.WorkspaceId, manifest.Deadline, manifest.CorrelationId, manifest.BoardRef,
             .. manifest.WritePaths, .. manifest.RequiredCapabilities, .. manifest.DependsOn
         ]))
         {
