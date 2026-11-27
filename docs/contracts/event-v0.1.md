@@ -77,3 +77,20 @@ A successful fenced renewal includes `renewal` with the authoritative expiry. Ap
 ## Fixtures
 
 [Valid cases](fixtures/valid.json) and [invalid cases](fixtures/invalid.json) contain standalone envelopes and expected outcomes for C# serialization and TypeScript runtime validation. Entries have `name`, `expected` and `event`. These are independent cases and may reuse a sequence or an event ID. The expected outcomes `accept`, `skip-unknown-event`, `invalid-envelope`, `invalid-payload` and `unsupported-version` classify parsing and validation; they are not HTTP error codes. Replay tests must additionally exercise duplication, a sequence gap, a stream replacement, stale attempts and projection reset across an ordered series.
+
+## Additive fleet payloads (ADR 0003)
+
+The HTTP [fleet surface](task-lease-v0.1.md#additive-fleet-surface-adr-0003) defines capacity, load, pointers and messaging validation. schemaVersion remains 1. Optional fleet fields are omitted for legacy producers; when present they must validate (explicit null is invalid).
+
+| Event | Additive payload fields and identity |
+| --- | --- |
+| `AgentRegistered` | `leaseCapacity?`: integer 1..16, effective capacity; omission means 1. Role may be `controller`; existing role strings remain valid. Capacity changes are metadata updates. |
+| `HeartbeatReceived` | `load?`: accepted load object. Existing `simulated` remains required. Invalid load is diagnosed before journaling. Exactly one event per heartbeat carries load once; plural proofs use `renewals?: [{ leaseId, taskId, attemptId, expiresAt }]` (possibly empty) with machine/agent context. Never combine renewal and renewals; singular renewal retains its existing identity rules. |
+| `TaskProgressReported` | `subagentId?`: sanitized opaque identifier; controller retains the envelope agent identity. |
+| `TaskCreated` | `boardRef?`: sanitized opaque board item identifier. |
+| `AgentMessageSent` | Fleet producers retain `recipientType`, `recipientId`, `summary` and add required-together `messageId`, `senderId`, `type`, optional `taskId`, `boardRef`, `senderMachineId`. Targets and types use the closed HTTP vocabularies. Worker sends require machine and agent context; commander sends require reserved machineId `commander` and agentId `commander`. senderMachineId, when present, matches envelope machineId and gives the reply target without a worker lookup. The pointers belong in payload even if taskId is also in the envelope. |
+| `MessageAcknowledged` | `messageId`, `recipientId` (machine ID or commander). Machine recipients include machine and agent context from the acknowledging token; commander omits both. No task or attempt context required. |
+
+Legacy `AgentMessageSent` events containing only the original three payload fields remain accepted unchanged, including historical recipient types such as `agent`. Presence of any new fleet field selects the full fleet shape; do not mix an incomplete fleet shape into legacy traffic. Fleet sends never emit CONTROL. Message body byte limits apply to HTTP input, not to the larger journal envelope. Only `MessageAcknowledged` is a new event type. Consumers derive per-recipient receipt state from message and acknowledgement IDs; receipt never advances a task state.
+
+[Fleet cases](fixtures/fleet.json) cover additive event payloads and HTTP field shapes, independently of existing fixture files. HTTP classification cases test wire shape only; later controller assignments verify authentication, redaction, persistence and size enforcement against raw request bytes.

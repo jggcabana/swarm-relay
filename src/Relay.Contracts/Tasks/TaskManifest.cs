@@ -13,4 +13,8 @@ public sealed record TaskManifest(
     [property: JsonRequired] int Priority,
     [property: JsonRequired] int MaxAttempts,
     [property: JsonRequired] string Deadline,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CorrelationId = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CorrelationId = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BoardRef { get; init; }
+}

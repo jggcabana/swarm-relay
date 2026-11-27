@@ -1,0 +1,2361 @@
+[
+  {
+    "name": "capacity-1",
+    "kind": "capacity",
+    "value": 1,
+    "expected": "accept"
+  },
+  {
+    "name": "registered-capacity-1",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": 1
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "capacity-16",
+    "kind": "capacity",
+    "value": 16,
+    "expected": "accept"
+  },
+  {
+    "name": "registered-capacity-16",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": 16
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "capacity-0",
+    "kind": "capacity",
+    "value": 0,
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registered-capacity-0",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": 0
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "capacity-17",
+    "kind": "capacity",
+    "value": 17,
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registered-capacity-17",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": 17
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "capacity-1.5",
+    "kind": "capacity",
+    "value": 1.5,
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registered-capacity-1.5",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": 1.5
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "capacity-2",
+    "kind": "capacity",
+    "value": "2",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registered-capacity-2",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": "2"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "capacity-None",
+    "kind": "capacity",
+    "value": null,
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registered-capacity-None",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "synthetic",
+        "capabilities": [],
+        "leaseCapacity": null
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "accepted-load",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "zero-load",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "bad-load-activeSubagents",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": -1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "bad-load-assignedTasks",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 1.5,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "bad-load-subagents",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": null
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "duplicate-subagent",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            },
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "null-load",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": null
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "bad-load-entry-subagentId",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "bad-load-entry-runtime",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "bad-load-entry-taskId",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "bad-load-entry-state",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": ""
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "progress-valid",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "item-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "progress-blank",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": ""
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "progress-null",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": null
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "progress-number",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": 4
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "progress-path",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "C:/synthetic/item"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "board-valid",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "title": "Synthetic task",
+        "dependsOn": [],
+        "requiredCapabilities": [],
+        "boardRef": "item-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "board-blank",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "title": "Synthetic task",
+        "dependsOn": [],
+        "requiredCapabilities": [],
+        "boardRef": ""
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "board-null",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "title": "Synthetic task",
+        "dependsOn": [],
+        "requiredCapabilities": [],
+        "boardRef": null
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "board-number",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "title": "Synthetic task",
+        "dependsOn": [],
+        "requiredCapabilities": [],
+        "boardRef": 4
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "board-path",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "title": "Synthetic task",
+        "dependsOn": [],
+        "requiredCapabilities": [],
+        "boardRef": "C:/synthetic/item"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "send-WORK-machine",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-WORK-machine",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-WORK-commander",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "commander",
+      "recipientId": "commander",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-WORK-commander",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-WORK-broadcast",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "broadcast",
+      "recipientId": "broadcast",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-WORK-broadcast",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "broadcast",
+        "recipientId": "broadcast",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-QUESTION-machine",
+    "kind": "message",
+    "value": {
+      "type": "QUESTION",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-QUESTION-machine",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "QUESTION",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-QUESTION-commander",
+    "kind": "message",
+    "value": {
+      "type": "QUESTION",
+      "recipientType": "commander",
+      "recipientId": "commander",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-QUESTION-commander",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "QUESTION",
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-QUESTION-broadcast",
+    "kind": "message",
+    "value": {
+      "type": "QUESTION",
+      "recipientType": "broadcast",
+      "recipientId": "broadcast",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-QUESTION-broadcast",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "QUESTION",
+        "recipientType": "broadcast",
+        "recipientId": "broadcast",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-STATUS-machine",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-STATUS-machine",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-STATUS-commander",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "commander",
+      "recipientId": "commander",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-STATUS-commander",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "send-STATUS-broadcast",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "broadcast",
+      "recipientId": "broadcast",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "sent-STATUS-broadcast",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "broadcast",
+        "recipientId": "broadcast",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "work-board-pointer",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "commander",
+      "recipientId": "commander",
+      "summary": "Synthetic pointer",
+      "boardRef": "item-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "control",
+    "kind": "message",
+    "value": {
+      "type": "CONTROL",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "control-not-allowed"
+  },
+  {
+    "name": "event-control",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "CONTROL",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "unknown-type",
+    "kind": "message",
+    "value": {
+      "type": "OTHER",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "unsupported-message-type"
+  },
+  {
+    "name": "event-unknown-type",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "OTHER",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "lowercase",
+    "kind": "message",
+    "value": {
+      "type": "work",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "unsupported-message-type"
+  },
+  {
+    "name": "event-lowercase",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "work",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "target",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "agent",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "invalid-message-target"
+  },
+  {
+    "name": "event-target",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "agent",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "target-id",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "commander",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "task-one"
+    },
+    "expected": "invalid-message-target"
+  },
+  {
+    "name": "event-target-id",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "commander",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "null-reference",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": null
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "event-null-reference",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": null,
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "path-reference",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer",
+      "taskId": "../synthetic"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "event-path-reference",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "../synthetic",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "multiline",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "one\ntwo",
+      "taskId": "task-one"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "event-multiline",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "one\ntwo",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "oversized",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "taskId": "task-one"
+    },
+    "expected": "message-too-large"
+  },
+  {
+    "name": "event-oversized",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "utf8-oversized",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9",
+      "taskId": "task-one"
+    },
+    "expected": "message-too-large"
+  },
+  {
+    "name": "event-utf8-oversized",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "work-needs-pointer",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic pointer"
+    },
+    "expected": "message-reference-required"
+  },
+  {
+    "name": "event-work-needs-pointer",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "summary-byte-boundary",
+    "kind": "message",
+    "value": {
+      "type": "WORK",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "taskId": "task-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "commander-send",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "commander",
+        "senderMachineId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "incomplete-fleet-send",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "machine-ack",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "messageId": "message-one",
+        "recipientId": "machine-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "commander-ack",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "messageId": "message-one",
+        "recipientId": "commander"
+      }
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "missing-ack-message",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "recipientId": "machine-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "missing-ack-recipient",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "messageId": "message-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "worker-send-needs-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one"
+      }
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "raw-body-2048",
+    "kind": "message-body",
+    "value": "{\"type\": \"STATUS\", \"recipientType\": \"broadcast\", \"recipientId\": \"broadcast\", \"summary\": \"Synthetic status\"}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ",
+    "expected": "accept"
+  },
+  {
+    "name": "raw-body-2049",
+    "kind": "message-body",
+    "value": "{\"type\": \"STATUS\", \"recipientType\": \"broadcast\", \"recipientId\": \"broadcast\", \"summary\": \"Synthetic status\"}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ",
+    "expected": "message-too-large"
+  },
+  {
+    "name": "raw-body-malformed",
+    "kind": "message-body",
+    "value": "{",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registration-omitted",
+    "kind": "registration-capacity",
+    "value": {
+      "ceiling": 4,
+      "request": {}
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "registration-narrowed",
+    "kind": "registration-capacity",
+    "value": {
+      "ceiling": 4,
+      "request": {
+        "leaseCapacity": 1
+      }
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "registration-ceiling",
+    "kind": "registration-capacity",
+    "value": {
+      "ceiling": 4,
+      "request": {
+        "leaseCapacity": 4
+      }
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "registration-widened",
+    "kind": "registration-capacity",
+    "value": {
+      "ceiling": 4,
+      "request": {
+        "leaseCapacity": 5
+      }
+    },
+    "expected": "capacity-not-granted"
+  },
+  {
+    "name": "registration-null",
+    "kind": "registration-capacity",
+    "value": {
+      "ceiling": 4,
+      "request": {
+        "leaseCapacity": null
+      }
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "registration-fraction",
+    "kind": "registration-capacity",
+    "value": {
+      "ceiling": 4,
+      "request": {
+        "leaseCapacity": 1.5
+      }
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-path-rule-0",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Done 3 / 4 legs"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "existing-pointer-rule-0",
+    "kind": "pointer",
+    "value": "Done 3 / 4 legs",
+    "expected": "accept"
+  },
+  {
+    "name": "existing-event-path-rule-0",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "Done 3 / 4 legs"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "existing-path-rule-1",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "(C:\\tmp)"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-pointer-rule-1",
+    "kind": "pointer",
+    "value": "(C:\\tmp)",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-event-path-rule-1",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "(C:\\tmp)"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "existing-path-rule-2",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "\\foo"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-pointer-rule-2",
+    "kind": "pointer",
+    "value": "\\foo",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-event-path-rule-2",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "\\foo"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "existing-path-rule-3",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "./x"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-pointer-rule-3",
+    "kind": "pointer",
+    "value": "./x",
+    "expected": "invalid-request"
+  },
+  {
+    "name": "existing-event-path-rule-3",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "summary": "Synthetic progress",
+        "subagentId": "./x"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "unknown-message-field",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic status",
+      "unexpected": "synthetic"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "spoofed-sender",
+    "kind": "message",
+    "value": {
+      "type": "STATUS",
+      "recipientType": "machine",
+      "recipientId": "machine-one",
+      "summary": "Synthetic status",
+      "senderId": "commander"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-workerId-commander",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "commander",
+      "machineId": "machine-one"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-workerId-broadcast",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "broadcast",
+      "machineId": "machine-one"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-machineId-commander",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "worker-one",
+      "machineId": "commander"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "reserved-machineId-broadcast",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "worker-one",
+      "machineId": "broadcast"
+    },
+    "expected": "invalid-request"
+  },
+  {
+    "name": "enrolled-identities-valid",
+    "kind": "principal-identities",
+    "value": {
+      "workerId": "worker-one",
+      "machineId": "machine-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "commander-send-missing-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "commander"
+      }
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "commander-send-wrong-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "WORK",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "commander"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "reply-sender-machine",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one",
+        "senderMachineId": "machine-one"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "reply-sender-machine-mismatch",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "type": "STATUS",
+        "recipientType": "machine",
+        "recipientId": "machine-one",
+        "summary": "Synthetic pointer",
+        "taskId": "task-one",
+        "messageId": "message-one",
+        "senderId": "controller-one",
+        "senderMachineId": "machine-other"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "load-int-boundary-2147483647",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 2147483647,
+          "assignedTasks": 2147483647,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "load-int-boundary-2147483648",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 2147483648,
+          "assignedTasks": 2147483648,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one",
+      "taskId": "task-one",
+      "attemptId": "attempt-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "plural-renewals-two",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          },
+          {
+            "leaseId": "lease-two",
+            "taskId": "task-two",
+            "attemptId": "attempt-two",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ]
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "plural-renewals-empty",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": []
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "accept"
+  },
+  {
+    "name": "plural-renewals-duplicate",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          },
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ]
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "plural-renewals-missing-attempt",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ]
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "mixed-renewal-forms",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "simulated": true,
+        "load": {
+          "activeSubagents": 1,
+          "assignedTasks": 2,
+          "subagents": [
+            {
+              "subagentId": "sub-one",
+              "runtime": "synthetic",
+              "taskId": "task-one",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "lease-one",
+            "taskId": "task-one",
+            "attemptId": "attempt-one",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          },
+          {
+            "leaseId": "lease-two",
+            "taskId": "task-two",
+            "attemptId": "attempt-two",
+            "expiresAt": "2026-11-27T00:01:00Z"
+          }
+        ],
+        "renewal": {
+          "leaseId": "lease-one",
+          "expiresAt": "2026-11-27T00:01:00Z"
+        }
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
+  }
+]
