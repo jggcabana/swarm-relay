@@ -17,9 +17,11 @@ It stops only processes it started, including on assertion failure, and removes
 only its own run directory. Windows child processes have no visible window.
 
 The script asserts authenticated smoke and anonymous read rejection, distinct
-leases, worker process loss, expiry and reassignment with a higher fence, stale
+leases, a Stall worker extending its lease before process loss, bounded expiry
+after the kill and reassignment with a higher fence, stale
 result rejection, stale base rejection, exact and conflicting idempotent retry,
-a real worker's simulated exhaustion, draining an active lease, acquisition
+a real worker's simulated exhaustion with eligible work left queued and acquired
+only after clearing exhaustion, draining an active lease, acquisition
 gates, controller persistence across restart, durable retry after restart, and a
 restarted worker completing queued work. Operator controls and protocol fault
 injection use HTTP; they do not mutate the database. The restarted worker uses
@@ -36,13 +38,14 @@ checks pass:
   or child logs.
 - `recordings/provenance.json`: source HEAD, dirty-worktree indicator, script and
   JSONL SHA-256 hashes, timestamp, elapsed time, stream identity and sanitized
-  process commands. A dirty worktree requires the accompanying reviewed diff;
+  process commands, and lease/attempt-linked renewal, kill, process-exit and
+  expiry-observation timestamps. A dirty worktree requires the accompanying reviewed diff;
   the HEAD alone does not identify uncommitted implementation changes.
 
 The recording test validates every saved envelope against the frozen v0.1
 validator, stream ordering, failure beats, hashes and credential absence. It
-explicitly skips when recordings have not yet been generated; that skip is not
-evidence of a successful process run. Re-run `dotnet test` after recording.
+fails when recordings are missing or lack renewal-before-kill and linked expiry
+evidence. Re-run `dotnet test` after recording.
 Do not invent recordings or copy test-server events into this directory.
 
 REL-009's declared write paths exclude `src/Relay.Worker`. Consequently this

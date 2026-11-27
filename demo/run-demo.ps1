@@ -152,7 +152,7 @@ try {
     Record 'Authenticated smoke: readiness, snapshot, and anonymous read rejection.'
 
     Submit 'loss' 10
-    $one = Start-Worker mock-one Hang
+    $one = Start-Worker mock-one Stall
     Wait-Until { (Inspect loss).state -eq 'leased' } 'first worker lease'
     $old = (Inspect loss).attempts[0]
     Submit 'parallel'
@@ -162,13 +162,40 @@ try {
     Assert-Demo ($old.workerId -eq 'mock-one' -and $parallel.workerId -eq 'mock-two') 'independent worker identities'
     Assert-Demo ($old.leaseId -ne $parallel.leaseId) 'distinct leases'
     Record 'Two real worker processes acquired distinct tasks and leases with independent identities.'
+    Wait-Until {
+        Assert-Demo (-not $one.Process.HasExited) 'renewing worker remains alive before kill'
+        $attempt = (Inspect loss).attempts[0]
+        $attempt.state -eq 'leased' -and [DateTimeOffset]$attempt.expiresAt -gt [DateTimeOffset]$old.expiresAt
+    } 'loss lease expiry extension before kill' 5
+    $renewed = (Inspect loss).attempts[0]
+    Assert-Demo ($renewed.leaseId -eq $old.leaseId) 'same loss lease renewed before kill'
+    Record 'Observed loss lease expiry extension from a renewing Stall worker before the kill.'
+    $killRequestedAt = [DateTimeOffset]::UtcNow
     Stop-Owned $one
-    Record 'Killed mock-one while it owned the loss task; mock-two remains running.'
-    Wait-Until { (Inspect loss).state -eq 'completed' -and (Inspect parallel).state -eq 'completed' } 'expiry and recovery' 30
+    # A removed kill must fail here, before Stall can reach its own task timeout.
+    Assert-Demo ($one.Process.HasExited) 'loss worker exited because of the kill'
+    $processExitedAt = [DateTimeOffset]::UtcNow
+    $lastLive = (Inspect loss).attempts[0]
+    Assert-Demo ($lastLive.state -eq 'leased' -and [DateTimeOffset]$lastLive.expiresAt -gt $processExitedAt) 'killed worker still owned a live renewed lease'
+    Record 'Killed renewing mock-one while it owned the live loss lease; mock-two remains running.'
+    $expiryBoundSeconds = [int]$configuration.Relay__LeaseTtlSeconds + 3
+    Wait-Until { (Inspect loss).attempts[0].state -eq 'expired' } 'killed owner lease expiry within TTL plus sweep allowance' $expiryBoundSeconds
+    $expiryObservedAt = [DateTimeOffset]::UtcNow
+    Assert-Demo (($expiryObservedAt - $processExitedAt).TotalSeconds -le $expiryBoundSeconds) 'expiry observed within TTL plus sweep allowance after process exit'
+    Wait-Until { (Inspect loss).state -eq 'completed' -and (Inspect parallel).state -eq 'completed' } 'expiry and recovery' 20
     $recovered = Inspect loss
     Assert-Demo ($recovered.attempts.Count -eq 2) 'exactly two recovery attempts'
     Assert-Demo ($recovered.attempts[0].state -eq 'expired' -and $recovered.attempts[1].workerId -eq 'mock-two') 'replacement ownership'
     Assert-Demo ($recovered.attempts[1].fencingToken -gt $old.fencingToken) 'monotonic replacement fence'
+    Assert-Demo ([DateTimeOffset]$recovered.attempts[0].finishedAt -eq [DateTimeOffset]$lastLive.expiresAt) 'killed lease expired at its last renewed expiry'
+    $processLoss = [ordered]@{
+        taskId = 'loss'; workerId = 'mock-one'; leaseId = $old.leaseId; attemptId = $old.attemptId
+        initialExpiresAt = ([DateTimeOffset]$old.expiresAt).ToString('O')
+        renewedExpiresAt = ([DateTimeOffset]$renewed.expiresAt).ToString('O')
+        finalExpiresAt = ([DateTimeOffset]$lastLive.expiresAt).ToString('O')
+        killRequestedAt = $killRequestedAt.ToString('O'); processExitedAt = $processExitedAt.ToString('O')
+        expiryObservedAt = $expiryObservedAt.ToString('O'); sweepAllowanceSeconds = 3
+    }
     Record 'Lease expired and was reassigned with a higher fence; surviving worker completed both tasks.'
     $null = Control mock-two pause
     Stop-Owned $two
@@ -181,7 +208,7 @@ try {
     }
     $rejected = Request POST "/leases/$($old.leaseId)/complete" $token $result 'late-result' 409
     Assert-Demo ($rejected.Data.code -eq 'stale-attempt') 'retired fence rejected'
-    Record 'Late result from the killed worker rejected as stale-attempt after reassignment.'
+    Record 'Late result replayed by the harness with the retired fence rejected as stale-attempt after reassignment.'
 
     Submit 'protocol'
     $lease = (Request POST /workers/mock-one/leases/acquire $token).Data
@@ -205,15 +232,25 @@ try {
     Wait-Until { (Inspect usage-exhaustion).state -eq 'failed' } 'mock exhaustion result'
     $exhaustedWorker = @((Request GET /snapshot $operatorBearer).Data.workers | Where-Object workerId -eq 'mock-one')[0]
     Assert-Demo ($exhaustedWorker.state -eq 'exhausted') 'real worker reports exhaustion'
+    Submit 'drain-active'
+    # Leave eligible work visible to the running exhausted process for two ticks.
+    $exhaustionObservedUntil = [DateTimeOffset]::UtcNow.AddSeconds(2)
+    do {
+        Assert-Demo (-not $one.Process.HasExited) 'exhausted worker remains alive with queued work'
+        $queued = Inspect drain-active
+        Assert-Demo ($queued.state -eq 'queued' -and $queued.attemptCount -eq 0) 'real exhausted worker leaves eligible work queued'
+        Start-Sleep -Milliseconds 200
+    } while ([DateTimeOffset]::UtcNow -lt $exhaustionObservedUntil)
     Stop-Owned $one
     $token = Register-One
     $null = Request POST /workers/mock-one/leases/acquire $token $null '' 204
-    Record 'Real Exhaustion worker reported simulated usage, failed its synthetic task, and stopped acquiring.'
+    Assert-Demo ((Inspect drain-active).state -eq 'queued' -and (Inspect drain-active).attemptCount -eq 0) 'exhausted identity receives 204 with eligible work queued'
+    Record 'Real Exhaustion worker left eligible work queued; harness acquisition as that exhausted identity returned 204.'
     $null = Request POST /workers/mock-one/heartbeat $token @{ exhausted = $false }
 
     # Drain an active lease, prove renewal and completion, and block a queued task.
-    Submit 'drain-active'
     $drainLease = (Request POST /workers/mock-one/leases/acquire $token).Data
+    Assert-Demo ($drainLease.task.taskId -eq 'drain-active') 'clearing real worker exhaustion permits the same queued task'
     Assert-Demo ((Control mock-one drain).state -eq 'draining') 'drain takes effect'
     $beat = (Request POST /workers/mock-one/heartbeat $token @{ activeLease = @{ leaseId = $drainLease.leaseId; fencingToken = $drainLease.fencingToken } }).Data
     Assert-Demo ($null -ne $beat.renewal) 'drain permits renewal'
@@ -263,6 +300,7 @@ try {
         scriptSha256 = (Get-FileHash $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant()
         recordedAt = [DateTime]::UtcNow.ToString('O'); elapsedSeconds = [math]::Round($watch.Elapsed.TotalSeconds, 2)
         synthetic = $true; streamId = $initial.streamId; eventCount = $events.Count
+        processLoss = $processLoss
         eventsSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($export))).ToLowerInvariant()
         commands = @($commands); configuration = @{ leaseTtlSeconds = 6; tokenTtlSeconds = 600; workerIds = @('mock-one', 'mock-two') }
     }
@@ -287,11 +325,20 @@ try {
     Write-Error $message -ErrorAction Continue
     exit 1
 } finally {
+    $cleanupFailed = $false
     foreach ($owned in $processes) {
-        try { Stop-Owned $owned } finally { $owned.Process.Dispose() }
+        try { Stop-Owned $owned }
+        catch { $cleanupFailed = $true; Write-Warning 'Could not stop an owned demo process; continuing cleanup.' }
+        finally {
+            try { $owned.Process.Dispose() }
+            catch { $cleanupFailed = $true; Write-Warning 'Could not dispose an owned process handle; continuing cleanup.' }
+        }
     }
     # All temporary files belong to this run, under the repository's ignored demo directory.
     $resolvedRun = [IO.Path]::GetFullPath($run)
     $allowedRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '.runs')) + [IO.Path]::DirectorySeparatorChar
-    if ($resolvedRun.StartsWith($allowedRoot, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $resolvedRun -Recurse -Force }
+    try {
+        if ($resolvedRun.StartsWith($allowedRoot, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $resolvedRun -Recurse -Force }
+    } catch { $cleanupFailed = $true; Write-Warning 'Could not remove this demo run directory after process cleanup.' }
+    if ($cleanupFailed) { exit 1 }
 }
