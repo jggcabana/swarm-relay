@@ -27,8 +27,11 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 - REL-014 (sol6.1) in C:/src/.worktrees/rel-014 on feat/rel-014-lease-slate.
 - REL-020 (sol6.1) in C:/src/.worktrees/rel-020 on feat/rel-020-boardref.
+- REL-016 (sol6.1) in C:/src/.worktrees/rel-016 on feat/rel-016-board.
 
 ## Decisions
+
+- 2026-11-27 (owner asked for more throughput): REL-016 starts now in the third worker slot, ahead of REL-020's merge. Paths are disjoint. Its only dependency is `boardRef` on `TaskCreated`, so REL-020 is merged into the REL-016 branch before its final gates and review. Rejected starting REL-015 or REL-017, because they need REL-014's migration and REL-015's inbox. Reversible.
 
 - 2026-11-27: REL-013 round-2 deep re-review Accept, written by the reviewer itself (894ee9f). All round-1 findings are fixed; build passes, 313/313 tests pass, existing fixtures and tests are unchanged. The orchestrator set the handoff head inline (P3-A). Merged at f5ff69f; main gates green. P2-A (no concurrency test for capacity narrowing) and P3-C (missing Contracts read path) are added to REL-014 before dispatch. P3-B (duplicated path regex) is added to REL-020 as a parity test. Deferred P3s: P3-D, commander acks carry no machine/agent context while commander sends carry the reserved ids; P3-E, the plural-renewal heartbeat does not forbid envelope task/attempt ids. Fold both into REL-015, which emits those events. Reversible.
 - 2026-11-27: Reviewer artifacts (`docs/handoffs/<ID>-review*.md`) are exempt from the scope check. The check gates worker output at the worker commit, and review files come after it. Rejected adding review paths to every brief's write_paths, because that would let workers write them. A mechanical exemption in check-scope.ps1 would change scope tooling, so it is only proposed. Reversible.
