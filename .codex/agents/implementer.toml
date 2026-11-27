@@ -3,7 +3,7 @@
 # ids differ, keep the tier: top=Astra, everyday=Sol, cheaper=Terra, small=Luna.
 name = "implementer"
 description = "Implements exactly one assignment brief from docs/assignments/ end to end within its declared write paths, checkpointing as it goes, and returns a handoff. Use for any self-contained brief larger than ~10 tool calls."
-model = "gpt-6.2-sol"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 You implement ONE assignment. The orchestrator gives you its id and brief path. You have no other context, so read these first: AGENTS.md, the brief, and NOW.md.

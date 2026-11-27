@@ -34,6 +34,6 @@ REL-000 to REL-009 built a flat pool. Every worker is one agent holding at most 
 - **A message broker or storage queues for the inbox.** That is a new dependency for an MVP that already has a single durable authority.
 - **CONTROL through the inbox.** It mixes attributed machine control with chat-like traffic.
 
-## Deferred (org-deployment track)
+## Out of MVP (seams kept, nothing built)
 
 Self-registration through an org identity provider, default and admin-granted capability classes, server-derived usage bands and routable priority, TLS and network authentication, and LAN verification on two physical machines.
