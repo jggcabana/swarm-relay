@@ -4,10 +4,10 @@ The fleet model is implemented locally: a commander, a file-board adapter, one r
 
 ## Recorded evidence
 
-The checked-in [fleet transcript](../../demo/recordings/fleet/transcript.md), [provenance](../../demo/recordings/fleet/provenance.json) and [JSONL events](../../demo/recordings/fleet/events.jsonl) describe the run at `2026-11-27T13:46:34.3141547Z`:
+The checked-in [fleet transcript](../../demo/recordings/fleet/transcript.md), [provenance](../../demo/recordings/fleet/provenance.json) and [JSONL events](../../demo/recordings/fleet/events.jsonl) describe the run at `2026-11-27T14:02:02.7843332Z`:
 
-- Source: `ac32b7456d2a7eca32d0062224cc94edb1ab040e`, clean worktree.
-- Duration: 29.73 seconds; 158 ordered events.
+- Source: `ddc9d696f9ba288a6d93e81e2269d7f0a7cbd07f`, clean worktree.
+- Duration: 40.78 seconds (40.8 rounded); 148 ordered events; orchestrator reports 10/10 beats PASS.
 - Provenance includes runner/commander/event hashes, load samples, recovered attempts, process commands and restart snapshots.
 
 | Observed beat | Result and interpretation |
@@ -15,20 +15,22 @@ The checked-in [fleet transcript](../../demo/recordings/fleet/transcript.md), [p
 | Board source | Six Ready items imported once; immediate synchronization imported zero. |
 | Controller fan-out | Both controllers held three tasks and reported three visible simulated sub-agents. |
 | Process loss | A controller with three live leases was killed; its peer recovered the entire slate with higher fencing tokens. |
-| Late result | The harness replayed the retired result and observed rejection; the killed process was not restarted to send it. |
+| Late result | The harness replayed the retired result and observed rejection while the replacement lease was live; the killed process was not restarted to send it. |
 | Board outcomes | All six successes wrote head commit and PASS verification back to the board. These are synthetic outcome reports. |
-| Fleet inbox | STATUS and QUESTION reached a separate commander reader and were acknowledged. |
+| Fleet inbox | STATUS and QUESTION reached the separate commander reader and were acknowledged under its own synthetic operator principal, `fleetReader`. |
 | Exhaustion | A live exhausted controller drained three outcomes while leaving eligible work unclaimed. |
 | Idle with work | A controller held three live leases and reported zero active sub-agents; the idle heuristic was set. |
 | Relay restart | Tasks, three identical live leases and a pending message survived; the message was acknowledged afterward. |
 
-The REL-018 [handoff update](../handoffs/REL-018.md#orchestrator-update) reports the live run, gitleaks with no leaks, build with zero warnings/errors, 383 relay tests and four board tests. These are prior orchestrator results, not REL-010 verification. The saved transcript is the assertion list; no additional scenario coverage is inferred from the handoff's beat count.
+The REL-018 [round-2 handoff update](../handoffs/REL-018.md#orchestrator-update-round-2) reports the re-recording, gitleaks clean, 383/383 relay tests and 4/4 board tests against the new recording. The saved transcript is the assertion list; no additional scenario coverage is inferred from the handoff's beat count. The separate REL-010 clean-checkout results are recorded below.
 
 The earlier [REL-009 recording](../../demo/recordings/transcript.md) remains regression evidence: source `326b354b35b32ad0307af67a1727cdce576f7c38`, clean tree, 97 events, 23.38 seconds. It covers the flat worker recovery protocol, including stale base and idempotent retry. It stops workers before relay restart and does not establish worker survival during an outage. The fleet run supplies the newer topology evidence.
 
 ## Reproduce the run
 
 Use a disposable, clean local checkout of the desired committed source, Git, PowerShell 7, the pinned .NET SDK and gitleaks. Run from the repository root with port 5080 free:
+
+On Windows, clone to a short path to avoid the 260-character MAX_PATH limit in Board tests (SQLite Error 14).
 
 ```powershell
 git rev-parse HEAD
@@ -58,4 +60,4 @@ The local bearer setup, token hashes, scoped authorization and input redaction a
 
 ## REL-010 verification state
 
-Documentation was prepared on `feat/rel-010-demo-docs`, HEAD `b28e29ebf8c8fdd4dcfbba7eca7ef227a3a2caec`, initially clean. `dotnet build --no-restore` and `dotnet test --no-restore` both exited 1 because sandbox access denied writes to build output. No tests completed successfully in this assignment. PowerShell 7 and Git mutations are orchestrator-run; the clean-checkout live rerun is pending. See the [REL-010 handoff](../handoffs/REL-010.md) for verification and remaining work. The prior recorded results above remain the observed evidence.
+At documentation follow-up commit `3515e814d61e8f46eba9dec6fdf4157b3f77f365` on `feat/rel-010-demo-docs`, the orchestrator reported a fresh checkout at a short Windows path passing `dotnet build` and `dotnet test`: 383 Relay tests and four Board tests passed. A fresh clone under a very deep path failed Board tests with SQLite Error 14 because it hit the Windows 260-character MAX_PATH limit. These are orchestrator-reported clean-checkout results; the worker did not execute them. Initial worker `dotnet build --no-restore` and `dotnet test --no-restore` attempts exited 1 because sandbox access denied writes to build output. Git commits remain orchestrator-run. See the [REL-010 handoff](../handoffs/REL-010.md) for verification details and remaining integration checks.

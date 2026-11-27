@@ -8,6 +8,8 @@ The recorded demo uses **simulated machines on one host**: two mock controllers,
 
 Install Git, PowerShell 7, gitleaks and the .NET SDK pinned in [global.json](global.json) (11.0.100). From a clean local checkout, with loopback port 5080 free:
 
+On Windows, clone to a short path to avoid the 260-character MAX_PATH limit in Board tests (SQLite Error 14).
+
 ```powershell
 dotnet build
 dotnet test
@@ -34,7 +36,7 @@ Fleet machine A controller          Fleet machine B controller
 - `Relay.Controller` commits task state, fencing, idempotent results and ordered events transactionally. Acquisition and heartbeat process due leases and deadlines; passive reads do not sweep.
 - `Relay.Worker` is the mock executor. Each machine's controller principal holds an operator-granted slate (1–16 leases, default 1). Sub-agents are telemetry, with no relay credentials or independent lease authority.
 - `Relay.Board` is a separate file-board adapter: Ready items become tasks with `boardRef`; assignment and outcome events update only confirmed imports. Keep its receipts and cursor with the board, and use one adapter writer per board.
-- The commander uses an operator credential, the board adapter and an inbox reader. Messages are durable; acknowledgement records receipt. Operator control uses a separate attributed route.
+- The commander uses the board adapter and an inbox reader; the recorded reader has its own synthetic operator principal, `fleetReader`, for attributable acknowledgements. Messages are durable; acknowledgement records receipt. Operator control uses a separate attributed route.
 - Snapshots, paged events and JSONL export support inspection and replay. `active` and `idleWithWork` are labeled heuristics; they do not change dispatch.
 
 See [ADR 0003](docs/adr/0003-fleet-hierarchy.md), [lease authority](docs/adr/0001-lease-authority.md), [simulation tiers](docs/adr/0002-simulation-tiers.md), the [HTTP contract](docs/contracts/task-lease-v0.1.md) and [event contract](docs/contracts/event-v0.1.md).
