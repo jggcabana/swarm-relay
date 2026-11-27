@@ -1,0 +1,201 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
+using Relay.Board;
+using Relay.Contracts.Events;
+using Relay.Contracts.Leases;
+using Relay.Contracts.Tasks;
+using Relay.Contracts.Workers;
+
+public sealed class BoardAdapterTests
+{
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Imports_ready_once_and_projects_only_owned_assignment_and_outcome(bool success)
+    {
+        using var fixture = new Fixture();
+        using var server = fixture.Server();
+        using var client = server.CreateClient();
+        await fixture.Board.WriteAsync(Item("ready", BoardState.Ready), Cancellation);
+        await fixture.Board.WriteAsync(Item("new", BoardState.New), Cancellation);
+        await fixture.Board.WriteAsync(Item("foreign", BoardState.InProgress), Cancellation);
+        var adapter = fixture.Adapter(client);
+        Assert.Equal(1, await adapter.RunOnceAsync(Cancellation));
+        Assert.Equal(0, await fixture.Adapter(client).RunOnceAsync(Cancellation));
+        client.DefaultRequestHeaders.Authorization = new("Bearer", "synthetic-board-operator");
+        var snapshot = (await client.GetFromJsonAsync<RelaySnapshot>("/snapshot", Cancellation))!;
+        Assert.Equal("ready", Assert.Single(snapshot.Tasks).BoardRef);
+        using (var foreign = new HttpRequestMessage(HttpMethod.Post, "/tasks")
+        { Content = JsonContent.Create(Item("foreign", BoardState.Ready).Manifest) })
+        {
+            foreign.Headers.Add("Idempotency-Key", "foreign-submission");
+            using var response = await client.SendAsync(foreign, Cancellation);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+        client.DefaultRequestHeaders.Authorization = new("Bearer", "synthetic-board-bootstrap");
+        using var registration = await client.PostAsJsonAsync("/workers/register",
+            new WorkerRegistrationRequest([], "builder", "synthetic"), Cancellation);
+        registration.EnsureSuccessStatusCode();
+        var worker = (await registration.Content.ReadFromJsonAsync<WorkerRegistration>(Cancellation))!;
+        client.DefaultRequestHeaders.Authorization = new("Bearer", worker.Token);
+        // The owned task has higher priority than the manually submitted foreign task.
+        var lease = await Claim(client);
+        Assert.Equal("ready", lease.Task.TaskId);
+        await fixture.Adapter(client).RunOnceAsync(Cancellation);
+        var running = await fixture.Read("ready");
+        Assert.Equal(BoardState.InProgress, running.State);
+        Assert.Equal(lease.AttemptId, running.AttemptId);
+        var legs = new[] { new VerificationLeg("synthetic-check", "PASS", null) };
+        using var completion = new HttpRequestMessage(HttpMethod.Post, $"/leases/{lease.LeaseId}/complete")
+        {
+            Content = JsonContent.Create(new LeaseCompletionRequest(lease.FencingToken,
+                lease.Task.BaseCommit, success ? new string('b', 40) : null,
+                success ? "succeeded" : "failed", "Synthetic result", success ? legs : [],
+                success ? null : "Synthetic failure", success ? null : false))
+        };
+        completion.Headers.Add("Idempotency-Key", "synthetic-completion");
+        using var completed = await client.SendAsync(completion, Cancellation);
+        completed.EnsureSuccessStatusCode();
+        // Assign a task that this adapter did not import; it must stay untouched.
+        await Claim(client);
+        await fixture.Adapter(client).RunOnceAsync(Cancellation);
+        var result = await fixture.Read("ready");
+        Assert.Equal(success ? BoardState.Done : BoardState.Failed, result.State);
+        Assert.Equal(lease.AttemptId, result.AttemptId);
+        Assert.Equal(success ? new string('b', 40) : null, result.HeadCommit);
+        Assert.Equal(success ? legs : [], result.Verification);
+        var foreignItem = await fixture.Read("foreign");
+        Assert.Equal(BoardState.InProgress, foreignItem.State);
+        Assert.Null(foreignItem.AttemptId);
+        Assert.Null(foreignItem.HeadCommit);
+        Assert.Empty(foreignItem.Verification);
+        Assert.Equal(BoardState.New, (await fixture.Read("new")).State);
+        var before = await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation);
+        Assert.Equal(0, await fixture.Adapter(client).RunOnceAsync(Cancellation));
+        Assert.Equal(before, await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation));
+        Assert.Empty(Directory.GetFiles(fixture.Root, "*.tmp", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task Uncertain_submission_replays_pinned_manifest_and_write_failure_does_not_skip_event()
+    {
+        using var fixture = new Fixture();
+        using var server = fixture.Server();
+        using var client = server.CreateClient();
+        await fixture.Board.WriteAsync(Item("ready", BoardState.Ready), Cancellation);
+        await fixture.Adapter(client).RunOnceAsync(Cancellation);
+        var state = JsonSerializer.Deserialize<AdapterState>(await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation), FileBoard.Json)!;
+        var receipt = state.Imports["ready"];
+        state.Imports["ready"] = receipt with { Confirmed = false };
+        await File.WriteAllTextAsync(fixture.Checkpoint, JsonSerializer.Serialize(state, FileBoard.Json), Cancellation);
+        await fixture.Board.WriteAsync(Item("ready", BoardState.Ready) with
+            { Manifest = receipt.Manifest with { Title = "Edited after ambiguous submission" } }, Cancellation);
+        Assert.Equal(1, await fixture.Adapter(client).RunOnceAsync(Cancellation));
+        // Replay TaskCreated is harmless; now rewind to before the eventual assignment.
+        client.DefaultRequestHeaders.Authorization = new("Bearer", "synthetic-board-bootstrap");
+        using var registration = await client.PostAsJsonAsync("/workers/register",
+            new WorkerRegistrationRequest([], "builder", "synthetic"), Cancellation);
+        var worker = (await registration.Content.ReadFromJsonAsync<WorkerRegistration>(Cancellation))!;
+        client.DefaultRequestHeaders.Authorization = new("Bearer", worker.Token);
+        await Claim(client);
+        var before = await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation);
+        var failing = new BoardAdapter(client, new FailingBoard(fixture.Board), fixture.Checkpoint, "synthetic-board-operator");
+        await Assert.ThrowsAsync<IOException>(() => failing.RunOnceAsync(Cancellation));
+        // AgentRegistered may have advanced the cursor, but TaskAssigned must remain pending.
+        await fixture.Adapter(client).RunOnceAsync(Cancellation);
+        Assert.Equal(BoardState.InProgress, (await fixture.Read("ready")).State);
+        Assert.NotEqual(before, await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation));
+    }
+
+    [Fact]
+    public async Task Replacement_stream_resets_cursor_and_does_not_inherit_old_import_authority()
+    {
+        using var fixture = new Fixture();
+        using (var first = fixture.Server())
+        using (var client = first.CreateClient())
+        {
+            await fixture.Board.WriteAsync(Item("old", BoardState.Ready), Cancellation);
+            await fixture.Adapter(client).RunOnceAsync(Cancellation);
+        }
+        var previous = JsonSerializer.Deserialize<AdapterState>(await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation), FileBoard.Json)!;
+        await fixture.Board.WriteAsync(Item("old", BoardState.InProgress), Cancellation);
+        await fixture.Board.WriteAsync(Item("replacement", BoardState.Ready), Cancellation);
+        using var second = fixture.Server("second.db");
+        using var next = second.CreateClient();
+        next.DefaultRequestHeaders.Authorization = new("Bearer", "synthetic-board-operator");
+        using var foreign = new HttpRequestMessage(HttpMethod.Post, "/tasks")
+            { Content = JsonContent.Create(Item("old", BoardState.Ready).Manifest) };
+        foreign.Headers.Add("Idempotency-Key", "unowned-after-reset");
+        using var submitted = await next.SendAsync(foreign, Cancellation);
+        submitted.EnsureSuccessStatusCode();
+        next.DefaultRequestHeaders.Authorization = new("Bearer", "synthetic-board-bootstrap");
+        using var registration = await next.PostAsJsonAsync("/workers/register",
+            new WorkerRegistrationRequest([], "builder", "synthetic"), Cancellation);
+        var worker = (await registration.Content.ReadFromJsonAsync<WorkerRegistration>(Cancellation))!;
+        next.DefaultRequestHeaders.Authorization = new("Bearer", worker.Token);
+        await Claim(next);
+        Assert.Equal(1, await fixture.Adapter(next).RunOnceAsync(Cancellation));
+        var current = JsonSerializer.Deserialize<AdapterState>(await File.ReadAllTextAsync(fixture.Checkpoint, Cancellation), FileBoard.Json)!;
+        Assert.NotEqual(previous.StreamId, current.StreamId);
+        Assert.Equal("replacement", Assert.Single(current.Imports).Key);
+        Assert.Equal(BoardState.InProgress, (await fixture.Read("old")).State);
+        Assert.Null((await fixture.Read("old")).AttemptId);
+    }
+
+    private static BoardItem Item(string id, BoardState state) => new(id, state,
+        new TaskManifest(id, "Synthetic board item", new string('a', 40), "fixture", ["src/**"], [], [],
+            id == "ready" ? 10 : 0, 1, "2026-11-28T00:00:00Z"));
+
+    private static async Task<LeaseAcquisition> Claim(HttpClient client)
+    {
+        using var response = await client.PostAsync("/workers/worker/leases/acquire", null, Cancellation);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<LeaseAcquisition>(Cancellation))!;
+    }
+
+    private sealed class FailingBoard(IBoard inner) : IBoard
+    {
+        public Task<BoardItem[]> ReadAsync(CancellationToken cancellation) => inner.ReadAsync(cancellation);
+        public Task WriteAsync(BoardItem item, CancellationToken cancellation) => throw new IOException("Synthetic interrupted write");
+    }
+
+    private sealed class Fixture : IDisposable
+    {
+        public string Root { get; } = Path.Combine(AppContext.BaseDirectory, "board-" + Guid.NewGuid().ToString("N"));
+        public string Checkpoint => Path.Combine(Root, "adapter-state.json");
+        public FileBoard Board { get; }
+        public Fixture() { Directory.CreateDirectory(Path.Combine(Root, "items")); Board = new(Path.Combine(Root, "items")); }
+        public BoardAdapter Adapter(HttpClient client) => new(client, Board, Checkpoint, "synthetic-board-operator");
+        public async Task<BoardItem> Read(string id) => Assert.Single(await Board.ReadAsync(Cancellation), item => item.Id == id);
+        public WebApplicationFactory<Program> Server(string name = "relay.db") => new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder =>
+            {
+                var connection = $"Data Source={Path.Combine(Root, name)};Pooling=False";
+                DatabaseReadiness.Initialize(connection);
+                builder.UseSetting("ConnectionStrings:Relay", connection);
+                builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Relay:Operators:board:Bearer"] = "synthetic-board-operator",
+                    ["Relay:Workspaces:fixture:WriteRoots:0"] = "src",
+                    ["Relay:WorkerEnrollments:worker:BootstrapBearer"] = "synthetic-board-bootstrap",
+                    ["Relay:WorkerEnrollments:worker:MachineId"] = "synthetic-machine",
+                    ["Relay:WorkerEnrollments:worker:AgentId"] = "synthetic-agent"
+                }));
+                builder.ConfigureServices(services =>
+                {
+                    services.RemoveAll<TimeProvider>();
+                    services.AddSingleton<TimeProvider>(new FakeTimeProvider(new DateTimeOffset(2026, 11, 27, 0, 0, 0, TimeSpan.Zero)));
+                });
+            });
+        public void Dispose() => Directory.Delete(Root, recursive: true);
+    }
+}
