@@ -28,8 +28,12 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 - REL-014 (sol6.1) in C:/src/.worktrees/rel-014 on feat/rel-014-lease-slate.
 - REL-020 (sol6.1) in C:/src/.worktrees/rel-020 on feat/rel-020-boardref.
 - REL-016 (sol6.1) in C:/src/.worktrees/rel-016 on feat/rel-016-board.
+- REL-021 (sol6.1) in C:/src/.worktrees/rel-021 on feat/rel-021-scope-gaps.
+- REL-020 in review (reviewer), head d8d04a3.
 
 ## Decisions
+
+- 2026-11-27 (owner: usage allows more sol6.1 workers): raised the worker cap from 3 to 4. Added REL-021 (origin: the REL-019 review P3s and the REL-013 round-2 review-file decision); it touches only the scope scripts. Started Deck DCK-005 in parallel, since it is on the Monday path with no Relay dependency. Rejected REL-011 (stretch; its live Docker demo needs the orchestrator) and REL-015/017 (blocked on REL-014/015). Reversible.
 
 - 2026-11-27 (owner asked for more throughput): REL-016 starts now in the third worker slot, ahead of REL-020's merge. Paths are disjoint. Its only dependency is `boardRef` on `TaskCreated`, so REL-020 is merged into the REL-016 branch before its final gates and review. Rejected starting REL-015 or REL-017, because they need REL-014's migration and REL-015's inbox. Reversible.
 
