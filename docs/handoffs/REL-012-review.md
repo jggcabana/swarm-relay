@@ -33,3 +33,14 @@ No P1. No unrequested behaviour found; every acceptance bullet maps to code or a
 
 ## Verdict: rework (small)
 The P2s are narrow fixes (skip verify on tamper, scrub env, one runner test). After those it is acceptable. If the commander prefers, P2s 1-2 could be accepted with documented risk, but P2 env scrub is cheap and aligns with the brief's "no API keys".
+
+## Round 2 (head c745c222241152fb4a799eea23995b837e41671b, delta e60aaad..c745c22)
+- dotnet test: PASS (405 + 4). git diff --check main...HEAD: PASS. Real smoke: NOT-RUN (handoff reports 22.5 s pass).
+- P2 tamper: FIXED. Verification is NOT-RUN on timeout or modified tests; spec asserts no python call. Host-execution risk is documented.
+- P2 env: FIXED. `SystemProcessRunner` removes credential-shaped variables (API_KEY, TOKEN, SECRET, OPENAI_, ANTHROPIC_, GH_, AWS_ and others) from the child environment; a real-child spec and a name-recognition theory cover it.
+- P2 runner tests: FIXED. Real-child specs cover closed stdin (sort), timeout with tree kill, and the env scrub.
+- P3s: FIXED (UNC, ~/, /tmp and similar, AKIA, JWT; paths capped at 50 with a count; `WorkspaceRemoved` flag). The AWS-shaped test string is built at runtime, with no scanner exception.
+- Residual P3 (non-blocking): the tree-kill spec asserts the timeout and elapsed time, not that the grandchild died. The `/tmp|/var|...` regex matches mid-token paths such as `src/tmp/x` (over-redaction only). Smoke still passes silently when unset.
+- No new scope creep: delta stays in Executors/**, tests/Relay.Tests/Simulator/**, and the demo and handoff docs.
+
+Round 2 verdict: accept
