@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T23:10+08:00   by: orchestrator
+updated: 2026-11-27T22:15+08:00   by: orchestrator
 assignment: none (orchestrator; workers on REL-019 and REL-013)
 branch: main
-state: REL-013, 014, 016, 019, 020 and 021 merged (main 04236db, 357+4 tests); REL-015 in flight
+state: Relay fleet milestone complete. REL-010 and REL-013 to REL-021 merged (main green: 383+4 tests, fleet recording 9 beats, 148 events)
 
 ## Done this assignment
 
@@ -12,23 +12,22 @@ state: REL-013, 014, 016, 019, 020 and 021 merged (main 04236db, 357+4 tests); R
 
 ## Next (in order)
 
-2. REL-014 (lease slate, now also capacity narrowing and subagentId) and REL-020 (boardRef validation) in parallel; REL-016 (board) after REL-020. Write paths are disjoint.
-3. REL-015: the fleet inbox, after REL-014's migration.
-4. REL-017: the mock controller with sub-agent fan-out. It absorbs the worker CLI flags and the transient-retry follow-up.
-5. REL-018: the commander and two-machine fleet demo, re-recorded. Then REL-010 docs.
-6. Stretch: REL-011 Compose tier, REL-012 real controller adapter. Open REL-009 P3s ride along where touched.
-Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents the REL-009 recording and states the fleet tier as designed.
+1. Deck DCK-006: replay the REL-018 fleet recording (demo/recordings/fleet/events.jsonl, source ddc9d69) as the default scenario. Keep the REL-009 and synthetic scenarios selectable. The Deck reducer already accepts the fleet events (DCK-008).
+2. Optional follow-ups from review P3s, each needing an owner ask or a reviewer finding as origin: the snapshot load-lookup index (`= +w.machine_id`), Board test databases in a short temp root, recording the operator principal on acks (contract), and TaskFailed evidence for board write-back (contract).
+3. Stretch: REL-011 (Compose tier) and REL-012 (real Opus controller with sol6.1 sub-agents).
+4. Skills: parked; resume SKL-005 when Relay and Deck are both green.
 
-## Open questions / decisions (recommended default in brackets)
+Open questions / decisions (recommended default in brackets)
 
 - Preserve plan 07 field names and the plan 04 HTTP route shapes.
 
 ## Workers in flight
 
-- REL-018 rework (sol6.1, same session) in C:/src/.worktrees/rel-018.
-- REL-010 committed f9f872e; review held until REL-018 is re-recorded, because the docs quote the recording numbers.
+- none.
 
 ## Decisions
+
+- 2026-11-27: REL-018 round-2 deep review Accept (all four P2s closed against the saved recording; 1.31x of budget). The orchestrator finalized the handoff header. REL-010 review Accept (291 lines against 300; figures, error codes and boundaries verified; no clean-room leaks). The orchestrator fixed the beat count inline: the transcript has 9 beats and the runner's tenth PASS line is the save step. Both merged at 1e9b9c0. Main gates: build 0/0, 383 Relay and 4 Board tests, 55/55 scope cases, mirror, diff check and gitleaks on demo/recordings all PASS, and the REL-009 recording is unchanged. Deferred P3s: the reader label is self-declared (attribution rests on a separate bearer and the exact acknowledgedAt match), and the expiry check in the late-result test is looser than it needs to be. Relay milestone complete; the cut rule was not triggered. Reversible.
 
 - 2026-11-27: REL-018 deep review Rework, with five P2s and no P1. The live run is genuine: real renewals before the loss, real exhaustion with queued work, and a real restart watermark. The test under-asserts the saved recording: beats 2, 3 and 6 are unasserted and 8 only partly; the late result is posted after the replacement completed, which does not show the live lost-update race; the QUESTION ack check passes on the runner's own probe; the loss check does not require renewal. All of this is fixed in the demo script and the test, followed by a fresh recording; no src change is needed. Reversible.
 - 2026-11-27: REL-010 clean-checkout re-run: build PASS. A fresh `git clone` under the deep scratchpad path failed the 4 Board tests with "SQLite Error 14: unable to open database file". The database path is about 213 characters before SQLite's sibling files, near the Windows 260-character MAX_PATH. A fresh checkout at a short path (C:/src/.worktrees/c010) passed 383 plus 4. This is environmental; REL-010 documents a short clone path. Deferred P3: put the Board test databases in a short temp root. Removed the merged worktrees and branches.
