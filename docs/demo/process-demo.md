@@ -7,7 +7,7 @@ The fleet model is implemented locally: a commander, a file-board adapter, one r
 The checked-in [fleet transcript](../../demo/recordings/fleet/transcript.md), [provenance](../../demo/recordings/fleet/provenance.json) and [JSONL events](../../demo/recordings/fleet/events.jsonl) describe the run at `2026-11-27T14:02:02.7843332Z`:
 
 - Source: `ddc9d696f9ba288a6d93e81e2269d7f0a7cbd07f`, clean worktree.
-- Duration: 40.78 seconds (40.8 rounded); 148 ordered events; orchestrator reports 10/10 beats PASS.
+- Duration: 40.78 seconds (40.8 rounded); 148 ordered events; 9 recorded beats, all PASS (the runner's tenth PASS line is the save step).
 - Provenance includes runner/commander/event hashes, load samples, recovered attempts, process commands and restart snapshots.
 
 | Observed beat | Result and interpretation |
