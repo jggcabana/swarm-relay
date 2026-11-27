@@ -4,6 +4,7 @@ using Relay.Controller.Security;
 using Relay.Controller.Tasks;
 using Relay.Controller.Workers;
 using Relay.Controller.Events;
+using Relay.Controller.Messages;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://127.0.0.1:5080");
@@ -17,6 +18,7 @@ builder.Services.AddSingleton<WorkerStore>();
 builder.Services.AddSingleton<LeaseTiming>();
 builder.Services.AddSingleton<LeaseStore>();
 builder.Services.AddSingleton<EventReader>();
+builder.Services.AddSingleton<MessageStore>();
 
 var app = builder.Build();
 
@@ -54,6 +56,7 @@ app.MapTaskEndpoints();
 app.MapWorkerEndpoints();
 app.MapLeaseEndpoints();
 app.MapEventEndpoints();
+app.MapMessageEndpoints();
 app.Run();
 
 public partial class Program { }
