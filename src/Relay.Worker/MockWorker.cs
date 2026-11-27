@@ -3,15 +3,17 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Relay.Contracts.Leases;
 using Relay.Contracts.Workers;
 
 namespace Relay.Worker;
 
 /// <summary>Serial pull loop. Execution and measurements are synthetic; no commands execute.</summary>
-public sealed class MockWorker(HttpClient client, TimeProvider clock, WorkerOptions options)
+public sealed partial class MockWorker(HttpClient client, TimeProvider clock, WorkerOptions options)
 {
     private WorkerRegistration? registration;
+    private string? enrollment;
     private LeaseAcquisition? active;
     private MockBehavior behavior;
     private int step;
@@ -31,7 +33,7 @@ public sealed class MockWorker(HttpClient client, TimeProvider clock, WorkerOpti
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, timeout.Token);
         try
         {
-            await RegisterAsync(bootstrap, linked.Token);
+            enrollment = bootstrap;
             while (true)
             {
                 await TickAsync(linked.Token);
@@ -45,19 +47,32 @@ public sealed class MockWorker(HttpClient client, TimeProvider clock, WorkerOpti
     public async Task RegisterAsync(string bootstrap, CancellationToken cancellation = default)
     {
         options.Validate();
+        enrollment = bootstrap;
         using var response = await Send("/workers/register", bootstrap,
-            new WorkerRegistrationRequest(options.Capabilities, "mock", "deterministic-mock-v1"), cancellation);
+            new WorkerRegistrationRequest(options.Capabilities, options.ControllerMode ? "controller" : "mock",
+                options.ControllerMode ? "opus-5.5 medium (simulated)" : "deterministic-mock-v1")
+            { LeaseCapacity = options.ControllerMode ? options.Capacity : null }, cancellation);
         registration = await response.Content.ReadFromJsonAsync<WorkerRegistration>(cancellation)
             ?? throw new InvalidOperationException("Missing registration.");
         if (registration.WorkerId != options.WorkerId)
             throw new InvalidOperationException("Enrollment does not match ownership identity.");
-        lastSample = clock.GetUtcNow();
+        lastSample ??= clock.GetUtcNow();
     }
 
     public async Task TickAsync(CancellationToken cancellation = default)
     {
         if (Interlocked.Exchange(ref ticking, 1) != 0) throw new InvalidOperationException("Overlapping worker ticks.");
-        try { await TickCore(cancellation); }
+        try
+        {
+            if (registration is null && enrollment is not null) await RegisterAsync(enrollment, cancellation);
+            if (options.ControllerMode) await TickController(cancellation);
+            else await TickCore(cancellation);
+        }
+        catch (HttpRequestException error) when (error.StatusCode == HttpStatusCode.Unauthorized && enrollment is not null)
+        { registration = null; } // Re-enroll on the next tick; retain pending fenced outcomes.
+        catch (HttpRequestException error) when (error.StatusCode is null or HttpStatusCode.RequestTimeout
+            or HttpStatusCode.TooManyRequests || (int?)error.StatusCode >= 500) { }
+        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { } // HttpClient timeout.
         finally { Volatile.Write(ref ticking, 0); }
     }
 
@@ -124,9 +139,9 @@ public sealed class MockWorker(HttpClient client, TimeProvider clock, WorkerOpti
         SHA256.HashData(Encoding.UTF8.GetBytes(options.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + taskId)));
 
     private async Task<HttpResponseMessage> Send(string route, string bearer, object? body,
-        CancellationToken cancellation, string? key = null)
+        CancellationToken cancellation, string? key = null, HttpMethod? method = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, route);
+        using var request = new HttpRequestMessage(method ?? HttpMethod.Post, route);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         if (key is not null) request.Headers.Add("Idempotency-Key", key);
         if (body is not null) request.Content = JsonContent.Create(body);
@@ -134,8 +149,21 @@ public sealed class MockWorker(HttpClient client, TimeProvider clock, WorkerOpti
         if (!response.IsSuccessStatusCode)
         {
             var status = response.StatusCode;
-            response.Dispose();
-            throw new HttpRequestException("Mock worker request rejected.", null, status);
+            var code = "unknown-error";
+            using (response)
+            {
+                try
+                {
+                    using var error = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellation),
+                        cancellationToken: cancellation);
+                    if (error.RootElement.ValueKind == JsonValueKind.Object
+                        && error.RootElement.TryGetProperty("code", out var field) && field.ValueKind == JsonValueKind.String
+                        && field.GetString() is { Length: > 0 and <= 64 } value
+                        && value.All(c => c is >= 'a' and <= 'z' or '-')) code = value;
+                }
+                catch (JsonException) { } // Empty/non-JSON errors still retain the HTTP status.
+            }
+            throw new HttpRequestException($"Mock worker request rejected: HTTP {(int)status}, code {code}.", null, status);
         }
         return response;
     }
