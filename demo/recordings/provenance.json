@@ -1,0 +1,42 @@
+{
+  "assignment": "REL-009",
+  "sourceCommit": "326b354b35b32ad0307af67a1727cdce576f7c38",
+  "sourceWorktreeDirty": false,
+  "scriptSha256": "809844c5ba941fc6bb4621fb8ab709022d6844b09407be07c47eafc753618c4c",
+  "recordedAt": "2026-11-27T03:58:51.2730939Z",
+  "elapsedSeconds": 23.38,
+  "synthetic": true,
+  "streamId": "5e8ccf787fdc4db483ce763dbd3a5953",
+  "eventCount": 97,
+  "processLoss": {
+    "taskId": "loss",
+    "workerId": "mock-one",
+    "leaseId": "4efc7878344240c5ad57f80a7b663b14",
+    "attemptId": "dd6cbbf7dc164944bf2af819245932c3",
+    "initialExpiresAt": "2026-11-27T03:58:36.1416497+00:00",
+    "renewedExpiresAt": "2026-11-27T03:58:37.1852672+00:00",
+    "finalExpiresAt": "2026-11-27T03:58:37.1852672+00:00",
+    "killRequestedAt": "2026-11-27T03:58:31.2318652+00:00",
+    "processExitedAt": "2026-11-27T03:58:31.2530234+00:00",
+    "expiryObservedAt": "2026-11-27T03:58:37.7859799+00:00",
+    "sweepAllowanceSeconds": 3
+  },
+  "eventsSha256": "c7a3853c8aebf4a352dc0d1dc9dbf6f0e116622e481f61bbb7aeb4b4b952324d",
+  "commands": [
+    "dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll --initialize-db [isolated synthetic configuration]",
+    "dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll [environment: isolated synthetic configuration]",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-one Stall 7",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-two Success 7",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-one Exhaustion 7",
+    "dotnet src/Relay.Controller/bin/Debug/net11.0/Relay.Controller.dll [environment: isolated synthetic configuration]",
+    "dotnet src/Relay.Worker/bin/Debug/net11.0/Relay.Worker.dll http://127.0.0.1:5080 mock-one Success 7"
+  ],
+  "configuration": {
+    "workerIds": [
+      "mock-one",
+      "mock-two"
+    ],
+    "tokenTtlSeconds": 600,
+    "leaseTtlSeconds": 6
+  }
+}
