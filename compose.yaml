@@ -1,0 +1,104 @@
+# REL-011 Compose simulation tier. Synthetic configuration only; run through
+# demo/compose/run-compose-demo.ps1, which builds, records and tears down.
+name: relay-compose-demo
+
+x-runtime: &runtime
+  build: { context: ., dockerfile: Dockerfile }
+  image: relay-compose-runtime:local
+  restart: "no"
+  stop_grace_period: 2s
+
+x-gateway: &gateway
+  image: nginx:latest
+  # Unprivileged: the image's nginx user, no capabilities, read-only root, no entrypoint scripts.
+  user: "101:101"
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp"]
+  entrypoint: ["nginx", "-g", "daemon off;"]
+  restart: "no"
+  stop_grace_period: 1s
+  networks: [fleet]
+
+services:
+  relay-gw:
+    <<: *gateway
+    volumes: ["./demo/compose/relay-gw.conf:/etc/nginx/nginx.conf:ro"]
+    # Internal networks cannot publish ports, so only the relay gateway joins a second
+    # network; the operator API is reachable from the host on loopback only.
+    networks: [fleet, operator]
+    ports: ["127.0.0.1:${RELAY_COMPOSE_PORT:-5181}:5081"]
+
+  relay-init:
+    <<: *runtime
+    network_mode: none
+    volumes: ["./src/Relay.Server/bin/Debug/net11.0:/relay/server:ro", "relay-data:/data"]
+    # No shell: sh drops environment names containing '-', such as the enrollment keys.
+    entrypoint: ["dotnet", "server/Relay.Server.dll", "--initialize-db"]
+    environment: &relay-env
+      ConnectionStrings__Relay: "Data Source=/data/relay.db"
+      Relay__Operators__demo__Bearer: synthetic-compose-operator-only
+      Relay__Workspaces__synthetic__WriteRoots__0: src
+      Relay__LeaseTtlSeconds: "6"
+      Relay__WorkerOfflineAfterSeconds: "10"
+      Relay__WorkerTokenTtlSeconds: "600"
+      Relay__WorkerEnrollments__machine-one__BootstrapBearer: synthetic-enrollment-machine-one
+      Relay__WorkerEnrollments__machine-one__MachineId: synthetic-compose-machine-one
+      Relay__WorkerEnrollments__machine-one__AgentId: synthetic-compose-agent-one
+      Relay__WorkerEnrollments__machine-one__Capabilities__0: mock
+      Relay__WorkerEnrollments__machine-two__BootstrapBearer: synthetic-enrollment-machine-two
+      Relay__WorkerEnrollments__machine-two__MachineId: synthetic-compose-machine-two
+      Relay__WorkerEnrollments__machine-two__AgentId: synthetic-compose-agent-two
+      Relay__WorkerEnrollments__machine-two__Capabilities__0: mock
+      Logging__LogLevel__Default: Warning
+
+  relay:
+    <<: *runtime
+    network_mode: "service:relay-gw"
+    depends_on:
+      relay-gw: { condition: service_started }
+      relay-init: { condition: service_completed_successfully }
+    volumes: ["./src/Relay.Server/bin/Debug/net11.0:/relay/server:ro", "relay-data:/data"]
+    entrypoint: ["dotnet", "server/Relay.Server.dll"]
+    environment: *relay-env
+
+  machine-one-gw:
+    <<: *gateway
+    volumes: ["./demo/compose/machine-gw.conf:/etc/nginx/nginx.conf:ro"]
+
+  machine-one:
+    <<: *runtime
+    network_mode: "service:machine-one-gw"
+    depends_on: [machine-one-gw]
+    # The simulator writes its ownership file beside its binaries, so the read-only
+    # build output is copied byte-for-byte into a tmpfs before it starts.
+    volumes: ["./src/Relay.Simulator/bin/Debug/net11.0:/relay/build:ro"]
+    tmpfs: ["/relay/simulator:uid=1654,gid=1654,exec"]
+    # Stall holds and renews its lease until partitioned or frozen.
+    entrypoint: ["sh", "-c", "cp -r /relay/build/. /relay/simulator/ && exec \"$$@\"", "--"]
+    command: ["dotnet", "simulator/Relay.Simulator.dll", "http://127.0.0.1:5080", "machine-one", "Stall", "7",
+              "--task-timeout-seconds", "60", "--run-timeout-seconds", "300", "--http-timeout-seconds", "2"]
+
+  machine-two-gw:
+    <<: *gateway
+    volumes: ["./demo/compose/machine-gw.conf:/etc/nginx/nginx.conf:ro"]
+
+  machine-two:
+    <<: *runtime
+    network_mode: "service:machine-two-gw"
+    depends_on: [machine-two-gw]
+    # The simulator writes its ownership file beside its binaries, so the read-only
+    # build output is copied byte-for-byte into a tmpfs before it starts.
+    volumes: ["./src/Relay.Simulator/bin/Debug/net11.0:/relay/build:ro"]
+    tmpfs: ["/relay/simulator:uid=1654,gid=1654,exec"]
+    entrypoint: ["sh", "-c", "cp -r /relay/build/. /relay/simulator/ && exec \"$$@\"", "--"]
+    command: ["dotnet", "simulator/Relay.Simulator.dll", "http://127.0.0.1:5080", "machine-two", "Success", "7",
+              "--task-timeout-seconds", "60", "--run-timeout-seconds", "300", "--http-timeout-seconds", "2"]
+
+volumes:
+  relay-data: {}
+
+networks:
+  fleet:
+    internal: true   # machines have no route outside the private fleet network
+  operator: {}

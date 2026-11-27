@@ -1,0 +1,119 @@
+{
+  "assignment": "REL-011",
+  "sourceCommit": "2ec69997ba2548ffe9301bf11b4e08e86fb3d9a7",
+  "sourceWorktreeDirty": false,
+  "scriptSha256": "6c59cfe810f6c97062244064f4bc99a817bd2dbde26d6865b91886bc8d5cfd09",
+  "composeSha256": "5d9e69936682d21b38c0d8e74a56986db5b711c2dd4481e38896a0697d815220",
+  "recordedAt": "2026-11-27T16:58:48.3690128Z",
+  "elapsedSeconds": 36.01,
+  "synthetic": true,
+  "streamId": "21aa28cc0d2d457987a620b3df50382e",
+  "eventCount": 97,
+  "eventsSha256": "fce042e03b2a4195adce39f5938ada0244ce7cd2e7778f792bfabba90ae0bb78",
+  "docker": {
+    "server": "29.9.3",
+    "cgroupVersion": "2"
+  },
+  "isolation": {
+    "partitionedAt": "2026-11-27T16:58:20.2298146+00:00",
+    "healedAt": "2026-11-27T16:58:30.5461301+00:00",
+    "partitionMechanism": "docker network disconnect relay-compose-demo_fleet (machine-one network namespace)",
+    "zombieMechanism": "docker pause (cgroup freezer) on machine-one"
+  },
+  "cgroupStats": {
+    "source": "docker stats --no-stream (Docker Engine reading cgroup v2 counters); measured, not synthetic",
+    "samples": [
+      {
+        "label": "machine-one holding a lease",
+        "at": "2026-11-27T16:58:20.0679390Z",
+        "containers": [
+          {
+            "name": "relay-compose-demo-machine-one-1",
+            "cpuPercent": "2.36%",
+            "memoryUsage": "16.28MiB / 7.642GiB",
+            "memoryPercent": "0.21%",
+            "pids": "13"
+          },
+          {
+            "name": "relay-compose-demo-relay-1",
+            "cpuPercent": "39.87%",
+            "memoryUsage": "36.56MiB / 7.642GiB",
+            "memoryPercent": "0.47%",
+            "pids": "26"
+          }
+        ]
+      },
+      {
+        "label": "machine-one frozen",
+        "at": "2026-11-27T16:58:35.5184571Z",
+        "containers": [
+          {
+            "name": "relay-compose-demo-machine-two-1",
+            "cpuPercent": "3.82%",
+            "memoryUsage": "23.68MiB / 7.642GiB",
+            "memoryPercent": "0.30%",
+            "pids": "13"
+          },
+          {
+            "name": "relay-compose-demo-machine-one-1",
+            "cpuPercent": "0.00%",
+            "memoryUsage": "19.43MiB / 7.642GiB",
+            "memoryPercent": "0.25%",
+            "pids": "13"
+          },
+          {
+            "name": "relay-compose-demo-relay-1",
+            "cpuPercent": "2.71%",
+            "memoryUsage": "51.22MiB / 7.642GiB",
+            "memoryPercent": "0.65%",
+            "pids": "26"
+          }
+        ]
+      },
+      {
+        "label": "after recovery",
+        "at": "2026-11-27T16:58:48.3272477Z",
+        "containers": [
+          {
+            "name": "relay-compose-demo-machine-two-1",
+            "cpuPercent": "3.92%",
+            "memoryUsage": "25.18MiB / 7.642GiB",
+            "memoryPercent": "0.32%",
+            "pids": "12"
+          },
+          {
+            "name": "relay-compose-demo-relay-1",
+            "cpuPercent": "1.99%",
+            "memoryUsage": "51.76MiB / 7.642GiB",
+            "memoryPercent": "0.66%",
+            "pids": "25"
+          }
+        ]
+      }
+    ]
+  },
+  "commands": [
+    "docker compose --project-directory C:\\src\\.worktrees\\r011 -p relay-compose-demo down -v -t 1",
+    "docker compose --project-directory C:\\src\\.worktrees\\r011 -p relay-compose-demo up -d --build relay-gw relay",
+    "docker inspect --format {{json .NetworkSettings.Networks}} relay-compose-demo-relay-gw-1",
+    "docker compose --project-directory C:\\src\\.worktrees\\r011 -p relay-compose-demo up -d machine-one-gw machine-one",
+    "docker network inspect --format {{.Internal}} relay-compose-demo_fleet",
+    "docker ps --filter label=com.docker.compose.project=relay-compose-demo --format {{.Names}}",
+    "docker stats --no-stream --format {{json .}} relay-compose-demo-machine-one-1 relay-compose-demo-relay-1",
+    "docker network disconnect relay-compose-demo_fleet relay-compose-demo-machine-one-gw-1",
+    "docker compose --project-directory C:\\src\\.worktrees\\r011 -p relay-compose-demo up -d machine-two-gw machine-two",
+    "docker network connect relay-compose-demo_fleet relay-compose-demo-machine-one-gw-1",
+    "docker pause relay-compose-demo-machine-two-1",
+    "docker unpause relay-compose-demo-machine-two-1",
+    "docker pause relay-compose-demo-machine-one-1",
+    "docker inspect --format {{.State.Status}} relay-compose-demo-machine-one-1",
+    "docker ps --filter label=com.docker.compose.project=relay-compose-demo --format {{.Names}}",
+    "docker stats --no-stream --format {{json .}} relay-compose-demo-machine-two-1 relay-compose-demo-machine-one-1 relay-compose-demo-relay-1",
+    "docker unpause relay-compose-demo-machine-one-1",
+    "docker compose --project-directory C:\\src\\.worktrees\\r011 -p relay-compose-demo stop -t 2 machine-one",
+    "docker exec relay-compose-demo-machine-one-gw-1 curl -X POST http://127.0.0.1:5080/workers/register [synthetic bearer, JSON body]",
+    "docker exec relay-compose-demo-machine-one-gw-1 curl -X POST http://127.0.0.1:5080/leases/499989bfbdce4885904b7626bdf4879e/complete [synthetic bearer, JSON body]",
+    "docker ps --filter label=com.docker.compose.project=relay-compose-demo --format {{.Names}}",
+    "docker stats --no-stream --format {{json .}} relay-compose-demo-machine-two-1 relay-compose-demo-relay-1"
+  ]
+}
