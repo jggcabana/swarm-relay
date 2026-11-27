@@ -148,7 +148,8 @@ function Hook([string]$Path, [string]$Key = 'file_path') {
     Run 'pwsh' @('-NoProfile', '-File', $hook) $json
 }
 Case 'hook env brief allow' { $script:hookBrief = 'brief.md'; Expect (Hook (Join-Path (Get-Location).Path 'allowed/item.txt')) 0 }
-Case 'hook lowercase drive letter allow' {
+Case 'hook lowercase drive letter allow (Windows only; no-op elsewhere)' {
+    if (-not $IsWindows) { return }
     $script:hookBrief = 'brief.md'
     $path = Join-Path (Get-Location).Path 'allowed/item.txt'
     if ($path -notmatch '^[A-Z]:') { throw 'case requires a Windows drive-letter working directory' }
