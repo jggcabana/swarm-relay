@@ -34,6 +34,8 @@ Cut: if REL-014 or REL-015 is not green by Sun 29 Nov noon, REL-010 documents th
 
 ## Decisions
 
+- 2026-11-27: REL-014 deep review Rework. The concurrency core is sound: BEGIN IMMEDIATE acquire and narrowing, per-lease fencing, an idempotent v5 migration, and real concurrent tests. P1: snapshot worker records still report capacity 1 and lack load, active and idleWithWork. The reviewer concurred in writing (plan 12 §3.7) with adding `src/Relay.Controller/Events/EventReader.cs` and `tests/Relay.Tests/Events/**`, inside the existing snapshot read, with no new table or migration, for an estimated 80-120 more lines within 1.5x. P2: a test for credential-bearing load. P3: a FakeTimeProvider test for narrowing with an expired but not-yet-swept lease, fix CS8604, a stale handoff. The removed unique-index assertion is legitimate. Note: a rejected narrowing is 409 `capacity-below-active`; only `capacity-not-granted` is 403. Main was merged into the branch (REL-020) before the rework. Reversible.
+
 - 2026-11-27: REL-020 review Accept (333/333 tests; 18 production lines, a 1.44x diff mostly tests). The orchestrator fixed the stale handoff status inline. Merged and pushed at c2ea7a2. Deferred P3: the 2048-byte boardRef cap is an inline constant that the contract does not state. Reversible.
 - 2026-11-27 (owner: another sol agent on the Deck): added DCK-008, a verbatim contract-copy refresh from Relay c2ea7a2 (done by the orchestrator, 6d9a7c7) plus reducer support for the fleet events. It runs in parallel with DCK-005 (paths disjoint). There are now 5 workers: REL-014, REL-016, REL-021, DCK-005 and DCK-008. The DCK entries are logged here until the Deck checkout is back on main. Reversible.
 
