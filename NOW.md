@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: none (stretch REL-011 and REL-012 merged)
+assignment: none (REL-023 merged locally; owner end-of-run test pass pending)
 branch: main
 state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 and REL-012 merged (main green: 405+4 tests)
 
@@ -13,7 +13,7 @@ state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 an
 ## Next (in order)
 
 1. Contract drift found by Deck DCK-006: commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract (Deck accepts both meanwhile).
-2. Deck: re-import the REL-022 re-recordings (fleet af38821, recovery 4d1b55c) with swarm-deck scripts/import-recording.mjs; Deck still pins the pre-rename recordings ddc9d69 and 326b354.
+2. Owner end-of-run pass: dotnet test (REL-023 tests were updated but not run), then push main. Deck DCK-018 has already imported the REL-023 recordings (fleet 130ce7b, 146 events; recovery ad00f18, 97 events).
 3. Optional follow-ups from review P3s (each needs an owner ask or a reviewer finding as origin): snapshot load-lookup index; Board test DBs in a short temp root; operator principal on acks; TaskFailed evidence; "mock worker" wording in simulator CLI text (REL-022 P3); digest-pin compose images (REL-011 P3); run runner verification inside the sandbox and prove the grandchild tree-kill (REL-012 P3s).
 4. Not done from the REL-012 target shape: a Claude Code Opus controller delegating leased tasks to the sol6.1 adapter (needs simulator dispatch changes and a decision on real work from the board).
 5. Skills: SKL-005 unparked (Relay and Deck both green).
@@ -27,6 +27,13 @@ Open questions / decisions (recommended default in brackets)
 - none.
 
 ## Decisions
+
+- 2026-11-28: REL-023 (owner ask: meaningful simulation names) merged locally at 4055bb4.
+  - The commander designed the Pantry story, and sol-b implemented it: names and text only, with mechanics, contracts and fixtures unchanged.
+  - Both demos were re-recorded from clean commits, and demo/STORY.md is the presenter's script.
+  - On owner instruction, the uncommitted local edits to demo/recordings (an unrecorded demo run over the committed recovery recording) were discarded before the merge.
+  - Not run: dotnet test and hosted CI. Nothing is pushed.
+  - Reversible.
 
 - 2026-11-28: REL-012 (stretch, owner-requested): round-1 review Rework with three P2s (host verification over tampered tests, inherited credential env, untested process seam), all fixed; round 2 Accept (405+4). The bounded adapter runs only `fixture-slugify` through `codex exec -m gpt-6.1-sol -s workspace-write` in a disposable, staged-not-committed workspace, with stdin closed, a 5 min kill-tree timeout and credential env stripped. The real smoke passed twice (28.9 s and 22.5 s; about 60k/325 tokens from codex JSONL). Brief paths amended for the REL-022 rename. Gitleaks blocked a synthetic AWS-shaped test literal; it is now built at runtime, with no scanner exception. The Opus controller layer is not wired (out of write paths). Reversible.
 - 2026-11-28: REL-011 (stretch, owner-requested): review Accept, with one P2 (root nginx sidecars) fixed by the orchestrator (uid 101, cap_drop ALL, read-only) and re-recorded. Same Debug binaries are bind-mounted into containers. Loopback-only server and simulator are bridged by nginx stream sidecars sharing each network namespace, with no code change. The partition is `docker network disconnect`; the zombie is `docker pause` plus a fenced late result (409). Cgroup stats are measured via docker stats. A first run failed because `sh` drops env names containing '-', so enrollments were missing; init is now a shell-free one-shot. Reversible.
