@@ -1,4 +1,10 @@
-# Synthetic failure and recovery recording
+# Pantry recovery demonstration (simulated)
+
+Pantry is a fictional recipe and meal-planning app. The recorded workers
+`attic-worker-1` and `attic-worker-2` share `attic-laptop`. Their six existing
+beats use PAN-201 to PAN-206; see [STORY.md](STORY.md) for the presenter script
+and [FLEET.md](FLEET.md) for the four-act fleet story. No code from a task runs.
+
 
 From the repository root, with the pinned .NET SDK and PowerShell 7:
 
@@ -45,7 +51,7 @@ checks pass:
 The recording test validates every saved envelope against the frozen v0.1
 validator, stream ordering, failure beats, hashes and credential absence. It
 fails when recordings are missing or lack renewal-before-kill and linked expiry
-evidence. Re-run `dotnet test` after recording.
+evidence. The owner runs the test suite after recording.
 Do not invent recordings or copy test-server events into this directory.
 
 REL-009's declared write paths excluded the simulator (then `src/Relay.Worker`). Consequently this

@@ -1,7 +1,7 @@
 # Local fleet demonstration
 
-This is **simulated machines on one host**, using original synthetic board items,
-one relay, two capacity-3 mock controllers, simulated sub-agents and a separate
+This is **simulated machines on one host**, telling the fictional Pantry story with PAN-101 to PAN-112,
+one relay, den-tower and shelf-mini as two capacity-3 simulated controllers, simulated sub-agents and a separate
 commander inbox reader. No models or real machine integrations run.
 
 Build Debug binaries with `dotnet build`. Commit the runner before recording:
@@ -25,7 +25,9 @@ Run `gitleaks dir demo/recordings/fleet --redact` before accepting the recording
 then `dotnet test --no-restore` to validate it. Record the actual scanner result
 in the handoff; the runner's credential-shape checks do not replace gitleaks.
 
-Run the REL-009 `pwsh ./demo/run-demo.ps1` regression in a disposable checkout of
-the same source, because that runner rewrites its recording. Keep this branch's
-existing REL-009 recording unchanged. No fleet recording is supplied until the
-orchestrator performs the live run outside the worker sandbox.
+See [STORY.md](STORY.md) for the four acts and the SwarmDeck presenter beats.
+The recovery runner tells PAN-201 to PAN-206 on attic-laptop. For a paired refresh,
+commit the source, record and commit the fleet output, then run and commit
+`pwsh ./demo/run-demo.ps1` from that clean checkpoint. Both recordings retain
+source commits, SHA-256 hashes and the original protocol evidence. No real
+Pantry code is changed; simulated PASS verification is a scripted result.

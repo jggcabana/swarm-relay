@@ -50,7 +50,7 @@ public sealed partial class MockWorker(HttpClient client, TimeProvider clock, Wo
         enrollment = bootstrap;
         using var response = await Send("/workers/register", bootstrap,
             new WorkerRegistrationRequest(options.Capabilities, options.ControllerMode ? "controller" : "mock",
-                options.ControllerMode ? "opus-5.5 medium (simulated)" : "deterministic-mock-v1")
+                options.ControllerMode ? "opus-5.5 medium (simulated)" : "deterministic-mock-v1 (simulated)")
             { LeaseCapacity = options.ControllerMode ? options.Capacity : null }, cancellation);
         registration = await response.Content.ReadFromJsonAsync<WorkerRegistration>(cancellation)
             ?? throw new InvalidOperationException("Missing registration.");
@@ -112,9 +112,9 @@ public sealed partial class MockWorker(HttpClient client, TimeProvider clock, Wo
             {
                 var success = !timedOut && behavior == MockBehavior.Success;
                 var result = new LeaseCompletionRequest(active.FencingToken, active.Task.BaseCommit,
-                    success ? active.Task.BaseCommit : null, success ? "succeeded" : "failed", "Synthetic mock outcome",
-                    [new VerificationLeg("synthetic mock execution", success ? "PASS" : "FAIL", success ? null : "Simulated failure")],
-                    success ? null : timedOut ? "mock-timeout" : "mock-failure", success ? null : false);
+                    success ? active.Task.BaseCommit : null, success ? "succeeded" : "failed", OutcomeSummary(active.Task.Title, success, timedOut, behavior),
+                    [new VerificationLeg("test suite (simulated)", success ? "PASS" : "FAIL", success ? null : FailureReason(timedOut, behavior))],
+                    success ? null : FailureReason(timedOut, behavior), success ? null : false);
                 using var complete = await Send($"/leases/{Uri.EscapeDataString(active.LeaseId)}/complete", worker.Token,
                     result, cancellation, "mock-" + active.AttemptId);
                 active = null;
@@ -122,7 +122,7 @@ public sealed partial class MockWorker(HttpClient client, TimeProvider clock, Wo
             else if (behavior != MockBehavior.Stall)
             {
                 using var progress = await Send($"/leases/{Uri.EscapeDataString(active.LeaseId)}/progress", worker.Token,
-                    new LeaseProgressRequest(active.FencingToken, "Synthetic mock progress", ++step * 25), cancellation);
+                    new LeaseProgressRequest(active.FencingToken, ProgressSummary(step), ++step * 25), cancellation);
             }
             return;
         }

@@ -35,17 +35,17 @@ public sealed class RecordingTests
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(root.FullName, "demo", "run-demo.ps1")))) ,
             metadata.GetProperty("scriptSha256").GetString());
         var commands = metadata.GetProperty("commands").EnumerateArray().Select(item => item.GetString()!).ToArray();
-        Assert.Contains(commands, command => command.Contains("mock-one Stall", StringComparison.Ordinal));
-        Assert.Contains(commands, command => command.Contains("mock-two Success", StringComparison.Ordinal));
-        Assert.Contains(commands, command => command.Contains("mock-one Exhaustion", StringComparison.Ordinal));
-        Assert.Contains(commands, command => command.Contains("mock-one Success", StringComparison.Ordinal));
+        Assert.Contains(commands, command => command.Contains("attic-worker-1 Stall", StringComparison.Ordinal));
+        Assert.Contains(commands, command => command.Contains("attic-worker-2 Success", StringComparison.Ordinal));
+        Assert.Contains(commands, command => command.Contains("attic-worker-1 Exhaustion", StringComparison.Ordinal));
+        Assert.Contains(commands, command => command.Contains("attic-worker-1 Success", StringComparison.Ordinal));
 
         var types = events.Select(item => item.GetProperty("eventType").GetString()).ToArray();
         foreach (var type in new[] { "TaskAssigned", "TaskLeaseExpired", "TaskRequeued", "TaskCompleted", "TaskFailed",
                      "ResultRejected", "ControlIssued", "WorkerStateChanged", "UsageReported" })
             Assert.Contains(type, types);
         var assignments = events.Where(item => item.GetProperty("eventType").GetString() == "TaskAssigned"
-            && item.GetProperty("taskId").GetString() == "loss").ToArray();
+            && item.GetProperty("taskId").GetString() == "pan-201").ToArray();
         Assert.Equal(2, assignments.Length);
         Assert.NotEqual(assignments[0].GetProperty("agentId").GetString(), assignments[1].GetProperty("agentId").GetString());
         Assert.NotEqual(assignments[0].GetProperty("payload").GetProperty("leaseId").GetString(),
@@ -59,11 +59,11 @@ public sealed class RecordingTests
         Assert.Contains(events, item => item.GetProperty("eventType").GetString() == "UsageReported"
             && item.GetProperty("payload").GetProperty("source").GetString() == "simulated");
         Assert.Single(events, item => item.GetProperty("eventType").GetString() == "TaskCompleted"
-            && item.GetProperty("taskId").GetString() == "protocol");
+            && item.GetProperty("taskId").GetString() == "pan-203");
         var queuedForExhausted = Assert.Single(events, item => item.GetProperty("eventType").GetString() == "TaskCreated"
-            && item.GetProperty("taskId").GetString() == "drain-active");
+            && item.GetProperty("taskId").GetString() == "pan-205");
         var claimedAfterClearing = Assert.Single(events, item => item.GetProperty("eventType").GetString() == "TaskAssigned"
-            && item.GetProperty("taskId").GetString() == "drain-active");
+            && item.GetProperty("taskId").GetString() == "pan-205");
         Assert.Contains(events, item => item.GetProperty("eventType").GetString() == "HeartbeatReceived"
             && item.GetProperty("agentId").GetString() == claimedAfterClearing.GetProperty("agentId").GetString()
             && item.GetProperty("payload").GetProperty("simulated").GetBoolean()
@@ -83,7 +83,7 @@ public sealed class RecordingTests
         Assert.Contains("Real Exhaustion worker left eligible work queued", transcript);
         var combined = text + transcript + metadata.GetRawText();
         Assert.DoesNotMatch("relay-worker-[0-9a-f]{64}", combined);
-        foreach (var secret in new[] { "synthetic-demo-operator-only", "synthetic-enrollment-mock-one", "synthetic-enrollment-mock-two" })
+        foreach (var secret in new[] { "synthetic-demo-operator-only", "synthetic-enrollment-attic-worker-1", "synthetic-enrollment-attic-worker-2" })
             Assert.DoesNotContain(secret, combined);
         Assert.DoesNotMatch("(?i)\"(?:token|bootstrapBearer|authorization|tokenHash)\"\\s*:", combined);
     }
@@ -129,7 +129,7 @@ public sealed class RecordingTests
         var task = Text(evidence, "taskId");
         var attempt = Text(evidence, "attemptId");
         var lease = Text(evidence, "leaseId");
-        Require(task == "loss" && Text(evidence, "workerId") == "mock-one");
+        Require(task == "pan-201" && Text(evidence, "workerId") == "attic-worker-1");
         var assigned = events.First(item => Text(item, "eventType") == "TaskAssigned" && Text(item, "taskId") == task);
         Require(Text(assigned, "attemptId") == attempt && Text(assigned.GetProperty("payload"), "leaseId") == lease);
         var initialExpiry = Time(evidence, "initialExpiresAt");
@@ -171,7 +171,7 @@ public sealed class RecordingTests
     {
         JsonElement Item(int sequence, string type, string attempt, string timestamp, object payload) => JsonSerializer.SerializeToElement(new
         {
-            sequence, eventType = type, attemptId = attempt, taskId = "loss", agentId = attempt == "original" ? "one" : "two", timestamp, payload
+            sequence, eventType = type, attemptId = attempt, taskId = "pan-201", agentId = attempt == "original" ? "one" : "two", timestamp, payload
         });
         var events = new[]
         {
@@ -183,7 +183,7 @@ public sealed class RecordingTests
         };
         var proof = JsonSerializer.SerializeToElement(new
         {
-            taskId = "loss", workerId = "mock-one", leaseId = "retired", attemptId = "original",
+            taskId = "pan-201", workerId = "attic-worker-1", leaseId = "retired", attemptId = "original",
             initialExpiresAt = "2026-11-27T00:00:06Z", renewedExpiresAt = "2026-11-27T00:00:07Z", finalExpiresAt = "2026-11-27T00:00:07Z",
             killRequestedAt = "2026-11-27T00:00:01.5Z", processExitedAt = "2026-11-27T00:00:01.6Z",
             expiryObservedAt = "2026-11-27T00:00:07.2Z", sweepAllowanceSeconds = 3

@@ -71,9 +71,9 @@ public sealed partial class MockWorker
                 {
                     var success = !timedOut && script.Behavior == MockBehavior.Success;
                     script.Result ??= new LeaseCompletionRequest(lease.FencingToken, lease.Task.BaseCommit,
-                        success ? lease.Task.BaseCommit : null, success ? "succeeded" : "failed", "Synthetic sub-agent outcome",
-                        [new VerificationLeg("synthetic mock execution", success ? "PASS" : "FAIL", success ? null : "Simulated failure")],
-                        success ? null : timedOut ? "mock-timeout" : "mock-failure", success ? null : false);
+                        success ? lease.Task.BaseCommit : null, success ? "succeeded" : "failed", OutcomeSummary(lease.Task.Title, success, timedOut, script.Behavior),
+                        [new VerificationLeg("test suite (simulated)", success ? "PASS" : "FAIL", success ? null : FailureReason(timedOut, script.Behavior))],
+                        success ? null : FailureReason(timedOut, script.Behavior), success ? null : false);
                     try
                     {
                         using var complete = await Send($"/leases/{Uri.EscapeDataString(lease.LeaseId)}/complete", worker.Token,
@@ -91,7 +91,7 @@ public sealed partial class MockWorker
                 else if (!blocked)
                 {
                     using var progress = await Send($"/leases/{Uri.EscapeDataString(lease.LeaseId)}/progress", worker.Token,
-                        new LeaseProgressRequest(lease.FencingToken, "Synthetic sub-agent progress", (script.Step + 1) * 25)
+                        new LeaseProgressRequest(lease.FencingToken, ProgressSummary(script.Step), (script.Step + 1) * 25)
                         { SubagentId = script.Id }, cancellation);
                     script.Step++;
                 }
@@ -131,7 +131,9 @@ public sealed partial class MockWorker
     {
         using var response = await Send("/messages", registration!.Token,
             new MessageRequest(type, "commander", "commander",
-                type == "QUESTION" ? "Synthetic sub-agent blocked" : "Synthetic lease outcome recorded", script.Lease.Task.TaskId),
+                $"{script.Lease.Task.BoardRef ?? script.Lease.Task.TaskId.ToUpperInvariant()} {script.Lease.Task.Title}: " +
+                (type == "QUESTION" ? "the brief is ambiguous; needs a commander decision" :
+                    script.Result?.Outcome == "succeeded" ? "finished; tests pass (simulated)" : $"stopped; {script.Result?.Reason}"), script.Lease.Task.TaskId),
             cancellation, "mock-" + type + "-" + script.Lease.AttemptId);
     }
 }
