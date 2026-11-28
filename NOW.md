@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: none (REL-023 merged locally; owner end-of-run test pass pending)
+assignment: none (REL-023 shipped)
 branch: main
 state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 and REL-012 merged (main green: 405+4 tests)
 
@@ -13,7 +13,7 @@ state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 an
 ## Next (in order)
 
 1. Contract drift found by Deck DCK-006: commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract (Deck accepts both meanwhile).
-2. Owner end-of-run pass: dotnet test (REL-023 tests were updated but not run), then push main. Deck DCK-018 has already imported the REL-023 recordings (fleet 130ce7b, 146 events; recovery ad00f18, 97 events).
+2. Done: REL-023 shipped. 405/405 plus 4/4 tests; provenance script hashes corrected to the committed LF bytes; pushed c181f74; hosted CI green.
 3. Optional follow-ups from review P3s (each needs an owner ask or a reviewer finding as origin): snapshot load-lookup index; Board test DBs in a short temp root; operator principal on acks; TaskFailed evidence; "mock worker" wording in simulator CLI text (REL-022 P3); digest-pin compose images (REL-011 P3); run runner verification inside the sandbox and prove the grandchild tree-kill (REL-012 P3s).
 4. Not done from the REL-012 target shape: a Claude Code Opus controller delegating leased tasks to the sol6.1 adapter (needs simulator dispatch changes and a decision on real work from the board).
 5. Skills: SKL-005 unparked (Relay and Deck both green).
