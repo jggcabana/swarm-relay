@@ -31,11 +31,11 @@ $configuration = @{
     Logging__LogLevel__Default = 'None'
     Logging__LogLevel__Microsoft = 'None'
 }
-foreach ($id in @('mock-one', 'mock-two')) {
+foreach ($id in @('attic-worker-1', 'attic-worker-2')) {
     $prefix = "Relay__WorkerEnrollments__${id}__"
     $configuration[$prefix + 'BootstrapBearer'] = "synthetic-enrollment-$id"
-    $configuration[$prefix + 'MachineId'] = 'synthetic-machine'
-    $configuration[$prefix + 'AgentId'] = "synthetic-agent-$id"
+    $configuration[$prefix + 'MachineId'] = 'attic-laptop'
+    $configuration[$prefix + 'AgentId'] = $id
     $configuration[$prefix + 'Capabilities__0'] = 'mock'
     $secrets.Add("synthetic-enrollment-$id")
 }
@@ -112,9 +112,14 @@ function Start-Worker([string]$Id, [string]$Behavior) {
     $commands.Add("dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll $baseUrl $Id $Behavior 7")
     return Start-Owned $simulatorDll @($baseUrl, $Id, $Behavior, '7')
 }
+$titles = @{
+    'pan-201' = 'Add a servings scaler to recipes'; 'pan-202' = 'Fix the broken link in the footer'
+    'pan-203' = 'Cache nutrition lookups'; 'pan-204' = 'Speed up the recipe search index'
+    'pan-205' = 'Add alt text to recipe photos'; 'pan-206' = 'Remove the unused legacy theme'
+}
 function Submit([string]$Id, [int]$Priority = 0) {
     $manifest = @{
-        taskId = $Id; title = "Synthetic $Id"; baseCommit = ('a' * 40); workspaceId = 'synthetic'
+        taskId = $Id; title = $titles[$Id]; boardRef = $Id.ToUpperInvariant(); baseCommit = ('a' * 40); workspaceId = 'synthetic'
         writePaths = @('src/**'); requiredCapabilities = @('mock'); dependsOn = @()
         priority = $Priority; maxAttempts = 3; deadline = [DateTime]::UtcNow.AddMinutes(5).ToString('yyyy-MM-ddTHH:mm:ssZ')
     }
@@ -122,7 +127,7 @@ function Submit([string]$Id, [int]$Priority = 0) {
 }
 function Inspect([string]$Id) { return (Request GET "/tasks/$Id" $operatorBearer).Data }
 function Register-One {
-    $registration = (Request POST /workers/register 'synthetic-enrollment-mock-one' @{ capabilities = @('mock'); role = 'mock'; runtime = 'deterministic-mock-v1' }).Data
+    $registration = (Request POST /workers/register 'synthetic-enrollment-attic-worker-1' @{ capabilities = @('mock'); role = 'mock'; runtime = 'deterministic-mock-v1 (simulated)' }).Data
     $secrets.Add($registration.token)
     return $registration.token
 }
@@ -151,23 +156,23 @@ try {
     Assert-Demo ($initial.lastSequence -eq 0) 'authenticated empty snapshot'
     Record 'Authenticated smoke: readiness, snapshot, and anonymous read rejection.'
 
-    Submit 'loss' 10
-    $one = Start-Worker mock-one Stall
-    Wait-Until { (Inspect loss).state -eq 'leased' } 'first worker lease'
-    $old = (Inspect loss).attempts[0]
-    Submit 'parallel'
-    $two = Start-Worker mock-two Success
-    Wait-Until { @((Inspect parallel).attempts).Count -eq 1 } 'second worker lease'
-    $parallel = (Inspect parallel).attempts[0]
-    Assert-Demo ($old.workerId -eq 'mock-one' -and $parallel.workerId -eq 'mock-two') 'independent worker identities'
+    Submit 'pan-201' 10
+    $one = Start-Worker attic-worker-1 Stall
+    Wait-Until { (Inspect pan-201).state -eq 'leased' } 'first worker lease'
+    $old = (Inspect pan-201).attempts[0]
+    Submit 'pan-202'
+    $two = Start-Worker attic-worker-2 Success
+    Wait-Until { @((Inspect pan-202).attempts).Count -eq 1 } 'second worker lease'
+    $parallel = (Inspect pan-202).attempts[0]
+    Assert-Demo ($old.workerId -eq 'attic-worker-1' -and $parallel.workerId -eq 'attic-worker-2') 'independent worker identities'
     Assert-Demo ($old.leaseId -ne $parallel.leaseId) 'distinct leases'
-    Record 'Two real worker processes acquired distinct tasks and leases with independent identities.'
+    Record 'Two simulated Pantry worker processes acquired PAN-201 and PAN-202 as distinct tasks and leases with independent identities.'
     Wait-Until {
         Assert-Demo (-not $one.Process.HasExited) 'renewing worker remains alive before kill'
-        $attempt = (Inspect loss).attempts[0]
+        $attempt = (Inspect pan-201).attempts[0]
         $attempt.state -eq 'leased' -and [DateTimeOffset]$attempt.expiresAt -gt [DateTimeOffset]$old.expiresAt
     } 'loss lease expiry extension before kill' 5
-    $renewed = (Inspect loss).attempts[0]
+    $renewed = (Inspect pan-201).attempts[0]
     Assert-Demo ($renewed.leaseId -eq $old.leaseId) 'same loss lease renewed before kill'
     Record 'Observed loss lease expiry extension from a renewing Stall worker before the kill.'
     $killRequestedAt = [DateTimeOffset]::UtcNow
@@ -175,24 +180,24 @@ try {
     # A removed kill must fail here, before Stall can reach its own task timeout.
     Assert-Demo ($one.Process.HasExited) 'loss worker exited because of the kill'
     $processExitedAt = [DateTimeOffset]::UtcNow
-    $lastLive = (Inspect loss).attempts[0]
+    $lastLive = (Inspect pan-201).attempts[0]
     Assert-Demo ($lastLive.state -eq 'leased' -and [DateTimeOffset]$lastLive.expiresAt -gt $processExitedAt) 'killed worker still owned a live renewed lease'
-    Record 'Killed renewing mock-one while it owned the live loss lease; mock-two remains running.'
+    Record 'Killed renewing attic-worker-1 while it owned the live loss lease; attic-worker-2 remains running.'
     $expiryBoundSeconds = [int]$configuration.Relay__LeaseTtlSeconds + 3
-    Wait-Until { (Inspect loss).attempts[0].state -eq 'expired' } 'killed owner lease expiry within TTL plus sweep allowance' $expiryBoundSeconds
+    Wait-Until { (Inspect pan-201).attempts[0].state -eq 'expired' } 'killed owner lease expiry within TTL plus sweep allowance' $expiryBoundSeconds
     $expiryObservedAt = [DateTimeOffset]::UtcNow
     Assert-Demo (($expiryObservedAt - $processExitedAt).TotalSeconds -le $expiryBoundSeconds) 'expiry observed within TTL plus sweep allowance after process exit'
-    Wait-Until { (Inspect loss).state -eq 'completed' -and (Inspect parallel).state -eq 'completed' } 'expiry and recovery' 20
-    $recovered = Inspect loss
+    Wait-Until { (Inspect pan-201).state -eq 'completed' -and (Inspect pan-202).state -eq 'completed' } 'expiry and recovery' 20
+    $recovered = Inspect pan-201
     Assert-Demo ($recovered.attempts.Count -eq 2) 'exactly two recovery attempts'
-    Assert-Demo ($recovered.attempts[0].state -eq 'expired' -and $recovered.attempts[1].workerId -eq 'mock-two') 'replacement ownership'
+    Assert-Demo ($recovered.attempts[0].state -eq 'expired' -and $recovered.attempts[1].workerId -eq 'attic-worker-2') 'replacement ownership'
     Assert-Demo ($recovered.attempts[1].fencingToken -gt $old.fencingToken) 'monotonic replacement fence'
     # finishedAt records the sweep that observed expiry, so it falls at or after the last renewed expiry.
     $sweptAt = [DateTimeOffset]$recovered.attempts[0].finishedAt
     $lastExpiry = [DateTimeOffset]$lastLive.expiresAt
     Assert-Demo ($sweptAt -ge $lastExpiry -and ($sweptAt - $lastExpiry).TotalSeconds -le 3) 'killed lease expired at its last renewed expiry within the sweep allowance'
     $processLoss = [ordered]@{
-        taskId = 'loss'; workerId = 'mock-one'; leaseId = $old.leaseId; attemptId = $old.attemptId
+        taskId = 'pan-201'; workerId = 'attic-worker-1'; leaseId = $old.leaseId; attemptId = $old.attemptId
         initialExpiresAt = ([DateTimeOffset]$old.expiresAt).ToString('O')
         renewedExpiresAt = ([DateTimeOffset]$renewed.expiresAt).ToString('O')
         finalExpiresAt = ([DateTimeOffset]$lastLive.expiresAt).ToString('O')
@@ -200,71 +205,73 @@ try {
         expiryObservedAt = $expiryObservedAt.ToString('O'); sweepAllowanceSeconds = 3
     }
     Record 'Lease expired and was reassigned with a higher fence; surviving worker completed both tasks.'
-    $null = Control mock-two pause
+    $null = Control attic-worker-2 pause
     Stop-Owned $two
     # Freeze background writes before exact watermark/idempotency assertions.
     $token = Register-One
     $result = @{
         fencingToken = $old.fencingToken; baseCommit = ('a' * 40); headCommit = ('a' * 40)
-        outcome = 'succeeded'; summary = 'Synthetic demonstration result'
-        verification = @(@{ command = 'synthetic demonstration'; status = 'PASS' })
+        outcome = 'succeeded'; summary = "Late result from attic-laptop's lost worker (simulated)"
+        verification = @(@{ command = 'test suite (simulated)'; status = 'PASS' })
     }
     $rejected = Request POST "/leases/$($old.leaseId)/complete" $token $result 'late-result' 409
     Assert-Demo ($rejected.Data.code -eq 'stale-attempt') 'retired fence rejected'
     Record 'Late result replayed by the harness with the retired fence rejected as stale-attempt after reassignment.'
 
-    Submit 'protocol'
-    $lease = (Request POST /workers/mock-one/leases/acquire $token).Data
+    Submit 'pan-203'
+    $lease = (Request POST /workers/attic-worker-1/leases/acquire $token).Data
     $result.fencingToken = $lease.fencingToken
     $result.baseCommit = 'b' * 40
     $rejected = Request POST "/leases/$($lease.leaseId)/complete" $token $result 'stale-base' 409
     Assert-Demo ($rejected.Data.code -eq 'stale-base') 'wrong pinned base rejected'
     $result.baseCommit = 'a' * 40
+    $result.summary = 'Cache nutrition lookups: change ready; tests pass (simulated)'
     $accepted = Request POST "/leases/$($lease.leaseId)/complete" $token $result 'complete-protocol'
     $beforeRetry = (Request GET /snapshot $operatorBearer).Data.lastSequence
     $replayed = Request POST "/leases/$($lease.leaseId)/complete" $token $result 'complete-protocol'
     Assert-Demo ($accepted.Content -ceq $replayed.Content) 'byte-identical idempotent completion'
     Assert-Demo ((Request GET /snapshot $operatorBearer).Data.lastSequence -eq $beforeRetry) 'retry appends no event'
-    $conflict = $result.Clone(); $conflict.summary = 'Different synthetic result'
+    $conflict = $result.Clone(); $conflict.summary = 'Cache nutrition lookups: different result (simulated)'
     $rejected = Request POST "/leases/$($lease.leaseId)/complete" $token $conflict 'complete-protocol' 409
     Assert-Demo ($rejected.Data.code -eq 'idempotency-conflict') 'conflicting replay rejected'
     Record 'Stale base rejected; valid completion replayed byte-for-byte without new events; conflicting key rejected.'
 
-    Submit 'usage-exhaustion'
-    $one = Start-Worker mock-one Exhaustion
-    Wait-Until { (Inspect usage-exhaustion).state -eq 'failed' } 'mock exhaustion result'
-    $exhaustedWorker = @((Request GET /snapshot $operatorBearer).Data.workers | Where-Object workerId -eq 'mock-one')[0]
+    Submit 'pan-204'
+    $one = Start-Worker attic-worker-1 Exhaustion
+    Wait-Until { (Inspect pan-204).state -eq 'failed' } 'mock exhaustion result'
+    $exhaustedWorker = @((Request GET /snapshot $operatorBearer).Data.workers | Where-Object workerId -eq 'attic-worker-1')[0]
     Assert-Demo ($exhaustedWorker.state -eq 'exhausted') 'real worker reports exhaustion'
-    Submit 'drain-active'
+    Submit 'pan-205'
     # Leave eligible work visible to the running exhausted process for two ticks.
     $exhaustionObservedUntil = [DateTimeOffset]::UtcNow.AddSeconds(2)
     do {
         Assert-Demo (-not $one.Process.HasExited) 'exhausted worker remains alive with queued work'
-        $queued = Inspect drain-active
+        $queued = Inspect pan-205
         Assert-Demo ($queued.state -eq 'queued' -and $queued.attemptCount -eq 0) 'real exhausted worker leaves eligible work queued'
         Start-Sleep -Milliseconds 200
     } while ([DateTimeOffset]::UtcNow -lt $exhaustionObservedUntil)
     Stop-Owned $one
     $token = Register-One
-    $null = Request POST /workers/mock-one/leases/acquire $token $null '' 204
-    Assert-Demo ((Inspect drain-active).state -eq 'queued' -and (Inspect drain-active).attemptCount -eq 0) 'exhausted identity receives 204 with eligible work queued'
+    $null = Request POST /workers/attic-worker-1/leases/acquire $token $null '' 204
+    Assert-Demo ((Inspect pan-205).state -eq 'queued' -and (Inspect pan-205).attemptCount -eq 0) 'exhausted identity receives 204 with eligible work queued'
     Record 'Real Exhaustion worker left eligible work queued; harness acquisition as that exhausted identity returned 204.'
-    $null = Request POST /workers/mock-one/heartbeat $token @{ exhausted = $false }
+    $null = Request POST /workers/attic-worker-1/heartbeat $token @{ exhausted = $false }
 
     # Drain an active lease, prove renewal and completion, and block a queued task.
-    $drainLease = (Request POST /workers/mock-one/leases/acquire $token).Data
-    Assert-Demo ($drainLease.task.taskId -eq 'drain-active') 'clearing real worker exhaustion permits the same queued task'
-    Assert-Demo ((Control mock-one drain).state -eq 'draining') 'drain takes effect'
-    $beat = (Request POST /workers/mock-one/heartbeat $token @{ activeLease = @{ leaseId = $drainLease.leaseId; fencingToken = $drainLease.fencingToken } }).Data
+    $drainLease = (Request POST /workers/attic-worker-1/leases/acquire $token).Data
+    Assert-Demo ($drainLease.task.taskId -eq 'pan-205') 'clearing real worker exhaustion permits the same queued task'
+    Assert-Demo ((Control attic-worker-1 drain).state -eq 'draining') 'drain takes effect'
+    $beat = (Request POST /workers/attic-worker-1/heartbeat $token @{ activeLease = @{ leaseId = $drainLease.leaseId; fencingToken = $drainLease.fencingToken } }).Data
     Assert-Demo ($null -ne $beat.renewal) 'drain permits renewal'
     $drainResult = $result.Clone(); $drainResult.fencingToken = $drainLease.fencingToken
+    $drainResult.summary = 'Add alt text to recipe photos: change ready; tests pass (simulated)'
     $null = Request POST "/leases/$($drainLease.leaseId)/complete" $token $drainResult 'complete-drain'
-    Submit 'after-restart'
-    $null = Request POST /workers/mock-one/leases/acquire $token $null '' 204
+    Submit 'pan-206'
+    $null = Request POST /workers/attic-worker-1/leases/acquire $token $null '' 204
     Record 'Drain preserved active renewal and completion while blocking acquisition of queued work.'
-    $null = Request POST /workers/mock-one/heartbeat $token @{ exhausted = $true }
-    Assert-Demo ((Control mock-one resume).state -eq 'exhausted') 'resume retains reported exhaustion'
-    $null = Request POST /workers/mock-one/leases/acquire $token $null '' 204
+    $null = Request POST /workers/attic-worker-1/heartbeat $token @{ exhausted = $true }
+    Assert-Demo ((Control attic-worker-1 resume).state -eq 'exhausted') 'resume retains reported exhaustion'
+    $null = Request POST /workers/attic-worker-1/leases/acquire $token $null '' 204
     Record 'Exhaustion retained across resume and blocked acquisition of an eligible queued task.'
 
     Stop-Owned $two
@@ -273,12 +280,12 @@ try {
     $server = Start-Server
     $afterRestart = (Request GET /snapshot $operatorBearer).Data
     Assert-Demo ($beforeRestart.streamId -eq $afterRestart.streamId -and $beforeRestart.lastSequence -eq $afterRestart.lastSequence) 'restart preserves journal watermark'
-    Assert-Demo ((Inspect loss).state -eq 'completed') 'restart preserves completed tasks'
+    Assert-Demo ((Inspect pan-201).state -eq 'completed') 'restart preserves completed tasks'
     $replayed = Request POST "/leases/$($lease.leaseId)/complete" $token $result 'complete-protocol'
     Assert-Demo ($accepted.Content -ceq $replayed.Content) 'durable idempotency after restart'
-    $null = Request POST /workers/mock-one/heartbeat $token @{ exhausted = $false }
-    $one = Start-Worker mock-one Success
-    Wait-Until { (Inspect after-restart).state -eq 'completed' } 'restarted worker completion'
+    $null = Request POST /workers/attic-worker-1/heartbeat $token @{ exhausted = $false }
+    $one = Start-Worker attic-worker-1 Success
+    Wait-Until { (Inspect pan-206).state -eq 'completed' } 'restarted worker completion'
     Stop-Owned $one
     Record 'Restarted relay server retained stream, tasks, and idempotency; restarted worker completed queued work.'
 
@@ -305,7 +312,7 @@ try {
         synthetic = $true; streamId = $initial.streamId; eventCount = $events.Count
         processLoss = $processLoss
         eventsSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($export))).ToLowerInvariant()
-        commands = @($commands); configuration = @{ leaseTtlSeconds = 6; tokenTtlSeconds = 600; workerIds = @('mock-one', 'mock-two') }
+        commands = @($commands); configuration = @{ leaseTtlSeconds = 6; tokenTtlSeconds = 600; workerIds = @('attic-worker-1', 'attic-worker-2') }
     }
     $provenanceText = ConvertTo-Json -InputObject $provenance -Depth 10
     $transcript = "# REL-009 synthetic process demonstration`n`nSource: $source (worktree dirty: $dirty).`n`n" + ($beats -join "`n") + "`n`nOnly assertion summaries are recorded. Child output and authenticated HTTP bodies are never copied.`n"

@@ -37,7 +37,7 @@ public sealed class FleetRecordingTests
         var sent = events.Where(e => Type(e) == "AgentMessageSent").ToArray();
         foreach (var type in new[] { "STATUS", "QUESTION" })
             Assert.Contains(sent, message => message.GetProperty("payload").GetProperty("type").GetString() == type
-                && message.GetProperty("payload").GetProperty("senderId").GetString() is "fleet-one" or "fleet-two"
+                && message.GetProperty("payload").GetProperty("senderId").GetString() is "den-tower" or "shelf-mini"
                 && message.GetProperty("payload").GetProperty("messageId").GetString() != restart.GetProperty("pendingMessageId").GetString()
                 && events.Any(ack => Type(ack) == "MessageAcknowledged"
                     && ack.GetProperty("payload").GetProperty("recipientId").GetString() == "commander"
@@ -48,6 +48,10 @@ public sealed class FleetRecordingTests
                         && r.GetProperty("acknowledgement").GetProperty("acknowledgedAt").GetDateTimeOffset() == ack.GetProperty("timestamp").GetDateTimeOffset())));
         Assert.Equal(6, events.Count(e => Type(e) == "TaskCompleted"));
         Assert.Equal(12, events.Count(e => Type(e) == "TaskCreated"));
+        Assert.All(events.Where(e => Type(e) == "TaskCreated"), e => Assert.Matches("^pan-1(0[1-9]|1[0-2])$", e.GetProperty("taskId").GetString()!));
+        Assert.All(events.Where(e => Type(e) == "TaskFailed"), e => Assert.Equal("usage window exhausted", e.GetProperty("payload").GetProperty("reason").GetString()));
+        Assert.All(sent.Where(e => e.GetProperty("payload").GetProperty("messageId").GetString() != restart.GetProperty("pendingMessageId").GetString()),
+            e => Assert.Matches("^PAN-1[0-9]{2} .+: ", e.GetProperty("payload").GetProperty("summary").GetString()!));
         Assert.Equal(new[] { 6, 0 }, proof.GetProperty("importCounts").EnumerateArray().Take(2).Select(x => x.GetInt32()));
         foreach (var worker in proof.GetProperty("fullLoads").EnumerateArray())
         {
@@ -56,25 +60,25 @@ public sealed class FleetRecordingTests
                 && e.GetProperty("payload").TryGetProperty("load", out var load) && Full(load));
             Assert.True(Full(worker.GetProperty("load")));
         }
-        Assert.Equal(new[] { "fleet-one", "fleet-two" }, proof.GetProperty("fullLoads").EnumerateArray().Select(w => w.GetProperty("workerId").GetString()).Order());
+        Assert.Equal(new[] { "den-tower", "shelf-mini" }, proof.GetProperty("fullLoads").EnumerateArray().Select(w => w.GetProperty("workerId").GetString()).Order());
         foreach (var n in Enumerable.Range(1, 6))
         {
-            var item = proof.GetProperty("boardItems").EnumerateArray().Single(b => b.GetProperty("id").GetString() == "work-" + n);
+            var item = proof.GetProperty("boardItems").EnumerateArray().Single(b => b.GetProperty("id").GetString() == "PAN-" + (100 + n));
             Assert.Equal("Done", item.GetProperty("state").GetString());
             Assert.Equal(new string('a', 40), item.GetProperty("headCommit").GetString());
             Assert.Equal("PASS", Assert.Single(item.GetProperty("verification").EnumerateArray()).GetProperty("status").GetString());
         }
-        var exhausted = Assert.Single(events, e => Type(e) == "WorkerStateChanged" && e.GetProperty("machineId").GetString() == "synthetic-machine-fleet-one"
+        var exhausted = Assert.Single(events, e => Type(e) == "WorkerStateChanged" && e.GetProperty("machineId").GetString() == "den-tower"
             && e.GetProperty("payload").GetProperty("state").GetString() == "exhausted");
         foreach (var n in Enumerable.Range(1, 3))
-            Assert.Contains(events, e => Type(e) == "TaskFailed" && e.GetProperty("taskId").GetString() == "exhaust-" + n && Seq(e) > Seq(exhausted) && e.GetProperty("machineId").GetString() == "synthetic-machine-fleet-one");
+            Assert.Contains(events, e => Type(e) == "TaskFailed" && e.GetProperty("taskId").GetString() == "pan-" + (106 + n) && Seq(e) > Seq(exhausted) && e.GetProperty("machineId").GetString() == "den-tower");
         Assert.Equal(3, events.Count(e => Type(e) == "TaskFailed"));
-        var queued = events.Where(e => Type(e) == "TaskCreated" && e.GetProperty("taskId").GetString()!.StartsWith("idle-")).ToArray();
+        var queued = events.Where(e => Type(e) == "TaskCreated" && (e.GetProperty("taskId").GetString() is "pan-110" or "pan-111" or "pan-112")).ToArray();
         Assert.Equal(3, queued.Length);
         Assert.True(queued.Min(Seq) > Seq(exhausted));
-        Assert.Contains(events, e => Type(e) == "HeartbeatReceived" && e.GetProperty("machineId").GetString() == "synthetic-machine-fleet-one"
+        Assert.Contains(events, e => Type(e) == "HeartbeatReceived" && e.GetProperty("machineId").GetString() == "den-tower"
             && Seq(e) > queued.Max(Seq) && e.GetProperty("payload").GetProperty("exhausted").GetBoolean());
-        Assert.DoesNotContain(events, e => Type(e) == "TaskAssigned" && Seq(e) > Seq(exhausted) && e.GetProperty("machineId").GetString() == "synthetic-machine-fleet-one");
+        Assert.DoesNotContain(events, e => Type(e) == "TaskAssigned" && Seq(e) > Seq(exhausted) && e.GetProperty("machineId").GetString() == "den-tower");
         Assert.Equal(restart.GetProperty("before").GetProperty("lastSequence").GetInt64(), restart.GetProperty("after").GetProperty("lastSequence").GetInt64());
         Assert.Equal(restart.GetProperty("before").GetProperty("streamId").GetString(), restart.GetProperty("after").GetProperty("streamId").GetString());
         Assert.Equal(restart.GetProperty("before").GetProperty("tasks").GetRawText(), restart.GetProperty("after").GetProperty("tasks").GetRawText());
@@ -177,6 +181,6 @@ public sealed class FleetRecordingTests
     }
 
     private static JsonElement Event(int sequence, string type, int task, string attempt, string machine, int fence, string timestamp) =>
-        JsonSerializer.SerializeToElement(new { sequence, eventType = type, taskId = "work-" + task, attemptId = attempt, machineId = machine, timestamp,
+        JsonSerializer.SerializeToElement(new { sequence, eventType = type, taskId = "pan-" + (100 + task), attemptId = attempt, machineId = machine, timestamp,
             payload = new { leaseId = "l" + task, fencingToken = fence, code = "stale-attempt", expiresAt = "2026-11-27T00:00:06Z" } });
 }

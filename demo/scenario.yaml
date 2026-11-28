@@ -2,15 +2,15 @@
 # Configure the relay server using its normal enrollment/workspace configuration.
 relay: http://localhost:5050
 worker:
-  workerId: mock-one
-  machineId: synthetic-machine
-  agentId: synthetic-agent
+  workerId: attic-worker-1
+  machineId: attic-laptop
+  agentId: attic-worker-1
   capabilities: [mock]
-  bootstrapBearer: synthetic-enrollment-mock-one
+  bootstrapBearer: synthetic-enrollment-attic-worker-1
   role: mock
-  runtime: deterministic-mock-v1
+  runtime: deterministic-mock-v1 (simulated)
 execution:
-  command: dotnet run --no-restore --project src/Relay.Simulator -- http://localhost:5050 mock-one Seeded 7
+  command: dotnet run --no-restore --project src/Relay.Simulator -- http://localhost:5050 attic-worker-1 Seeded 7
   seed: 7
   tickSeconds: 1
   taskTimeoutSeconds: 30
@@ -19,8 +19,8 @@ execution:
   behaviors: [Success, Failure, Stall, Hang, Exhaustion]
   # Replace Seeded in the command with a behavior to force that scenario.
 task:
-  taskId: synthetic-mock-task
-  title: Synthetic no-op worker demonstration
+  taskId: pan-201
+  title: Add a servings scaler to recipes
   baseCommit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   workspaceId: synthetic
   writePaths: [src/**]

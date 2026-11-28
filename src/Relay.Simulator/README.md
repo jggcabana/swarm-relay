@@ -1,6 +1,6 @@
 # Relay.Simulator: bounded synthetic worker
 
-Run `dotnet run --no-restore --project src/Relay.Simulator -- http://localhost:5050 mock-one Seeded 7`
+Run `dotnet run --no-restore --project src/Relay.Simulator -- http://localhost:5050 attic-worker-1 Seeded 7`
 against a locally configured relay server. See `demo/scenario.yaml` for the synthetic enrollment
 and task recipe. The executable accepts only a loopback HTTP root URL and uses the synthetic
 enrollment convention `synthetic-enrollment-<worker-id>`. It never reads stored credentials.
