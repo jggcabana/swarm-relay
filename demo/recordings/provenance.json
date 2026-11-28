@@ -1,42 +1,42 @@
 {
   "assignment": "REL-009",
-  "sourceCommit": "4d1b55cc29084d196ada95a8cbfe791f577d3871",
+  "sourceCommit": "ad00f1870b2dbd885fb7d833b3d352133ba9d1b4",
   "sourceWorktreeDirty": false,
-  "scriptSha256": "46ffe822737410acc0c63a449382acd474651b0c73fd69b0bc8a196a036dbbf3",
-  "recordedAt": "2026-11-27T16:03:11.7831893Z",
-  "elapsedSeconds": 23.84,
+  "scriptSha256": "fb95d721f19e1d0af877c5dbc9949cd4aade2e099e0bdf0403bd533a4d0db5de",
+  "recordedAt": "2026-11-28T11:17:03.4702211Z",
+  "elapsedSeconds": 23.37,
   "synthetic": true,
-  "streamId": "1d4d5008226c4cffa74364c77fd21468",
+  "streamId": "703cdf8d2dd24abe819653ea201ce16b",
   "eventCount": 97,
   "processLoss": {
-    "taskId": "loss",
-    "workerId": "mock-one",
-    "leaseId": "caf9115d984b4930a0366ba531b08fed",
-    "attemptId": "a850fdb94d3e472cac8080321d13c244",
-    "initialExpiresAt": "2026-11-27T16:02:56.5439731+00:00",
-    "renewedExpiresAt": "2026-11-27T16:02:57.5677887+00:00",
-    "finalExpiresAt": "2026-11-27T16:02:57.5677887+00:00",
-    "killRequestedAt": "2026-11-27T16:02:51.7692495+00:00",
-    "processExitedAt": "2026-11-27T16:02:51.7948091+00:00",
-    "expiryObservedAt": "2026-11-27T16:02:58.1144557+00:00",
+    "taskId": "pan-201",
+    "workerId": "attic-worker-1",
+    "leaseId": "5eb2b8775d3949f88ac61bd6dbd6d714",
+    "attemptId": "19ab2ffd31f64f8194db217a04d2c4ea",
+    "initialExpiresAt": "2026-11-28T11:16:48.1934678+00:00",
+    "renewedExpiresAt": "2026-11-28T11:16:49.2213863+00:00",
+    "finalExpiresAt": "2026-11-28T11:16:49.2213863+00:00",
+    "killRequestedAt": "2026-11-28T11:16:43.2717359+00:00",
+    "processExitedAt": "2026-11-28T11:16:43.3025903+00:00",
+    "expiryObservedAt": "2026-11-28T11:16:50.2004382+00:00",
     "sweepAllowanceSeconds": 3
   },
-  "eventsSha256": "d58255a548eb19d61a71031dc3a8230d89e9658202383a405930bab91a31979f",
+  "eventsSha256": "4814aa331f34aa8d2266cc9824634de0a864898af74ff7ee06ece01d9c43415b",
   "commands": [
     "dotnet src/Relay.Server/bin/Debug/net11.0/Relay.Server.dll --initialize-db [isolated synthetic configuration]",
     "dotnet src/Relay.Server/bin/Debug/net11.0/Relay.Server.dll [environment: isolated synthetic configuration]",
-    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 mock-one Stall 7",
-    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 mock-two Success 7",
-    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 mock-one Exhaustion 7",
+    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 attic-worker-1 Stall 7",
+    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 attic-worker-2 Success 7",
+    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 attic-worker-1 Exhaustion 7",
     "dotnet src/Relay.Server/bin/Debug/net11.0/Relay.Server.dll [environment: isolated synthetic configuration]",
-    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 mock-one Success 7"
+    "dotnet src/Relay.Simulator/bin/Debug/net11.0/Relay.Simulator.dll http://127.0.0.1:5080 attic-worker-1 Success 7"
   ],
   "configuration": {
     "workerIds": [
-      "mock-one",
-      "mock-two"
+      "attic-worker-1",
+      "attic-worker-2"
     ],
-    "tokenTtlSeconds": 600,
-    "leaseTtlSeconds": 6
+    "leaseTtlSeconds": 6,
+    "tokenTtlSeconds": 600
   }
 }
