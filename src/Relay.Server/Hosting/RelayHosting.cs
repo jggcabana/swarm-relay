@@ -57,7 +57,9 @@ public static class RelayHosting
         try
         {
             certificate = X509CertificateLoader.LoadPkcs12FromFile(
-                Path.GetFullPath(path, builder.Environment.ContentRootPath), password, X509KeyStorageFlags.EphemeralKeySet);
+                Path.GetFullPath(path, builder.Environment.ContentRootPath), password,
+                // Windows Schannel requires a key container; without PersistKeySet it is removed on disposal.
+                OperatingSystem.IsWindows() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet);
             if (!certificate.HasPrivateKey) { certificate.Dispose(); throw new CryptographicException(); }
         }
         catch (Exception error) when (error is CryptographicException or IOException or UnauthorizedAccessException)

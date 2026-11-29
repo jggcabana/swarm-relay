@@ -213,7 +213,9 @@ public sealed class TaskSubmissionTests
     public async Task Kestrel_rejects_untransportable_IDs_and_retrieves_escaped_opaque_IDs()
     {
         using var database = new TaskDatabase();
-        using var factory = CreateFactory(database.ConnectionString, new FakeTimeProvider(Epoch));
+        // Relay owns listener configuration; request an OS-selected loopback port through its validated setting.
+        using var factory = CreateFactory(database.ConnectionString, new FakeTimeProvider(Epoch))
+            .WithWebHostBuilder(builder => builder.UseSetting("Relay:ListenUrls", "http://127.0.0.1:0"));
         factory.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
         using var client = factory.CreateClient();
         Assert.True(client.BaseAddress!.IsLoopback);
