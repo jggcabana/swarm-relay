@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-29   by: orchestrator
-assignment: REL-024
+assignment: REL-026
 branch: main
 state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 and REL-012 merged (main green: 405+4 tests)
 
@@ -28,6 +28,13 @@ Open questions / decisions (recommended default in brackets)
 - 2026-11-29: REL-024 is with sol-a in C:/src/.worktrees/rel-024 (branch rel-024 from 8c61c46). DCK-020 is with sol-b in C:/src/.worktrees/dck-020 (branch dck-020 from Deck c21ad41). The owner chose sol-worker dispatch. Build only; the tests run at the end.
 
 ## Decisions
+
+- 2026-11-29 (owner correction): live is live. REL-024's run-live.ps1 started two simulator controllers and a task feeder, so the owner's live Deck played a simulation before any real device joined. That was the orchestrator's design error, and it is now corrected.
+  - REL-026: run-live starts only the relay, plus an opt-in `-LocalAgent`. The new Relay.Agent is a real heartbeat-only device (real CPU and RAM, simulated:false, never takes leases). live-feeder.ps1 is deleted. RelayCertificatePin moves to Relay.Contracts.Transport.
+  - Relay.Simulator stays only for the recorded demos.
+  - The current test is connectivity and heartbeats.
+  - Rejected: keeping the simulators behind a switch. Under a live name, the owner wants no mocks at all.
+  - Reversible.
 
 - 2026-11-29: The end-of-run test pass found 2 failures (448/450). T-024F (sol-a):
   - The test's listener was overridden by `PreferHostingUrls`. The test now requests `Relay:ListenUrls=http://127.0.0.1:0` through the validated setting.
