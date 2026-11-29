@@ -77,8 +77,11 @@ Invoke-RestMethod 'http://127.0.0.1:5080/events?after=0&limit=100' -Headers $hea
 
 `health` reports `live`; `ready` reports `ready` for accessible, supported persistence. Task and replay reads require operator authorization. Registration uses the enrollment bootstrap, returns a short-lived worker token and rotates it on re-registration. Keep returned tokens out of terminal output. The [HTTP contract](docs/contracts/task-lease-v0.1.md) specifies submission, registration, plural renewal and completion bodies; [file-board instructions](demo/board/README.md) cover manual synchronization.
 
-For a continuously fed local run, see [Live host-only simulation](docs/demo/live.md).
-For an opt-in second-laptop check, see [Live LAN over pinned HTTPS](docs/demo/live-lan.md).
+## Live
+
+Live monitors real device connectivity and heartbeats; it never starts simulators or feeders.
+Start the relay alone or opt into a real local device with `-LocalAgent`: [Live devices](docs/demo/live.md).
+Connect another physical machine with Relay.Agent: [Live LAN over pinned HTTPS](docs/demo/live-lan.md).
 
 ## Errors and operator actions
 

@@ -1,3 +1,4 @@
+global using Relay.Contracts.Transport;
 using Relay.Simulator;
 using System.Security.Cryptography;
 

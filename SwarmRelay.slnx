@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Relay.Agent/Relay.Agent.csproj" />
     <Project Path="src/Relay.Board/Relay.Board.csproj" />
     <Project Path="src/Relay.Contracts/Relay.Contracts.csproj" />
     <Project Path="src/Relay.Server/Relay.Server.csproj" />
