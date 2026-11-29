@@ -29,6 +29,12 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29: The end-of-run test pass found 2 failures (448/450). T-024F (sol-a):
+  - The test's listener was overridden by `PreferHostingUrls`. The test now requests `Relay:ListenUrls=http://127.0.0.1:0` through the validated setting.
+  - Windows Schannel cannot use ephemeral keys, so HTTPS PFX loading now uses DefaultKeySet on Windows (a temporary container, not persisted). This was a real production bug that would have broken the LAN check.
+  - Result: 450/450 plus 4/4, mirror PASS, gitleaks PASS. Pushed at baafccb; hosted CI, gitleaks and commit-identity green.
+  - Reversible.
+
 - 2026-11-29: REL-024 (sol-a) merged at c1cc561, accepted by orchestrator review.
   - Reviewed and accepted: fail-closed ListenUrls (non-loopback must be https); the HTTPS certificate is loaded from config only; the simulator pin compares the SHA-256 leaf hash in constant time, still rejects name mismatches, disables redirects, and keeps legacy loopback http behaviour without the flag; enroll-device takes the secret masked and writes atomically under a lock; run-live supervises fleet-commander.ps1 unchanged; the bootstrap comes from the RELAY_WORKER_BOOTSTRAP_BEARER env var.
   - The worker sandbox could not build (NETSDK1004); the orchestrator built it: 0 errors.
