@@ -1,6 +1,6 @@
 # NOW
-updated: 2026-11-28   by: orchestrator
-assignment: none (REL-023 shipped)
+updated: 2026-11-29   by: orchestrator
+assignment: REL-024
 branch: main
 state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 and REL-012 merged (main green: 405+4 tests)
 
@@ -12,6 +12,7 @@ state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 an
 
 ## Next (in order)
 
+0. REL-024: the host-only live run, then the LAN relay over HTTPS and device enrollment (for Deck DCK-020).
 1. Contract drift found by Deck DCK-006: commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract (Deck accepts both meanwhile).
 2. Done: REL-023 shipped. 405/405 plus 4/4 tests; provenance script hashes corrected to the committed LF bytes; pushed c181f74; hosted CI green.
 3. Optional follow-ups from review P3s (each needs an owner ask or a reviewer finding as origin): snapshot load-lookup index; Board test DBs in a short temp root; operator principal on acks; TaskFailed evidence; "mock worker" wording in simulator CLI text (REL-022 P3); digest-pin compose images (REL-011 P3); run runner verification inside the sandbox and prove the grandchild tree-kill (REL-012 P3s).
@@ -27,6 +28,24 @@ Open questions / decisions (recommended default in brackets)
 - none.
 
 ## Decisions
+
+- 2026-11-29 (owner, in a planning session): Deck becomes a live monitor (Deck ADR 0003). Relay gets REL-024 to support it.
+  - Host-only live demo first: `demo/run-live.ps1` starts the relay on loopback, the board adapter, a Pantry-style Ready-item feeder, `fleet-commander.ps1` and two simulator controllers, den-tower and shelf-mini.
+  - Then an opt-in LAN listener over HTTPS:
+    - `Relay:ListenUrls`, default `http://127.0.0.1:5080`, plus `https://<host-ip>:5443`.
+    - A self-signed certificate from `scripts/new-relay-cert.ps1` (git-ignored PFX, masked password, public `.cer`).
+    - The simulator's `--relay-cert` pins the thumbprint, so the laptop's certificate store is not touched.
+    - Plain HTTP is never offered off loopback.
+  - Device enrollment: `scripts/enroll-device.ps1` writes a git-ignored `relay.devices.json`, loaded with reloadOnChange, so no restart is needed. The secret is typed masked and never printed.
+  - Rejected:
+    - Plain HTTP on the LAN.
+    - Importing the certificate into the laptop's trust store (a system security setting).
+    - A hosted cloud relay (costs money and is external, both hard gates).
+    - Enrollment from Deck (an operator write credential in the browser).
+  - The reference fleet was used for concepts only, clean-room: pull delivery, and token re-registration before expiry, which Relay already does. Its local inbox and outbox bridge belongs with the real-controller brief (Next 4).
+  - No wire-contract change.
+  - The second-laptop LAN run is the owner's last verification, not part of the demo.
+  - Reversible.
 
 - 2026-11-28: REL-023 (owner ask: meaningful simulation names) merged locally at 4055bb4.
   - The commander designed the Pantry story, and sol-b implemented it: names and text only, with mechanics, contracts and fixtures unchanged.
