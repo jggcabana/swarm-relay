@@ -89,8 +89,13 @@ try {
     Write-Host "Devices file: $($config.Relay__DevicesFile)"
     if ($Lan) { Write-Host "LAN listener: https://${Lan}:5443" }
     $watch = [Diagnostics.Stopwatch]::StartNew()
+    $agentExitReported = $false
     while ($StopAfterSeconds -eq 0 -or $watch.Elapsed.TotalSeconds -lt $StopAfterSeconds) {
-        if ($relay.HasExited -or ($LocalAgent -and $agent.HasExited)) { throw 'An owned live service exited.' }
+        if ($relay.HasExited) { throw 'Owned relay exited.' }
+        if ($LocalAgent -and -not $agentExitReported -and $agent.HasExited) {
+            Write-Warning 'Local device agent exited; the relay keeps running.'
+            $agentExitReported = $true
+        }
         Start-Sleep -Milliseconds 250
     }
 } catch { Write-Error 'Live run stopped: check ports, build prerequisites and configuration. Child output and credentials are not disclosed.' -ErrorAction Continue; exit 1 }

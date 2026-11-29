@@ -45,6 +45,8 @@ On Windows, measurements use GetSystemTimes and GlobalMemoryStatusEx. CPU is omi
 
 Fleet should show the real hostname, worker identity and current resource readings. Events should show AgentRegistered and HeartbeatReceived with simulated:false. The agent never calls acquire, progress or complete. Stop a separately launched agent or disconnect its network: after the runner's 30-second offline threshold, Fleet should show it offline. Reconnect/restart the same enrollment to recover connectivity; no task recovery is involved.
 
+With `-LocalAgent`, stop the printed local device agent PID to check offline detection. The runner warns once, "Local device agent exited; the relay keeps running." It leaves the agent stopped and keeps the relay available so Fleet can show the device going offline. Only the relay exiting ends the run early; Ctrl+C and `-StopAfterSeconds` still stop the run normally.
+
 Ctrl+C stops the runner's owned relay and optional local agent, then removes only its unique ignored run directory. A cleanup failure retains the directory rather than deleting a live database. Separately launched agents must be stopped separately. `-StopAfterSeconds` uses the same cleanup. A hard kill cannot run the finally block. Port 5080 (and 5443 in LAN mode) must be free; the runner never kills an existing relay.
 
 For another physical device, follow [Live LAN](live-lan.md).
