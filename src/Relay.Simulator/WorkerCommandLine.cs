@@ -8,9 +8,6 @@ public static class WorkerCommandLine
     {
         if (args.Length < 2) throw new ArgumentException("Missing relay URL and worker ID.");
         var address = new Uri(args[0]);
-        if (!address.IsLoopback || address.Scheme != "http" || address.AbsolutePath != "/"
-            || address.UserInfo.Length != 0 || address.Query.Length != 0 || address.Fragment.Length != 0)
-            throw new ArgumentException("Expected a loopback HTTP root.");
         var options = new WorkerOptions { WorkerId = args[1] };
         var index = 2;
         if (index < args.Length && !args[index].StartsWith("--", StringComparison.Ordinal))
@@ -26,6 +23,13 @@ public static class WorkerCommandLine
             var flag = args[index++];
             if (flag == "--controller") { options = options with { ControllerMode = true }; continue; }
             if (index == args.Length) throw new ArgumentException("Missing flag value.");
+            if (flag == "--relay-cert")
+            {
+                if (options.RelayCertificatePath is not null || string.IsNullOrWhiteSpace(args[index]))
+                    throw new ArgumentException("Supply one public relay certificate.");
+                options = options with { RelayCertificatePath = args[index++] };
+                continue;
+            }
             var value = int.Parse(args[index++], CultureInfo.InvariantCulture);
             options = flag switch
             {
@@ -39,6 +43,11 @@ public static class WorkerCommandLine
             };
         }
         options.Validate();
+        var allowed = options.RelayCertificatePath is null ? address.IsLoopback && address.Scheme == "http"
+            : address.Scheme == "https" && (address.IsLoopback || RelayCertificatePin.IsPrivateHost(address));
+        if (!allowed || address.AbsolutePath != "/" || address.UserInfo.Length != 0
+            || address.Query.Length != 0 || address.Fragment.Length != 0)
+            throw new ArgumentException("Expected loopback HTTP, or pinned HTTPS on loopback/private LAN.");
         return (address, options);
     }
 }

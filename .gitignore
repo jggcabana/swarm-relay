@@ -5,3 +5,7 @@ TestResults/
 *.db
 *.db-shm
 *.db-wal
+.certs/
+*.pfx
+*.cer
+relay.devices.json*
