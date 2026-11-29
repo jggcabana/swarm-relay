@@ -22,7 +22,6 @@ public static class EventValidation
         string[] ids = type switch
         {
             "MachineRegistered" or "MachineDisconnected" or "HeartbeatReceived" or "ControlIssued" => ["machineId"],
-            "MessageAcknowledged" when Text(payload, "recipientId") && payload.GetProperty("recipientId").GetString() == "commander" => [],
             "MessageAcknowledged" => ["machineId", "agentId"],
             "AgentRegistered" or "AgentStatusChanged" or "WorkerStateChanged" or "AgentMessageSent" or "UsageReported" => ["machineId", "agentId"],
             "TaskAssigned" or "TaskStarted" or "TaskProgressReported" or "TaskCompleted" or "TaskFailed" or "ResultRejected" or "TaskLeaseExpired" => ["machineId", "agentId", "taskId", "attemptId"],
@@ -60,7 +59,10 @@ public static class EventValidation
                 && (!new[] { "messageId", "senderId", "type", "taskId", "boardRef", "senderMachineId" }.Any(n => payload.TryGetProperty(n, out _))
                     || Text(payload, "messageId") && Text(payload, "senderId") && FleetValidation.MessagePayload(payload) is null
                     && FleetSender(item, payload)),
-            "MessageAcknowledged" => Text(payload, "messageId") && Text(payload, "recipientId"),
+            "MessageAcknowledged" => Text(payload, "messageId") && Text(payload, "recipientId")
+                && (payload.GetProperty("recipientId").GetString() != "commander"
+                    || Text(item, "machineId") && item.GetProperty("machineId").GetString() == "commander"
+                    && Text(item, "agentId") && item.GetProperty("agentId").GetString() == "commander"),
             "ApprovalRequested" => Text(payload, "approvalId") && Text(payload, "category") && Text(payload, "summary")
                 && Text(payload, "impact") && Optional(payload, "simulated", Boolean),
             "ApprovalResolved" => Text(payload, "approvalId") && Text(payload, "decision") && Text(payload, "operatorId") && Optional(payload, "simulated", Boolean),

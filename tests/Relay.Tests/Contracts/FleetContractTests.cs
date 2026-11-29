@@ -62,6 +62,21 @@ public sealed class FleetContractTests
             .TryGetProperty("renewals", out _));
     }
 
+    [Theory]
+    [InlineData(null, "commander")]
+    [InlineData("commander", null)]
+    [InlineData("machine-one", "commander")]
+    [InlineData("commander", "controller-one")]
+    [InlineData("Commander", "commander")]
+    [InlineData("commander", "Commander")]
+    public void Commander_ack_requires_both_exact_reserved_context_ids(string? machineId, string? agentId)
+    {
+        var envelope = new EventEnvelope<MessageAcknowledgedPayload>(1, "synthetic-stream", "synthetic-event", 1,
+            "MessageAcknowledged", DateTime.UnixEpoch, new("message-one", "commander"), null, null,
+            machineId, agentId, null);
+        Assert.Equal("invalid-payload", EventValidation.Classify(JsonSerializer.SerializeToElement(envelope, Wire)));
+    }
+
     [Fact]
     public void Board_reference_survives_manifest_view_and_event_serialization()
     {
