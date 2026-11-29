@@ -31,6 +31,10 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29 (evening, dashboard polish): heartbeat volume is Option A. REL-027 (sol-a): Relay.Agent's default interval is 30 s (was 5 s, 6x fewer HeartbeatReceived events) and run-live sets WorkerOfflineAfterSeconds to 90 (3 beats). No contract change.
+  - Rejected B (stop journaling heartbeats): it removes liveness evidence from the stream, needs a background sweep and a contract bump. Deferred C (coalesce liveness-only heartbeats at the relay, agent at 10 s): an additive contract note plus concurrency-sensitive heartbeat-transaction code, too risky before going public; it is the follow-up brief.
+  - Reversible.
+
 - 2026-11-29: REL-026 (sol-a) merged at a322a6a, plus T-026F at f8946f8: a local agent exiting never stops the relay.
   - Orchestrator live check:
     - relay only: Deck reads "No devices registered yet"
