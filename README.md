@@ -77,6 +77,9 @@ Invoke-RestMethod 'http://127.0.0.1:5080/events?after=0&limit=100' -Headers $hea
 
 `health` reports `live`; `ready` reports `ready` for accessible, supported persistence. Task and replay reads require operator authorization. Registration uses the enrollment bootstrap, returns a short-lived worker token and rotates it on re-registration. Keep returned tokens out of terminal output. The [HTTP contract](docs/contracts/task-lease-v0.1.md) specifies submission, registration, plural renewal and completion bodies; [file-board instructions](demo/board/README.md) cover manual synchronization.
 
+For a continuously fed local run, see [Live host-only simulation](docs/demo/live.md).
+For an opt-in second-laptop check, see [Live LAN over pinned HTTPS](docs/demo/live-lan.md).
+
 ## Errors and operator actions
 
 | HTTP / code | Action |
@@ -106,6 +109,6 @@ Acquisition `204` means no eligible claim: inspect capacity, queue, capabilities
 
 Run the build, tests and mirror check above. The solution includes separate board tests. Saved recording tests validate evidence; they do not replace a live rerun. Commit identity and gitleaks guardrails remain required.
 
-Use original synthetic inputs and local demo credentials supplied through environment configuration. Issued tokens are stored as hashes; event inputs reject configured credential values and credential/path-shaped display text. These checks do not establish production security. Organization enrollment, TLS/network authentication, real board adapters and two-physical-machine LAN verification remain outside this MVP. The mock executor does not establish real code execution, model usage, sandbox enforcement or production capacity.
+Use original synthetic inputs and local demo credentials supplied through environment configuration. Issued tokens are stored as hashes; event inputs reject configured credential values and credential/path-shaped display text. These checks do not establish production security. Optional LAN HTTPS, leaf pinning and reloadable device enrollment are described above; the second-physical-machine verification remains an owner check. Organization enrollment and real board adapters remain outside this MVP. The mock executor does not establish real code execution, model usage, sandbox enforcement or production capacity.
 
 [MIT license](LICENSE)

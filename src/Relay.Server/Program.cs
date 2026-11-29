@@ -5,9 +5,10 @@ using Relay.Server.Tasks;
 using Relay.Server.Workers;
 using Relay.Server.Events;
 using Relay.Server.Messages;
+using Relay.Server.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls("http://127.0.0.1:5080");
+using var httpsCertificate = RelayHosting.Configure(builder);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RelayDatabase>();
 builder.Services.AddSingleton<DatabaseReadiness>();

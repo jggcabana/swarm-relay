@@ -5,6 +5,7 @@ public enum MockBehavior { Success, Failure, Stall, Hang, Exhaustion, IdleWithWo
 public sealed record WorkerOptions
 {
     public required string WorkerId { get; init; }
+    public string? RelayCertificatePath { get; init; }
     public string[] Capabilities { get; init; } = ["mock"];
     public bool ControllerMode { get; init; }
     public int Capacity { get; init; } = 1;
