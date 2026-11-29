@@ -29,6 +29,14 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29 (owner: "Yes, queue REL-025"; relayed by the planning session): REL-025 settles the commander-ack drift (Next item 1). Decision, under delegated shared-contract approval: amend the contract to match the producer. Commander MessageAcknowledged events carry the reserved machineId and agentId `commander`, the same as commander sends (REL-013 P2-2). EventValidation requires that pair, and the fixtures gain the pair plus two invalid cases.
+  - Rejected: making the producer omit the pair. The recordings would then disagree with the producer, and the commander rule would split between sends and acks.
+  - No ADR: this is a clarifying tightening that the only producer already meets.
+  - Deck is unaffected (it accepts both forms); its contract-copy refresh is a later brief.
+  - Routing: sol-c is not a registered worker (Get-SolWorkers lists only sol-a and sol-b), so REL-025 is queued on sol-a behind REL-024. Its paths are disjoint and it has its own worktree, C:/src/.worktrees/rel-025.
+  - Also: REL-024 Part A was BLOCKED on fleet-commander.ps1 being outside write_paths. Ruling: never edit it (FleetRecordingTests pins its hash); run-live.ps1 restarts it when it exits.
+  - Reversible.
+
 - 2026-11-29 (owner, in a planning session): Deck becomes a live monitor (Deck ADR 0003). Relay gets REL-024 to support it.
   - Host-only live demo first: `demo/run-live.ps1` starts the relay on loopback, the board adapter, a Pantry-style Ready-item feeder, `fleet-commander.ps1` and two simulator controllers, den-tower and shelf-mini.
   - Then an opt-in LAN listener over HTTPS:
