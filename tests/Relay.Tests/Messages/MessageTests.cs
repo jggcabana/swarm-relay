@@ -112,6 +112,34 @@ public sealed class MessageTests
     }
 
     [Theory]
+    [InlineData("commander")]
+    [InlineData("broadcast")]
+    public async Task Operator_acknowledgements_emit_the_reserved_commander_envelope_pair(string recipient)
+    {
+        using var fixture = new Fixture();
+        using var server = fixture.Server();
+        using var client = server.CreateClient();
+        var worker = await Register(client, "one");
+        using var sent = await Send(client, "POST", "/messages", worker,
+            Body.Replace("\"machine\"", "\"" + recipient + "\"").Replace("machine-a", recipient), "commander-context");
+        Assert.Equal(201, (int)sent.StatusCode);
+        var message = (await sent.Content.ReadFromJsonAsync<FleetMessage>(TestContext.Current.CancellationToken))!;
+        using var acknowledged = await Send(client, "POST", $"/messages/{message.MessageId}/ack", Operator);
+        Assert.Equal(200, (int)acknowledged.StatusCode);
+        using var exported = await Send(client, "GET", "/events/export", Operator);
+        Assert.Equal(200, (int)exported.StatusCode);
+        var events = (await exported.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => { using var document = JsonDocument.Parse(line); return document.RootElement.Clone(); });
+        var ack = Assert.Single(events, item => item.GetProperty("eventType").GetString() == "MessageAcknowledged");
+        Assert.Equal("commander", ack.GetProperty("machineId").GetString());
+        Assert.Equal("commander", ack.GetProperty("agentId").GetString());
+        Assert.Equal("commander", ack.GetProperty("payload").GetProperty("recipientId").GetString());
+        Assert.Equal(message.MessageId, ack.GetProperty("payload").GetProperty("messageId").GetString());
+        Assert.Equal("accept", EventValidation.Classify(ack));
+    }
+
+    [Theory]
     [InlineData("CONTROL", "control-not-allowed")]
     [InlineData("OTHER", "unsupported-message-type")]
     [InlineData("WORK", "message-reference-required")]

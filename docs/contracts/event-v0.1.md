@@ -89,7 +89,9 @@ The HTTP [fleet surface](task-lease-v0.1.md#additive-fleet-surface-adr-0003) def
 | `TaskProgressReported` | `subagentId?`: sanitized opaque identifier; controller retains the envelope agent identity. |
 | `TaskCreated` | `boardRef?`: sanitized opaque board item identifier. |
 | `AgentMessageSent` | Fleet producers retain `recipientType`, `recipientId`, `summary` and add required-together `messageId`, `senderId`, `type`, optional `taskId`, `boardRef`, `senderMachineId`. Targets and types use the closed HTTP vocabularies. Worker sends require machine and agent context; commander sends require reserved machineId `commander` and agentId `commander`. senderMachineId, when present, matches envelope machineId and gives the reply target without a worker lookup. The pointers belong in payload even if taskId is also in the envelope. |
-| `MessageAcknowledged` | `messageId`, `recipientId` (machine ID or commander). Machine recipients include machine and agent context from the acknowledging token; commander omits both. No task or attempt context required. |
+| `MessageAcknowledged` | `messageId`, `recipientId` (machine ID or commander). Machine recipients include machine and agent context from the acknowledging token; commander acknowledgements carry the reserved machineId and agentId `commander`. No task or attempt context required. |
+
+REL-025 clarifies commander acknowledgements to require the same reserved context pair as commander sends; schemaVersion remains 1.
 
 Legacy `AgentMessageSent` events containing only the original three payload fields remain accepted unchanged, including historical recipient types such as `agent`. Presence of any new fleet field selects the full fleet shape; do not mix an incomplete fleet shape into legacy traffic. Fleet sends never emit CONTROL. Message body byte limits apply to HTTP input, not to the larger journal envelope. Only `MessageAcknowledged` is a new event type. Consumers derive per-recipient receipt state from message and acknowledgement IDs; receipt never advances a task state.
 

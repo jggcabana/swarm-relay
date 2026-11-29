@@ -1621,9 +1621,47 @@
       "payload": {
         "messageId": "message-one",
         "recipientId": "commander"
-      }
+      },
+      "machineId": "commander",
+      "agentId": "commander"
     },
     "expected": "accept"
+  },
+  {
+    "name": "commander-ack-missing-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "messageId": "message-one",
+        "recipientId": "commander"
+      }
+    },
+    "expected": "invalid-payload"
+  },
+  {
+    "name": "commander-ack-non-commander-context",
+    "kind": "event",
+    "value": {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet",
+      "eventId": "synthetic-message",
+      "sequence": 1,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-27T00:00:00Z",
+      "payload": {
+        "messageId": "message-one",
+        "recipientId": "commander"
+      },
+      "machineId": "machine-one",
+      "agentId": "controller-one"
+    },
+    "expected": "invalid-payload"
   },
   {
     "name": "missing-ack-message",
