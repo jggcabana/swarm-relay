@@ -19,7 +19,7 @@ public sealed class AgentTests
     {
         var args = new List<string> { url, "device" };
         if (pin) args.AddRange(["--relay-cert", "relay.cer"]);
-        Assert.Equal(5, AgentOptions.Parse(args.ToArray(), "fixture-bootstrap").IntervalSeconds);
+        Assert.Equal(30, AgentOptions.Parse(args.ToArray(), "fixture-bootstrap").IntervalSeconds);
     }
 
     [Theory]
@@ -53,9 +53,24 @@ public sealed class AgentTests
 
     [Theory]
     [InlineData("1", 1)]
+    [InlineData("5", 5)]
     [InlineData("60", 60)]
     public void Accepts_interval_boundaries(string interval, int expected) => Assert.Equal(expected,
         AgentOptions.Parse(["http://localhost", "device", "--interval-seconds", interval], "fixture-bootstrap").IntervalSeconds);
+
+    [Fact]
+    public void Live_offline_window_covers_at_least_three_default_heartbeats()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "demo", "run-live.ps1"))) root = root.Parent;
+        Assert.NotNull(root);
+        var script = File.ReadAllText(Path.Combine(root.FullName, "demo", "run-live.ps1"));
+        var setting = System.Text.RegularExpressions.Regex.Match(script, @"(?m)^\$workerOfflineAfterSeconds\s*=\s*(\d+)\s*$");
+        Assert.True(setting.Success, "Live runner must declare its offline window.");
+        Assert.True(int.Parse(setting.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)
+            >= 3 * AgentOptions.DefaultIntervalSeconds, "Live offline window must cover at least three default beats.");
+        Assert.Matches(@"Relay__WorkerOfflineAfterSeconds\s*=\s*\$workerOfflineAfterSeconds\s*;", script);
+    }
 
     [Fact]
     public void Whole_machine_counter_deltas_and_unavailable_measurements_are_honest()

@@ -2,6 +2,8 @@
 
 Live never uses a simulator or feeder. The laptop runs Relay.Agent to report connectivity and real machine resources; it does not execute tasks. Neither script changes firewall rules or certificate trust.
 
+The agent beats every 30 seconds by default. The live relay marks a device offline after 90 seconds without a beat, and Deck marks a live device stale after 90 seconds. Every journaled heartbeat remains one HeartbeatReceived event; relay coalescing is deferred to Option C.
+
 ## Host
 
 Install PowerShell 7 and the pinned .NET SDK. Use the host's RFC 1918 IPv4 address and real hostname:
@@ -39,11 +41,11 @@ git clone https://github.com/jggcabana/swarm-relay.git C:/src/swarm-relay
 cd C:/src/swarm-relay
 dotnet build ./src/Relay.Agent/Relay.Agent.csproj
 $env:RELAY_WORKER_BOOTSTRAP_BEARER = Read-Host -MaskInput 'Bootstrap entered during enrollment'
-dotnet ./src/Relay.Agent/bin/Debug/net11.0/Relay.Agent.dll https://192.168.1.10:5443 attic-laptop --relay-cert ./.certs/relay.cer --interval-seconds 5
+dotnet ./src/Relay.Agent/bin/Debug/net11.0/Relay.Agent.dll https://192.168.1.10:5443 attic-laptop --relay-cert ./.certs/relay.cer
 ```
 
 The agent compares the presented leaf certificate's SHA-256 hash to the copied CER in constant time. Only the exact match bypasses chain errors; SAN/name checks remain enforced and redirects are disabled. Pinned HTTPS permits RFC 1918 IPv4, single-label names, .local/.lan and loopback. LAN HTTP, public IPs and public multi-label domains are rejected. Without --relay-cert, only loopback HTTP is accepted. A missing bootstrap or interval outside 1..60 is rejected, with no credential disclosure.
 
-Verify the actual laptop hostname and worker in Deck Fleet, plus AgentRegistered and HeartbeatReceived events with simulated:false. CPU is measured across the whole machine; RAM is used physical memory. Unsupported readings are omitted, never fabricated. No usage or task execution is reported. Turn the laptop's Wi-Fi off: after about 30 seconds Fleet should show offline. Restore Wi-Fi: the agent retries automatically, re-registering if required, and heartbeats resume. A different CER must fail TLS before registration. Changing the host address/certificate requires a new SAN/pin distribution.
+Verify the actual laptop hostname and worker in Deck Fleet, plus AgentRegistered and HeartbeatReceived events with simulated:false. CPU is measured across the whole machine; RAM is used physical memory. Unsupported readings are omitted, never fabricated. No usage or task execution is reported. Turn the laptop's Wi-Fi off: after about 90 seconds without a beat Fleet should show offline. Restore Wi-Fi: the agent retries automatically, re-registering if required, and heartbeats resume. A different CER must fail TLS before registration. Changing the host address/certificate requires a new SAN/pin distribution.
 
 Ctrl+C the laptop agent separately. Ctrl+C the host runner stops only its owned local processes and removes its unique run directory. No trust-store or system networking changes are performed by either process.

@@ -4,6 +4,8 @@ param([ValidateRange(0, 2147483647)][int]$StopAfterSeconds = 0,
     [string]$Lan = '', [switch]$LocalAgent)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Three beats at Relay.Agent's default interval (AgentOptions.DefaultIntervalSeconds).
+$workerOfflineAfterSeconds = 90
 $root = Split-Path $PSScriptRoot -Parent
 $run = Join-Path $PSScriptRoot ('.runs/live-' + [guid]::NewGuid().ToString('N'))
 $owned = [Collections.Generic.List[Diagnostics.Process]]::new()
@@ -34,7 +36,7 @@ $config = @{
     ConnectionStrings__Relay = "Data Source=$(Join-Path $run 'relay.db')"
     Relay__DevicesFile = (Join-Path $run 'relay.devices.json'); Relay__ListenUrls = 'http://127.0.0.1:5080'
     Relay__Operators__live__Bearer = $operatorBearer; SWARM_RELAY_OPERATOR = $operatorBearer
-    Relay__WorkerOfflineAfterSeconds = '30'; Relay__WorkerTokenTtlSeconds = '600'
+    Relay__WorkerOfflineAfterSeconds = $workerOfflineAfterSeconds; Relay__WorkerTokenTtlSeconds = '600'
     Logging__LogLevel__Default = 'None'; Logging__LogLevel__Microsoft = 'None'
 }
 if ($LocalAgent) {

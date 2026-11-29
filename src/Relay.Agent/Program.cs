@@ -2,6 +2,12 @@ using Relay.Agent;
 using Relay.Contracts.Transport;
 using System.Security.Cryptography;
 
+if (args.Length < 2)
+{
+    Console.Error.WriteLine($"Usage: Relay.Agent <relay-url> <worker-id> [--relay-cert path.cer] [--interval-seconds N (1-60, default {AgentOptions.DefaultIntervalSeconds})]");
+    return 2;
+}
+
 try
 {
     var bootstrap = Environment.GetEnvironmentVariable("RELAY_WORKER_BOOTSTRAP_BEARER");

@@ -5,6 +5,8 @@ namespace Relay.Agent;
 
 public sealed record AgentOptions(Uri Address, string WorkerId, string? CertificatePath, int IntervalSeconds)
 {
+    public const int DefaultIntervalSeconds = 30;
+
     public static AgentOptions Parse(string[] args, string? bootstrap)
     {
         if (string.IsNullOrWhiteSpace(bootstrap)) throw new ArgumentException("Bootstrap environment is required.");
@@ -14,7 +16,7 @@ public sealed record AgentOptions(Uri Address, string WorkerId, string? Certific
         if (string.IsNullOrWhiteSpace(id) || id is "." or ".." || id.Any(char.IsControl) || id.IndexOfAny(['/', '\\', ':']) >= 0)
             throw new ArgumentException("Invalid worker ID.");
         string? certificate = null;
-        var interval = 5;
+        var interval = DefaultIntervalSeconds;
         var flags = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 2; i < args.Length; i += 2)
         {

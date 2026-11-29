@@ -83,6 +83,8 @@ Live monitors real device connectivity and heartbeats; it never starts simulator
 Start the relay alone or opt into a real local device with `-LocalAgent`: [Live devices](docs/demo/live.md).
 Connect another physical machine with Relay.Agent: [Live LAN over pinned HTTPS](docs/demo/live-lan.md).
 
+Relay.Agent beats every 30 seconds by default (override with `--interval-seconds 1..60`). The live runner sets the relay offline window to 90 seconds without a beat; Deck marks a live device stale after 90 seconds. Each journaled heartbeat still produces one HeartbeatReceived event; coalescing is deferred to a later brief.
+
 ## Errors and operator actions
 
 | HTTP / code | Action |
