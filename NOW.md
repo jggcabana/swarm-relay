@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-29   by: orchestrator
-assignment: REL-026
+assignment: none (REL-026 shipped)
 branch: main
 state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 and REL-012 merged (main green: 405+4 tests)
 
@@ -28,6 +28,14 @@ Open questions / decisions (recommended default in brackets)
 - 2026-11-29: REL-024 is with sol-a in C:/src/.worktrees/rel-024 (branch rel-024 from 8c61c46). DCK-020 is with sol-b in C:/src/.worktrees/dck-020 (branch dck-020 from Deck c21ad41). The owner chose sol-worker dispatch. Build only; the tests run at the end.
 
 ## Decisions
+
+- 2026-11-29: REL-026 (sol-a) merged at a322a6a, plus T-026F at f8946f8: a local agent exiting never stops the relay.
+  - Orchestrator live check:
+    - relay only: Deck reads "No devices registered yet"
+    - -LocalAgent: this host appears as a real device (real CPU and RAM, simulated:false, runtime "relay-agent 1.0.0.0 on Windows")
+    - agent killed: Offline after about 65 s with a wall-clock age ("1 min 8 s ago"), and the relay keeps running with one warning
+  - Tests 476/476 plus 4/4.
+  - Reversible.
 
 - 2026-11-29 (owner correction): live is live. REL-024's run-live.ps1 started two simulator controllers and a task feeder, so the owner's live Deck played a simulation before any real device joined. That was the orchestrator's design error, and it is now corrected.
   - REL-026: run-live starts only the relay, plus an opt-in `-LocalAgent`. The new Relay.Agent is a real heartbeat-only device (real CPU and RAM, simulated:false, never takes leases). live-feeder.ps1 is deleted. RelayCertificatePin moves to Relay.Contracts.Transport.
