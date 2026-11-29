@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Relay.Simulator;
+using Relay.Contracts.Transport;
 
 namespace Relay.Tests.Simulator;
 

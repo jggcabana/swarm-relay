@@ -1,35 +1,50 @@
-# Live host-only Pantry simulation
+# Live device connectivity
 
-This runs synthetic workers against a real local relay and a fresh database. It does not edit Pantry, execute model work, or overwrite the saved recordings. Install PowerShell 7 and the SDK pinned in global.json; use a short checkout path.
+Live monitors real devices and their heartbeats. It never starts a simulator or task feeder. No tasks are executed by Relay.Agent. Install PowerShell 7 and the SDK pinned in global.json; use a short checkout path.
+
+## Start the relay
 
 From the Relay checkout:
 
 ```powershell
-$env:SWARM_RELAY_OPERATOR = Read-Host -MaskInput 'Choose a distinct synthetic operator bearer'
+$env:SWARM_RELAY_OPERATOR = Read-Host -MaskInput 'Operator bearer for Relay and the Deck proxy'
 pwsh ./demo/run-live.ps1
-# Optional scripted run (after startup):
-# pwsh ./demo/run-live.ps1 -StopAfterSeconds 60 -IntervalSeconds 8
+# Optional bounded run, measured after startup:
+# pwsh ./demo/run-live.ps1 -StopAfterSeconds 60
 ```
 
-The runner builds the solution, initializes an ignored demo/.runs/live-*/relay.db, starts the loopback relay at http://127.0.0.1:5080, and starts the board adapter, Ready-item feeder, commander inbox reader, den-tower/den-controller and shelf-mini/shelf-controller. Both controllers have capacity 3. Feeder items start at PAN-401, use Pantry issue-style titles, and arrive every eight seconds. Their minimum two-digit suffix expands after PAN-499 to avoid reusing durable task identities in a long run. Workspaces and all outcomes are synthetic.
+The runner builds and starts only the relay, with a fresh database under ignored demo/.runs/live-*/. It listens on http://127.0.0.1:5080 and prints its devices-file path. It starts no worker by default. Deck at http://localhost:4300/ reads **No devices registered yet** until a real agent joins. Set the same SWARM_RELAY_OPERATOR in the Deck live proxy's terminal and follow Deck's live-mode instructions. Keep this credential in the proxy process, never in browser storage or a URL.
 
-If SWARM_RELAY_OPERATOR was not set, the runner prompts masked and supplies it only to child processes. It never changes the parent environment or prints the value. In another terminal, set the **same** synthetic value in SWARM_RELAY_OPERATOR before starting Deck's live development proxy using Deck's live-mode instructions. Open http://localhost:4300/ and select its live source. The bearer belongs in the proxy process, never browser storage, a URL, a screenshot or a committed configuration file.
+The operator bearer comes from the existing environment or a masked prompt. The runner does not change its parent environment, print credentials or save them to its run directory. Child output is drained without disclosure. Each invocation uses a fresh database and device-file location.
 
-Watch controller registrations and filled slate stops on Fleet, Pantry task progress and attempts on Tasks, and completion/ack events on Events and Inbox. Usage and verification are simulated. The board adapter scans once per second. The unchanged commander reader is restarted after its 150-second limit or a crash, with one second of backoff and the same receipt path. It rereads from zero; acknowledgements are idempotent.
+## Join a device
 
-## Snapshot and recovery
-
-In a second Relay terminal, inspect without dumping token-bearing registration responses:
+To include the relay host itself, opt in at startup:
 
 ```powershell
-$operator = Read-Host -MaskInput 'Same synthetic operator bearer'
-$snapshot = Invoke-RestMethod http://127.0.0.1:5080/snapshot -Headers @{ Authorization = "Bearer $operator" }
-$snapshot.workers | Select-Object workerId, machineId, agentId, leaseCapacity, state
-$snapshot.tasks | Select-Object taskId, status
+pwsh ./demo/run-live.ps1 -LocalAgent
 ```
 
-The runner prints each simulator's PID. Wait until one holds a live lease, then stop **that printed simulator PID only**, for example `Stop-Process -Id <printed-pid>`. Its killed session is not restarted. Within roughly 12 seconds plus the surviving controller's next tick, the relay expires/requeues its leases and the survivor acquires them. The offline threshold is 30 seconds. Use the attempt inspector to distinguish the expired attempt from its replacement. If a task already finished, wait for another live lease before stopping its holder. Restart the whole run for a fresh simulation with both controllers.
+This enrolls the host's actual hostname as its machineId and workerId, with agentId device-agent. A generated per-run bootstrap is passed only to owned child processes. Relay.Agent reports real whole-machine CPU and used physical RAM; it never acquires leases. LocalAgent is off by default.
 
-Ctrl+C unwinds the runner's finally block; it stops only processes it started, including process trees, and deletes only its unique ignored run directory after they exit. `-StopAfterSeconds` does the same after startup. If cleanup fails, the runner reports failure and retains that directory rather than deleting a live database. Controller sessions are bounded to one day and replaced on normal completion; this keeps the live runner unbounded without changing simulator legacy defaults.
+Alternatively, enroll a separately launched device while the relay is running. Choose a worker ID and use the device's actual hostname as machineId. In a second terminal, supply the exact devices-file path printed by the runner:
 
-Ports 5080 (and 5443 in LAN mode) must be free. The runner never attaches to or kills an existing relay. Setup/child failures produce generic diagnostics rather than authenticated bodies or process output. For a second physical machine, follow [Live LAN](live-lan.md).
+```powershell
+pwsh ./scripts/enroll-device.ps1 -WorkerId my-device -MachineId $env:COMPUTERNAME -AgentId device-agent -Capacity 1 -DevicesFile '<printed devices-file path>'
+# Enter a distinct bootstrap at the masked prompt, then supply that same value here:
+$env:RELAY_WORKER_BOOTSTRAP_BEARER = Read-Host -MaskInput 'Device bootstrap'
+dotnet build ./src/Relay.Agent/Relay.Agent.csproj
+dotnet ./src/Relay.Agent/bin/Debug/net11.0/Relay.Agent.dll http://127.0.0.1:5080 my-device --interval-seconds 5
+```
+
+Enrollment capabilities are ceilings; the heartbeat-only agent requests none, regardless of the helper's defaults. Run one process per enrollment to avoid rotating each other's tokens. The bootstrap is required; the agent has no fallback. Registration uses role worker and a truthful relay-agent version/OS runtime. Tokens rotate before expiry or after a 401. Temporary connection failures retry with bounded backoff; network loss does not invent heartbeats.
+
+On Windows, measurements use GetSystemTimes and GlobalMemoryStatusEx. CPU is omitted on Windows machines with multiple processor groups rather than reporting a partial-machine reading. Linux uses /proc/stat and MemAvailable/MemTotal. CPU is a whole-machine counter delta between samples, not this process's CPU. Missing, invalid or unsupported readings are omitted; other operating systems currently send liveness with no resource percentages. Every resources body has simulated:false, with no usage, load or exhausted fields.
+
+## Watch connectivity
+
+Fleet should show the real hostname, worker identity and current resource readings. Events should show AgentRegistered and HeartbeatReceived with simulated:false. The agent never calls acquire, progress or complete. Stop a separately launched agent or disconnect its network: after the runner's 30-second offline threshold, Fleet should show it offline. Reconnect/restart the same enrollment to recover connectivity; no task recovery is involved.
+
+Ctrl+C stops the runner's owned relay and optional local agent, then removes only its unique ignored run directory. A cleanup failure retains the directory rather than deleting a live database. Separately launched agents must be stopped separately. `-StopAfterSeconds` uses the same cleanup. A hard kill cannot run the finally block. Port 5080 (and 5443 in LAN mode) must be free; the runner never kills an existing relay.
+
+For another physical device, follow [Live LAN](live-lan.md).

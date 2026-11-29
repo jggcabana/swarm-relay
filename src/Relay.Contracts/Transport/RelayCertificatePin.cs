@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 
-namespace Relay.Simulator;
+namespace Relay.Contracts.Transport;
 
 public sealed class RelayCertificatePin
 {
