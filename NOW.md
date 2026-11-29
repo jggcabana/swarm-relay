@@ -29,6 +29,14 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29: REL-024 (sol-a) merged at c1cc561, accepted by orchestrator review.
+  - Reviewed and accepted: fail-closed ListenUrls (non-loopback must be https); the HTTPS certificate is loaded from config only; the simulator pin compares the SHA-256 leaf hash in constant time, still rejects name mismatches, disables redirects, and keeps legacy loopback http behaviour without the flag; enroll-device takes the secret masked and writes atomically under a lock; run-live supervises fleet-commander.ps1 unchanged; the bootstrap comes from the RELAY_WORKER_BOOTSTRAP_BEARER env var.
+  - The worker sandbox could not build (NETSDK1004); the orchestrator built it: 0 errors.
+  - REL-025 (sol-a) merged at 1480cf3, a shared-contract change flagged in its handoff. Targeted Contract, Message and FleetRecording tests: 227/227. The recording validates under the amended rule.
+  - Live smoke by the orchestrator (host-only run-live.ps1 plus Deck live): see Deck NOW. Note: stopping run-live hard (killing the wrapper) skips its cleanup, so the ignored demo/.runs/live-* directory remains. Ctrl+C is the documented stop.
+  - The full suite, gitleaks on the branch and the push wait for the owner's end-of-run test pass.
+  - Reversible.
+
 - 2026-11-29 (owner: "Yes, queue REL-025"; relayed by the planning session): REL-025 settles the commander-ack drift (Next item 1). Decision, under delegated shared-contract approval: amend the contract to match the producer. Commander MessageAcknowledged events carry the reserved machineId and agentId `commander`, the same as commander sends (REL-013 P2-2). EventValidation requires that pair, and the fixtures gain the pair plus two invalid cases.
   - Rejected: making the producer omit the pair. The recordings would then disagree with the producer, and the commander rule would split between sends and acks.
   - No ADR: this is a clarifying tightening that the only producer already meets.
