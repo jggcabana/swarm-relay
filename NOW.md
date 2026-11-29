@@ -25,7 +25,7 @@ Open questions / decisions (recommended default in brackets)
 
 ## Workers in flight
 
-- none.
+- 2026-11-29: REL-024 is with sol-a in C:/src/.worktrees/rel-024 (branch rel-024 from 8c61c46). DCK-020 is with sol-b in C:/src/.worktrees/dck-020 (branch dck-020 from Deck c21ad41). The owner chose sol-worker dispatch. Build only; the tests run at the end.
 
 ## Decisions
 
