@@ -12,6 +12,8 @@ state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 an
 
 ## Next (in order)
 
+0. Tonight (owner, 2026-11-29): dashboard polish before going public. Read C:/src/.orchestrator/handoff-2026-11-29-dashboard-polish.md. Live LAN execution is deferred.
+
 0. REL-024: the host-only live run, then the LAN relay over HTTPS and device enrollment (for Deck DCK-020).
 1. Contract drift found by Deck DCK-006: commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract (Deck accepts both meanwhile).
 2. Done: REL-023 shipped. 405/405 plus 4/4 tests; provenance script hashes corrected to the committed LF bytes; pushed c181f74; hosted CI green.
