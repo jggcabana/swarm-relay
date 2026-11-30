@@ -12,6 +12,9 @@ state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 an
 
 ## Next (in order)
 
+0. Owner ask 2026-11-30, top priority: seamless machine registration, non-technical operators included. ADR 0005 (join by invite). Briefs written, not built: REL-028 (relay: invites, /join, device credentials, revoke, automatic host certificate; effort high, reviewer-deep) -> REL-029 (SwarmRelay.exe join app, tray, per-user, no admin) and Deck DCK-030 (read-only invite and join view; needs a contract-refresh brief first).
+0. Then, from the agent-bus comparison: REL-030 (real codex worker in a pinned worktree) -> REL-031 (path claims) -> REL-032 (MCP front door). Briefs written, not built.
+
 0. Tonight (owner, 2026-11-29): dashboard polish before going public. Read C:/src/.orchestrator/handoff-2026-11-29-dashboard-polish.md. Live LAN execution is deferred.
 
 0. REL-024: the host-only live run, then the LAN relay over HTTPS and device enrollment (for Deck DCK-020).
@@ -30,6 +33,17 @@ Open questions / decisions (recommended default in brackets)
 - 2026-11-29: REL-024 is with sol-a in C:/src/.worktrees/rel-024 (branch rel-024 from 8c61c46). DCK-020 is with sol-b in C:/src/.worktrees/dck-020 (branch dck-020 from Deck c21ad41). The owner chose sol-worker dispatch. Build only; the tests run at the end.
 
 ## Decisions
+
+- 2026-11-30: registration is redesigned as join by single-use invite (ADR 0005). The operator runs new-invite.ps1 and sends a three-line message. The joiner copies the code, opens SwarmRelay.exe and clicks Join. The relay mints every identity field; the code carries the relay addresses and the certificate pin; the device credential reuses the existing bootstrap role, so register, lease and heartbeat stay unchanged.
+  - Rejected: a pre-shared secret typed on both sides (today), trust on first use, short codes with mDNS and PAKE (revisit if pasting is friction), approval after join, serving the installer from the relay.
+  - Reversible. Contract amendment delegated; to be flagged in the REL-028 handoff.
+- 2026-11-30: brief order is REL-030 (real worker) -> REL-031 (path claims) -> REL-032 (MCP), all after registration. Real-agent experience is the largest gap against other agent buses; MCP widens who can join but adds no correctness. Reversible.
+- 2026-11-30: the join app is WinForms, Windows-only for now: in-box with .NET, so no new dependency. Reversible.
+
+## Parked (owner decisions)
+
+- Code signing for SwarmRelay.exe (costs money, hard gate). Until signed, SmartScreen shows "More info, Run anyway"; the join guide documents it.
+- An "Add a machine" button and a Remove action in Deck. Deck's charter is read-only (AGENTS.md); operator writes from Deck would change it. Until decided, invites come from scripts/new-invite.ps1.
 
 - 2026-11-29 (evening): REL-027 (sol-a) merged at 920813b. Orchestrator build 0 errors; full suite 478/478 plus 4/4; scope PASS. Live check with -LocalAgent: the host device registers and heartbeats every 30 s and Deck shows it In service. Next: Option C (relay coalescing) as a brief, when wanted. Reversible.
 
