@@ -1,5 +1,5 @@
 # NOW
-updated: 2026-11-29   by: orchestrator
+updated: 2026-11-30   by: orchestrator
 assignment: none (REL-026 shipped)
 branch: main
 state: Relay MVP, fleet milestone and stretch tier complete. REL-022, REL-011 and REL-012 merged (main green: 405+4 tests)
